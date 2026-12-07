@@ -21,7 +21,7 @@ def clean_text(value: Any) -> str:
     if pd.isna(value):
         return ""
     text = str(value)
-    text = re.sub(r"\\s+", " ", text)
+    text = re.sub(r"\s+", " ", text)
     return text.strip()
 
 
