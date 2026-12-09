@@ -9,3 +9,7 @@ export async function connectDatabase() {
 export function databaseReady() {
   return mongoose.connection.readyState === 1;
 }
+
+export async function disconnectDatabase() {
+  await mongoose.disconnect();
+}
