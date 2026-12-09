@@ -4,11 +4,14 @@ import bcrypt from 'bcryptjs';
 import { once } from 'node:events';
 
 const mongoUri = process.env.TEST_MONGODB_URI;
+const testDatabaseName = mongoUri ? new URL(mongoUri).pathname.replace(/^\\//, '') : '';
 
 if (!mongoUri) {
   test('authentication integration suite requires TEST_MONGODB_URI', {
     skip: 'Set TEST_MONGODB_URI to a disposable MongoDB 7 database.'
   }, () => {});
+} else if (testDatabaseName !== 'marketpulse_test') {
+  throw new Error('TEST_MONGODB_URI must target the disposable marketpulse_test database.');
 } else {
   process.env.NODE_ENV = 'test';
   process.env.MONGODB_URI = mongoUri;
@@ -37,7 +40,7 @@ if (!mongoUri) {
       });
     }
     if (mongoose.connection.readyState === 1) {
-      await mongoose.connection.dropDatabase();
+      await Promise.all([User.deleteMany({}), Session.deleteMany({})]);
       await mongoose.disconnect();
     }
   });
