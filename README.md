@@ -25,35 +25,45 @@ Initial demonstration scenario: a jewellery ERP software provider. MarketPulse i
 - **docs/** — architecture, requirements, data model, API and delivery documentation.
 - **.github/** — CI workflows and repository automation.
 
+The root npm workspaces are `backend`, `client`, and `demo-site`. Legacy `server/` and `workspace/` directories remain in the repository pending a dedicated reference/deployment audit; do not use them as the active application workspaces.
+
 ## Modules and roles
 
-Modules: authentication/users, companies, contacts, leads, website activities, buying intent, campaigns, tasks, notifications and analytics.
+Modules: authentication/users, companies, contacts, leads, website activities, buying intent, campaigns, tasks, notifications/realtime delivery and analytics.
 
-Roles: Admin, Sales Manager, Sales Representative and Marketing Manager. All permissions must be enforced by the API; frontend route/menu visibility is not a security boundary.
+Roles: Admin, Sales Manager, Sales Representative and Marketing Manager. All permissions must be enforced by the API; frontend route guards and hidden buttons are not security boundaries.
 
 ## Technology
 
-MongoDB Atlas, Node.js, Express, React, Vite, Mongoose, JWT authentication, password hashing and automated API/UI tests. Socket.IO is part of the target architecture and will be enabled in its implementation milestone; do not assume realtime delivery is available until that milestone is complete.
+MongoDB, Node.js, Express, React, Vite, Mongoose, JWT authentication, bcrypt password hashing, Zod validation and Socket.IO for authenticated private notification delivery.
 
 ## Local development
 
-Requirements: Node.js 20+ and MongoDB 7+ (local or Atlas).
+Requirements: Node.js 22 and MongoDB 7+ (local or Atlas).
 
 1. Copy `backend/.env.example` to `backend/.env` and configure values.
-2. Install dependencies from the repository root: `npm install`.
+2. Install the exact dependency tree from the repository root: `npm ci`.
 3. Run all three applications: `npm run dev`.
 4. Create the first administrator with `npm --workspace backend run admin:create` after setting `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `MONGODB_URI`.
 
-Root scripts: `npm run dev:backend`, `npm run dev:client`, `npm run dev:demo`, `npm test` and `npm run build`.
+Useful root scripts:
+
+- `npm run dev:backend`
+- `npm run dev:client`
+- `npm run dev:demo`
+- `npm test`
+- `npm run build`
 
 ## Intent scoring
 
-The backend assigns homepage +5, product +10, pricing +20, brochure +15, contact/enquiry +30 and repeat visit +10. Score is capped at 100: Low 0–39, Medium 40–69, High 70–100. Event ingestion requires consent and an idempotency key; scoring is not client-controlled.
+The backend assigns homepage +5, product +10, pricing +20, brochure +15, contact/enquiry +30 and repeat visit +10. Score is capped at 100: Low 0–39, Medium 40–69, High 70–100. Score calculation is server-side. Event ingestion requires consent and an idempotency key.
 
 ## Development status
 
-The repository contains an initial implementation of several modules, but the full platform is not yet complete. Analytics aggregation APIs and authenticated Socket.IO delivery remain implementation work, and existing modules require broader integration and authorization tests. Use [implementation status](docs/IMPLEMENTATION-STATUS.md) as the source of truth.
+Core feature implementations for the main business modules are present on `main`, including persisted authentication sessions, CRM workflows, consent-aware activity tracking, intent scoring, campaigns, tasks, realtime notifications and role-scoped analytics.
+
+The platform is **not yet production-ready**. Live MongoDB integration tests, dependency vulnerability remediation, legacy-folder consolidation, production deployment configuration, and operational/security checks remain. See [implementation status](docs/IMPLEMENTATION-STATUS.md) for verified evidence and the next delivery sequence.
 
 ## Security and privacy
 
-Use bcrypt password hashing, strong production JWT secrets, strict CORS origins, server-side role and ownership checks, request validation and rate limits. Keep visitor tracking consent-aware and data-minimal. Do not send form contents, credentials, payment information or sensitive data to the tracking endpoint. Never commit real credentials, environment files or production data.
+Use strong production secrets, strict CORS origins, server-side role/team/record ownership checks, request validation and rate limits. Keep visitor tracking consent-aware and data-minimal. Do not send form contents, credentials, payment information or sensitive data to the tracking endpoint. Never commit real credentials, environment files or production data.
