@@ -14,4 +14,6 @@ test('user creation requires a long password and an allowed role', () => {
   assert.equal(createUserSchema.safeParse(valid).success, true);
   assert.equal(createUserSchema.safeParse({ ...valid, role: 'Super Admin' }).success, false);
   assert.equal(createUserSchema.safeParse({ ...valid, password: 'weak' }).success, false);
+  assert.equal(createUserSchema.safeParse({ ...valid, managerId:'507f1f77bcf86cd799439011' }).success, true);
+  assert.equal(createUserSchema.safeParse({ ...valid, managerId:'not-an-id' }).success, false);
 });
