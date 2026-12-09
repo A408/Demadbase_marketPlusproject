@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import NotificationBell from './NotificationBell.jsx';
 
@@ -35,7 +35,7 @@ describe('NotificationBell', () => {
     mocks.apiRequest.mockResolvedValue({ data: [firstNotification], meta: { unread: 1 } });
   });
 
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
   it('loads notifications and connects the socket with the access token', async () => {
     render(<NotificationBell token="access-token" />);
