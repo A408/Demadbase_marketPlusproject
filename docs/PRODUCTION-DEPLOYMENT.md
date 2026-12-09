@@ -1,6 +1,6 @@
 # MarketPulse — Production Deployment Runbook
 
-**Status:** Deployment-ready configuration is being prepared; no Vercel project is currently linked to this repository and no production deployment has been verified.
+**Status:** Backend container and production environment configuration are implemented and CI-verified. No Vercel project is linked to this repository and no production deployment has been created or smoke-tested.
 
 ## Recommended topology
 
