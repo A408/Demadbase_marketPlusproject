@@ -1,6 +1,6 @@
 import { useCallback,useEffect,useState } from 'react';
 import { Megaphone,Plus,Users,RefreshCw } from 'lucide-react';
-import { apiRequest } from '../lib/api.js';
+import { apiRequest } from '../services/api.js';
 
 export default function CampaignsPage({token}){
  const [campaigns,setCampaigns]=useState([]),[companies,setCompanies]=useState([]);
