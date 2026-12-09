@@ -23,5 +23,5 @@ function run(command, args) {
 }
 
 run(process.execPath, ['scripts/e2e-bootstrap.mjs']);
-run(npx, ['playwright', 'install', ...(process.env.CI ? ['--with-deps'] : []), 'chromium']);
+run(npx, ['playwright', 'install', 'chromium']);
 run(npx, ['playwright', 'test']);
