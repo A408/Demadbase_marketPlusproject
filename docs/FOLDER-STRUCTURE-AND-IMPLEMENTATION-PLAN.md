@@ -1,10 +1,14 @@
-# MarketPulse — Master Implementation Plan
+# MarketPulse — Complete Product Overview & Master Implementation Plan
 
 **Product:** AI-Powered B2B Sales & Marketing Intelligence Platform  
 **Architecture:** MERN modular monolith with a separate public demo site  
 **Repository workflow:** feature branch → implementation → tests → pull request → CI → merge
 
-This is the source-of-truth implementation plan. It defines the target repository layout, module boundaries, build sequence, business rules, quality gates, and release criteria. The plan is intentionally incremental: finish and validate each phase before beginning dependent work.
+This is the single source-of-truth document for the complete MarketPulse project. It combines the product overview, business problem, users and permissions, architecture, repository structure, module specifications, data model, API plan, business rules, implementation sequence, testing strategy, security standards, deployment topology and release checklist.
+
+**Execution rule:** implement one phase on a feature branch, test it, open a pull request, wait for CI/review, then merge. Do not mark a phase complete merely because its folders or placeholder files exist.
+
+> **Status snapshot (9 December 2026):** the architecture and implementation plan are documented. Repository folder alignment is proposed in PR #18 and is not yet merged. The expanded plan is proposed in PR #17. The implementation phases below remain a roadmap unless explicitly marked as implemented in the implementation-status document.
 
 ---
 
@@ -96,6 +100,53 @@ MarketPulse/
 ├── .gitignore
 └── README.md
 ```
+
+### Canonical target tree (requested project layout)
+
+Use this as the top-level repository contract. Add files inside these directories as each phase is implemented; do not create duplicate legacy folders.
+
+```text
+MarketPulse/
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── middleware/
+│   │   ├── modules/
+│   │   │   ├── auth/
+│   │   │   ├── users/
+│   │   │   ├── companies/
+│   │   │   ├── contacts/
+│   │   │   ├── leads/
+│   │   │   ├── activities/
+│   │   │   ├── intent/
+│   │   │   ├── campaigns/
+│   │   │   ├── tasks/
+│   │   │   ├── notifications/
+│   │   │   └── analytics/
+│   │   ├── realtime/
+│   │   ├── app.js
+│   │   └── index.js
+│   ├── tests/
+│   ├── scripts/
+│   ├── package.json
+│   └── README.md
+├── client/
+│   ├── src/
+│   │   ├── auth/
+│   │   ├── components/
+│   │   ├── features/
+│   │   ├── services/
+│   │   └── App.jsx
+│   └── package.json
+├── demo-site/
+├── docs/
+├── .github/
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+The exact requested tree is the minimum stable structure. Shared client routing/providers, hooks, styles and feature subfolders may be introduced under `client/src/` when needed. Shared backend utilities may be introduced under `backend/src/` when needed. Keep the business modules inside `backend/src/modules/`; `realtime/` is infrastructure, not a business-domain module.
 
 ### Backend module internal convention
 
@@ -585,3 +636,384 @@ This document defines the complete target plan. It does **not** claim that all p
 - Master implementation plan: this document.
 - Next execution item: **Phase 0 — audit and safely migrate the current `server/` and `workspace/` directories to `backend/` and `client/`.**
 - After Phase 0, implement authentication/session security before CRM and tracking features.
+
+
+---
+
+# 11. Complete product overview
+
+## 11.1 One-line definition
+
+MarketPulse is a B2B account intelligence and revenue operations platform that turns consent-aware website engagement and CRM data into prioritized accounts, actionable sales follow-ups, targeted campaigns and measurable pipeline reporting.
+
+## 11.2 Business problem
+
+B2B sales and marketing teams often work with disconnected spreadsheets, website analytics, contact lists, campaign tools and follow-up reminders. As a result:
+- Sales teams cannot easily identify which accounts are actively researching a product.
+- High-intent visitors may not receive timely follow-up.
+- Account, contact, lead and activity information is scattered.
+- Marketing cannot reliably connect target-account engagement with campaign outcomes.
+- Managers lack a consistent view of pipeline health, team workload and conversion progress.
+
+## 11.3 Proposed solution and business value
+
+MarketPulse provides one workspace to:
+1. Maintain company/account and contact records.
+2. Track sales leads through a defined pipeline.
+3. Collect permitted website events from a separate demo/customer website.
+4. Calculate explainable buying-intent scores on the server.
+5. Alert the correct sales owner when an account becomes high intent.
+6. Build marketing campaigns and select eligible target accounts.
+7. Create and track follow-up tasks.
+8. Report on pipeline, intent, campaign and team activity.
+
+Expected value is faster prioritization, fewer missed follow-ups, better sales/marketing coordination and clearer management reporting. These are intended outcomes; do not claim measured revenue improvement until real usage data supports it.
+
+## 11.4 System boundaries
+
+| System | Responsibility | Must not do |
+|---|---|---|
+| MarketPulse client | Authenticated internal workspace and dashboards | Decide permissions or calculate authoritative intent scores |
+| MarketPulse backend | API, business rules, authorization, scoring, persistence and notifications | Trust browser-supplied roles, ownership or score values |
+| MongoDB | Durable application records and indexes | Serve as a public client-facing API |
+| Jewellery ERP demo site | Public demonstration pages and consent-aware event producer | Expose MarketPulse private CRM data |
+| Deployment/CI | Build, test, deploy and verify each application | Store secrets in source control |
+
+## 11.5 Primary user journeys
+
+### Journey A — Admin setup
+1. Admin is created through a secure bootstrap script.
+2. Admin signs in and creates team members.
+3. Admin assigns roles and reporting relationships.
+4. Admin reviews global account and pipeline activity.
+
+### Journey B — Sales account workflow
+1. Sales user creates or opens a company.
+2. User adds contacts and creates a lead.
+3. Lead is assigned to an authorized owner.
+4. Sales user records calls, notes and follow-up tasks.
+5. Lead progresses through the pipeline with stage history.
+6. Manager reviews team pipeline and workload.
+
+### Journey C — Website visitor to buying-intent signal
+1. Visitor opens the separate demo site.
+2. Visitor is shown a clear consent choice.
+3. Only after consent, the demo site creates a pseudonymous visitor/session identifier and sends permitted events.
+4. Backend validates and deduplicates each event.
+5. Backend associates the event with a company only when a documented, lawful matching method is available.
+6. Backend calculates intent score and records the reason/history.
+7. High-intent transition creates a deduplicated notification for the authorized account owner.
+8. Sales user reviews the account activity and follows up.
+
+### Journey D — Marketing campaign
+1. Marketing Manager creates a campaign.
+2. Marketing Manager defines eligibility criteria.
+3. Backend returns an audience preview within the user's permission scope.
+4. Eligible companies are added to campaign membership.
+5. Campaign engagement/outcomes are recorded.
+6. Marketing Manager reviews campaign performance.
+
+### Journey E — Task and reporting
+1. A user creates or receives a task linked to an account/lead.
+2. Assignee updates status and completes the task.
+3. Reminder worker creates due-soon/overdue notifications without duplicates.
+4. Dashboard aggregates update from persisted records.
+
+---
+
+# 12. Module-by-module functional requirements
+
+Each module must follow the common pattern: model/schema → validation → service/business rules → controller → routes → authorization → tests → client screen → documentation. Existing code can use a different internal file naming style if it maintains these boundaries.
+
+## 12.1 Authentication (`auth`)
+- Login with email and password.
+- Logout/revoke current session.
+- Read current profile.
+- Change password and revoke other sessions.
+- Optional refresh-token flow only if implemented with secure rotation and persisted revocation.
+- Protect all private routes.
+- Rate-limit login and return generic authentication errors.
+- Never allow public Admin registration.
+
+## 12.2 User management (`users`)
+- Admin creates, lists, searches, updates and deactivates users.
+- Allowed roles: Admin, Sales Manager, Sales Representative, Marketing Manager.
+- Sales Manager may have direct reports.
+- Prevent self-escalation and unauthorized role changes.
+- Deactivation and sensitive role changes revoke sessions as specified.
+
+## 12.3 Companies (`companies`)
+- Create, read, update, archive and search accounts.
+- Fields include company name, website/domain, industry, location, size, status, owner, intent score/band and timestamps.
+- Ownership and team visibility must be server-enforced.
+- Do not hard-delete accounts with dependent history; archive instead.
+
+## 12.4 Contacts (`contacts`)
+- Create, read, update, archive and search contacts.
+- Link each contact to a valid company.
+- Store business contact details and job title only as needed.
+- Validate email format and define duplicate policy.
+- Contact access follows the associated company scope.
+
+## 12.5 Leads (`leads`)
+- Create and manage leads linked to a company and optionally a contact.
+- Store source, owner, assignee, value, priority, stage and stage history.
+- Support authorized assignment/reassignment.
+- Validate transitions and record conversion/loss reasons.
+- Pipeline: New → Contacted → Qualified → Proposal → Negotiation → Converted or Lost.
+
+## 12.6 Activities (`activities`)
+- Accept a versioned allowlisted event contract.
+- Support page category, brochure download, enquiry and repeat visit.
+- Store event time, source, pseudonymous visitor/session key and consent evidence as appropriate.
+- Support internal notes/call/email activity only through authenticated endpoints.
+- Deduplicate by stable event ID/idempotency key.
+- Do not collect form field contents, passwords, payment details or sensitive personal information.
+
+## 12.7 Intent (`intent`)
+- Calculate scores only on the backend.
+- Keep scoring weights configurable and versioned.
+- Store score history and human-readable reasons.
+- Enforce bounds 0–100 and band thresholds.
+- Make updates concurrency-safe and duplicate-safe.
+- Notify only on a genuine transition into High band, not on every event while already High.
+
+Default initial scoring policy:
+
+| Signal | Points |
+|---|---:|
+| Homepage visit | +5 |
+| Product page visit | +10 |
+| Pricing page visit | +20 |
+| Brochure download | +15 |
+| Contact/enquiry | +30 |
+| Repeat visit | +10 |
+
+Bands: Low 0–39, Medium 40–69, High 70–100. Repeat visit must be defined using distinct sessions/time windows. The browser must never submit the authoritative score.
+
+## 12.8 Campaigns (`campaigns`)
+- Create, edit, archive and manage campaign lifecycle.
+- Store name, objective, channel, budget, dates, status and owner.
+- Preview audiences using permitted company fields and intent bands.
+- Manage campaign-to-company membership and outcome state.
+- Define metric formulas and attribution windows before reporting performance.
+
+## 12.9 Tasks (`tasks`)
+- Create, assign, list, update and complete follow-up tasks.
+- Optional links to company, contact and lead.
+- Store due date, priority, assignee, creator and status.
+- Status values: Pending, In Progress, Completed.
+- Overdue is derived when due date passes and task is not completed.
+- Reminder processing must be idempotent.
+
+## 12.10 Notifications (`notifications`)
+- Persist user-specific notifications.
+- Support list, unread count, mark-one-read and mark-all-read.
+- Notification types include lead assignment, high-intent transition, task reminder and campaign milestone.
+- Check recipient authorization on every operation.
+- Persist first, emit realtime second.
+
+## 12.11 Analytics (`analytics`)
+- Overview KPIs, lead funnel, pipeline value, stage distribution, intent distribution, campaign outcomes and task workload.
+- Support bounded date ranges and documented filters.
+- Enforce the same role/ownership scope as source records.
+- Reconcile dashboard totals with known test fixtures.
+- Avoid unbounded collection scans; add indexes and aggregation limits.
+
+## 12.12 Realtime infrastructure (`realtime`)
+- Socket.IO runs on the persistent backend HTTP server.
+- Authenticate each connection using the application's current session mechanism.
+- Server assigns private rooms; never trust a client-provided user ID.
+- Emit only after successful database writes.
+- Reconnect clients fetch persisted notifications to recover missed events.
+- REST APIs remain the source of truth if realtime is unavailable.
+
+---
+
+# 13. Role and permission matrix
+
+This is the initial policy baseline. Implement exact checks in backend middleware/services and test both allowed and denied cases.
+
+| Capability | Admin | Sales Manager | Sales Representative | Marketing Manager |
+|---|---|---|---|---|
+| Manage users/roles | All | No | No | No |
+| View all companies | Yes | Team scope | Assigned/owned scope | Campaign-eligible scope |
+| Manage company records | All | Team scope | Assigned/owned scope | Read scope unless explicitly granted |
+| Manage contacts | All | Team scope | Assigned/owned scope | Read scope unless explicitly granted |
+| Manage leads | All | Team scope/assign | Assigned/owned scope | Read campaign-related scope |
+| Create/operate campaigns | All | No by default | No by default | Yes |
+| View global analytics | Yes | No | No | No |
+| View team analytics | Yes | Yes | Own metrics | Campaign scope |
+| Manage own tasks | Yes | Yes | Yes | Yes |
+| Manage team tasks | Yes | Team scope | No | No by default |
+
+Every endpoint must answer: who can read, create, update, assign, archive and delete this resource? Default deny if no explicit permission exists.
+
+---
+
+# 14. API contract baseline
+
+All APIs use `/api/v1`, JSON, consistent errors and bounded pagination. Example endpoint groups:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/auth/login` | Authenticate |
+| POST | `/auth/logout` | Revoke session |
+| GET | `/auth/me` | Current user |
+| PATCH | `/auth/password` | Change password |
+| GET/POST | `/users` | Admin user management |
+| GET/POST | `/companies` | Company list/create |
+| GET/PATCH | `/companies/:id` | Company detail/update |
+| GET/POST | `/contacts` | Contact list/create |
+| GET/POST | `/leads` | Lead list/create |
+| PATCH | `/leads/:id/stage` | Stage transition |
+| POST | `/leads/:id/assign` | Assign lead |
+| POST | `/tracking/events` | Consent-aware public event intake |
+| GET | `/activities` | Authorized activity feed |
+| GET | `/companies/:id/intent` | Current intent summary |
+| GET | `/companies/:id/intent/history` | Intent explanation/history |
+| GET/POST | `/campaigns` | Campaign list/create |
+| GET/POST | `/tasks` | Task list/create |
+| GET | `/notifications` | User notifications |
+| PATCH | `/notifications/:id/read` | Mark notification read |
+| GET | `/analytics/overview` | Role-scoped KPIs |
+| GET | `/analytics/pipeline` | Pipeline reporting |
+
+Standard success response should be predictable (for example, `{ "success": true, "data": ... }`). Standard failure response should contain a stable machine-readable code and safe message (for example, `{ "success": false, "error": { "code": "VALIDATION_ERROR", "message": "..." } }`). Never return stack traces, secrets or raw database internals.
+
+---
+
+# 15. Frontend screens and navigation plan
+
+The authenticated client should provide:
+- Login and session/profile controls.
+- Role-aware application shell and navigation.
+- Dashboard overview with role-scoped KPIs.
+- Companies/accounts list, filters and account detail.
+- Contacts list and contact detail.
+- Leads list, pipeline board and lead detail/timeline.
+- Buying-intent list, score band and score explanation/history.
+- Campaign list, campaign editor, audience preview and campaign detail.
+- Task list, filters, task create/edit and due status.
+- Notification center and unread indicator.
+- Admin user management.
+- Loading, empty, error, permission-denied and success states on all data screens.
+
+Use shared components for tables, forms, filters, dialogs, badges, pagination and error states. Keep feature-specific API functions and UI inside the relevant feature boundary; centralize base URL, auth headers and error handling in `services/`.
+
+---
+
+# 16. Environment and configuration plan
+
+Maintain safe example files only. Never commit actual `.env` files or credentials.
+
+| Variable | Application | Purpose |
+|---|---|---|
+| `NODE_ENV` | Backend | Runtime environment |
+| `PORT` | Backend | HTTP port |
+| `MONGODB_URI` | Backend | MongoDB connection |
+| `JWT_ACCESS_SECRET` | Backend | Signing secret (strong, unique, production-managed) |
+| `JWT_ISSUER` / `JWT_AUDIENCE` | Backend | Token claim validation |
+| `CLIENT_ORIGIN` | Backend | CORS allowlist |
+| `DEMO_COMPANY_ID` | Backend/demo | Demo account association |
+| `VITE_API_BASE_URL` | Client | Backend API base URL |
+| `VITE_TRACKING_API_URL` | Demo site | Event ingestion URL |
+
+Validate required configuration at startup. Fail fast in production when secrets/origins are missing or insecure. Keep development, preview and production credentials separate.
+
+---
+
+# 17. Quality gates and test plan
+
+## Backend
+- Unit tests: validators, stage transitions, scoring, role policies, reminder scheduling.
+- Integration tests: every route's success, validation failure, unauthenticated access, wrong role and wrong ownership.
+- Data tests: unique indexes, references, archive behavior, idempotency and concurrent score changes.
+- Security tests: brute-force throttling, malformed/expired/revoked tokens, inactive users, privilege escalation and mass assignment.
+
+## Client
+- Component tests: forms, tables, filters, loading/empty/error states.
+- Auth tests: login, logout, expired session and protected routes.
+- Feature tests: lead stage updates, task completion, audience preview and notification state.
+- Accessibility: keyboard navigation, labels, focus states and contrast.
+
+## End-to-end
+Automate the full visitor-to-sales workflow described in Journey C, plus user provisioning, lead pipeline, campaign and task workflows.
+
+## Required CI gates
+- Clean dependency installation and lockfile consistency.
+- Backend tests.
+- Client production build and tests where configured.
+- Demo-site build.
+- Lint/type checks where configured.
+- No committed secrets.
+- PR review and passing required checks before merge.
+
+---
+
+# 18. Delivery milestones and dependency order
+
+| Milestone | Scope | Depends on |
+|---|---|---|
+| M0 | Repository structure, scripts, env examples and CI | None |
+| M1 | Authentication, sessions and RBAC | M0 |
+| M2 | User management | M1 |
+| M3 | Companies and ownership | M1–M2 |
+| M4 | Contacts | M3 |
+| M5 | Leads and pipeline | M3–M4 |
+| M6 | Consent-aware activities and demo integration | M3 |
+| M7 | Intent scoring and notifications trigger | M6 |
+| M8 | Campaigns and audience selection | M3, M7 |
+| M9 | Tasks and reminders | M3–M5 |
+| M10 | Persisted notifications and Socket.IO | M7, M9 |
+| M11 | Analytics dashboards | M3–M10 |
+| M12 | E2E, security and production release | All prior milestones |
+
+Do not start dependent modules before their prerequisites have stable APIs and tests. Parallel work is acceptable only when module contracts are agreed and shared files are not being edited concurrently.
+
+---
+
+# 19. GitHub execution procedure
+
+For every milestone:
+1. Pull latest `main`.
+2. Create a focused branch using the branch naming plan.
+3. Inspect existing implementation before editing; reuse working code.
+4. Implement only the milestone's scope.
+5. Add tests and update docs/status.
+6. Run relevant tests/build locally or in CI.
+7. Push the branch and open one PR to `main`.
+8. Review the diff for accidental deletes, secrets, unrelated changes and broken imports.
+9. Wait for CI and address failures.
+10. Merge only after review and passing checks.
+11. Verify the merged main branch and update the implementation checkpoint.
+
+Example:
+
+```bash
+git checkout main
+git pull origin main
+git checkout -b feat/<module>
+npm install
+npm test
+npm run build
+git add .
+git commit -m "feat: implement <module>"
+git push -u origin feat/<module>
+```
+
+Never claim tests passed unless an actual test run reports success. Never mark a phase complete based only on a PR being opened.
+
+---
+
+# 20. Live project status and next action
+
+As of 9 December 2026:
+- The master architecture/implementation document is maintained here.
+- PR #17 proposes the expanded implementation-plan documentation.
+- PR #18 proposes the physical repository layout migration and related package/import/documentation changes.
+- Neither PR should be described as merged until GitHub confirms it.
+- Analytics and realtime are planned modules; placeholder directories do not mean the functionality exists.
+- Authentication/session hardening and the remaining roadmap phases must be verified against code and tests before being marked complete.
+
+**Immediate next action:** review PR #18's CI and diff, merge the repository structure only after checks pass, then begin M1 authentication/session security on a separate feature branch. Update this document's status section after each merged milestone so this file remains the single project-wide implementation reference.
