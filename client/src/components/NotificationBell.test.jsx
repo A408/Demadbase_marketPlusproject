@@ -55,9 +55,16 @@ describe('NotificationBell', () => {
   });
 
   it('marks an individual notification as read and refreshes the list', async () => {
+    let isRead = false;
     mocks.apiRequest.mockImplementation(async (path) => {
-      if (path.endsWith('/read')) return null;
-      return { data: [{ ...firstNotification, readAt: '2026-12-09T10:05:00.000Z' }], meta: { unread: 0 } };
+      if (path.endsWith('/read')) {
+        isRead = true;
+        return null;
+      }
+      return {
+        data: [{ ...firstNotification, readAt: isRead ? '2026-12-09T10:05:00.000Z' : null }],
+        meta: { unread: isRead ? 0 : 1 }
+      };
     });
     const user = userEvent.setup();
     render(<NotificationBell token="access-token" />);
