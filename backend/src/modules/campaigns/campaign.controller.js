@@ -23,7 +23,7 @@ export async function previewCampaignAudience(req, res, next) {
   if (rules.intentBand) filter.intentBand = rules.intentBand;
   const [eligibleCount, sample] = await Promise.all([
    Company.countDocuments(filter),
-   Company.find(filter).sort({ intentScore: -1, name: 1 }).limit(20).select('name domain industry lifecycle intentScore intentBand')
+   Company.find(filter).sort({ intentScore: -1, name: 1 }).limit(100).select('name domain industry lifecycle intentScore intentBand')
   ]);
   return res.json({ data: { campaignId: campaign._id, audienceRules: rules, eligibleCount, sample } });
  } catch(error) { return next(error); }
