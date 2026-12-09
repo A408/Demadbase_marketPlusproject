@@ -9,7 +9,9 @@ const envSchema = z.object({
   MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/marketpulse'),
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must contain at least 32 characters').default(DEVELOPMENT_JWT_SECRET),
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:5174'),
-  DEMO_COMPANY_ID: z.string().optional()
+  DEMO_COMPANY_ID: z.string().optional(),
+  AI_GATEWAY_API_KEY: z.string().min(1).optional(),
+  AI_MODEL: z.string().min(1).default('openai/gpt-6.1-terra')
 });
 
 export function productionConfigErrors(parsed, source = process.env) {

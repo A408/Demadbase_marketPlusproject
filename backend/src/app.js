@@ -15,6 +15,7 @@ import taskRoutes from './modules/tasks/task.routes.js';
 import notificationRoutes from './modules/notifications/notification.routes.js';
 import intentRoutes from './modules/intent/intent.routes.js';
 import analyticsRoutes from './modules/analytics/analytics.routes.js';
+import aiRoutes from './modules/ai/ai.routes.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -48,5 +49,6 @@ app.use('/api/v1/tasks', taskRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/intent', intentRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
+app.use('/api/v1/ai', aiRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);

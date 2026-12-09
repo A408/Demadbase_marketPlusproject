@@ -14,6 +14,7 @@ Initial demonstration scenario: a jewellery ERP software provider. MarketPulse i
 - [Low-Level Design](docs/LLD.md)
 - [ER diagram](docs/ER-Diagram.md)
 - [API documentation](docs/API-Documentation.md)
+- [AI Copilot setup, data boundaries and API](docs/AI-COPILOT.md)
 - [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md)
 - [Production deployment runbook](docs/PRODUCTION-DEPLOYMENT.md)
 - [Audited implementation status](docs/IMPLEMENTATION-STATUS.md)
@@ -30,13 +31,13 @@ The root npm workspaces are `backend`, `client`, and `demo-site`. These are the 
 
 ## Modules and roles
 
-Modules: authentication/users, companies, contacts, leads, website activities, buying intent, campaigns, tasks, notifications/realtime delivery and analytics.
+Modules: authentication/users, companies, contacts, leads, website activities, buying intent, campaigns, tasks, notifications/realtime delivery, analytics and AI Copilot.
 
 Roles: Admin, Sales Manager, Sales Representative and Marketing Manager. All permissions must be enforced by the API; frontend route guards and hidden buttons are not security boundaries.
 
 ## Technology
 
-MongoDB, Node.js, Express, React, Vite, Mongoose, JWT authentication, bcrypt password hashing, Zod validation and Socket.IO for authenticated private notification delivery.
+MongoDB, Node.js, Express, React, Vite, Mongoose, JWT authentication, bcrypt password hashing, Zod validation and Socket.IO for authenticated private notification delivery. The AI Copilot calls Vercel AI Gateway from the backend using Node's built-in fetch.
 
 ## Local development
 
@@ -46,6 +47,7 @@ Requirements: Node.js 22 and MongoDB 7+ (local or Atlas).
 2. Install the exact dependency tree from the repository root: `npm ci`.
 3. Run all three applications: `npm run dev`.
 4. Create the first administrator with `npm --workspace backend run admin:create` after setting `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `MONGODB_URI`.
+5. To enable AI locally, set `AI_GATEWAY_API_KEY` in `backend/.env`. Keep it server-side and never use a `VITE_` prefix.
 
 Useful root scripts:
 
@@ -55,19 +57,23 @@ Useful root scripts:
 - `npm test`
 - `npm run build`
 
+## AI Copilot
+
+The authenticated AI Copilot is available to all four roles through the **AI Copilot** workspace page and `POST /api/v1/ai/ask`. It provides read-only answers grounded in role-scoped MongoDB aggregates and a limited list of high-intent accounts. It does not mutate CRM records or receive contact details, credentials, notes or session tokens. Configure `AI_GATEWAY_API_KEY` in the backend environment to enable model requests. See [AI Copilot documentation](docs/AI-COPILOT.md).
+
 ## Intent scoring
 
 The backend assigns homepage +5, product +10, pricing +20, brochure +15, contact/enquiry +30 and repeat visit +10. Score is capped at 100: Low 0–39, Medium 40–69, High 70–100. Score calculation is server-side. Event ingestion requires consent and an idempotency key.
 
 ## Development status
 
-Core feature implementations for the main business modules are present on `main`, including persisted authentication sessions, CRM workflows, consent-aware activity tracking, intent scoring, campaigns, tasks, realtime notifications and role-scoped analytics.
+Core feature implementations for the main business modules are present on `main`. The AI Copilot implementation is being delivered separately behind a feature pull request and requires an AI Gateway key before live inference can be enabled.
 
-The core modules, MongoDB-backed integration tests, React component tests and Playwright browser tests are implemented and run in CI. The latest audited dependency lockfile has zero reported vulnerabilities. The platform is **not yet production-ready**: no production deployment has been created or smoke-tested, and multi-instance scheduling/rate limiting, centralized observability, backups and rollback procedures still need operational verification. See [implementation status](docs/IMPLEMENTATION-STATUS.md) and the [production deployment runbook](docs/PRODUCTION-DEPLOYMENT.md).
+The core modules, MongoDB-backed integration tests, React component tests and Playwright browser tests are implemented and run in CI. The latest audited dependency lockfile has zero reported vulnerabilities. The platform is **not yet production-ready**: the frontend Vercel project has been linked but no deployment has been created; the persistent backend host, managed production database, secrets and production smoke test remain to be configured. Multi-instance scheduling/rate limiting, centralized observability, backups and rollback procedures also need operational verification. See [implementation status](docs/IMPLEMENTATION-STATUS.md) and the [production deployment runbook](docs/PRODUCTION-DEPLOYMENT.md).
 
 ## Security and privacy
 
-Production startup requires an explicit managed MongoDB URI, a non-development JWT secret and exact HTTPS CORS origins. Use server-side role/team/record ownership checks, request validation and rate limits. Keep visitor tracking consent-aware and data-minimal. Do not send form contents, credentials, payment information or sensitive data to the tracking endpoint. Never commit real credentials, environment files or production data.
+Production startup requires an explicit managed MongoDB URI, a non-development JWT secret and exact HTTPS CORS origins. Use server-side role/team/record ownership checks, request validation and rate limits. Keep visitor tracking consent-aware and data-minimal. Do not send form contents, credentials, payment information or sensitive data to the tracking endpoint. Never commit real credentials, environment files or production data. AI provider credentials must remain in the backend host's secret manager.
 
 ## End-to-end browser tests
 
