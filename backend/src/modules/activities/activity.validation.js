@@ -5,5 +5,6 @@ export const trackingEventSchema = z.object({
   visitorId: z.string().uuid(),
   sessionId: z.string().uuid(),
   eventType: z.enum(['homepage','product','pricing','brochure','contact']),
-  pagePath: z.string().trim().max(300).optional().default('/')
+  pagePath: z.string().trim().max(300).optional().default('/'),
+  siteDomain: z.string().trim().toLowerCase().max(253).optional()
 });
