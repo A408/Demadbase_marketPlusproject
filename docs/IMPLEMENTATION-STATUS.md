@@ -43,7 +43,7 @@ The main-branch workflow after merging PR #35 also completed successfully.
 
 ## Foundation / P0 status
 
-<badge>In progress</badge>
+**Status: In progress**
 
 Completed:
 1. Fixed the client notification component's invalid API-helper import (PR #21).
