@@ -1,9 +1,16 @@
 import { Notification } from './notification.model.js';
 import { Task } from '../tasks/task.model.js';
+import { emitUserNotification } from '../../realtime/socket.js';
 
 export async function createNotification(input){
-  try{return await Notification.create(input);}
-  catch(error){if(error.code===11000)return null;throw error;}
+  try {
+    const notification = await Notification.create(input);
+    emitUserNotification(notification.userId, notification);
+    return notification;
+  } catch (error) {
+    if (error.code === 11000) return null;
+    throw error;
+  }
 }
 
 export async function sweepTaskReminders(){

@@ -11,6 +11,22 @@ async function userScope(user){
  if(user.role==='Sales Manager')return [user._id,...await User.find({managerId:user._id,active:true}).distinct('_id')];
  return [user._id];
 }
+async function resolveTaskAssignee(user, requestedId) {
+ const targetId = requestedId || user._id.toString();
+ const target = await User.findOne({ _id: targetId, active: true });
+ if (!target) return { error: 'ASSIGNEE_NOT_FOUND' };
+ const scope = await userScope(user);
+ if (scope && !scope.some((id) => id.toString() === target._id.toString())) return { error: 'ASSIGNMENT_FORBIDDEN' };
+ return { target };
+}
+export async function getTaskAssignees(req, res, next) {
+ try {
+  const scope = await userScope(req.user);
+  const filter = { active: true, ...(scope ? { _id: { $in: scope } } : {}) };
+  const data = await User.find(filter).select('name email role').sort({ name: 1 });
+  return res.json({ data });
+ } catch(error) { return next(error); }
+}
 async function canSeeCompany(user,companyId){
  if(user.role==='Admin'||user.role==='Marketing Manager')return Boolean(await Company.exists({_id:companyId}));
  const owners=await userScope(user);
@@ -34,17 +50,20 @@ export async function createTask(req,res,next){
  try{
   const parsed=createTaskSchema.safeParse(req.body);
   if(!parsed.success)return res.status(400).json({error:{code:'VALIDATION_ERROR',message:'Task details are invalid',details:parsed.error.issues}});
-  const targetId=parsed.data.assignedTo||req.user._id.toString();
-  const target=await User.findOne({_id:targetId,active:true});
-  if(!target)return res.status(404).json({error:{code:'ASSIGNEE_NOT_FOUND',message:'Assigned user not found'}});
-  const scope=await userScope(req.user);
-  if(scope&&!scope.some(id=>id.toString()===target._id.toString()))return res.status(403).json({error:{code:'ASSIGNMENT_FORBIDDEN',message:'You cannot assign tasks to this user'}});
+  const assignment = await resolveTaskAssignee(req.user, parsed.data.assignedTo);
+  if (assignment.error) {
+   const forbidden = assignment.error === 'ASSIGNMENT_FORBIDDEN';
+   return res.status(forbidden ? 403 : 404).json({ error: { code: assignment.error, message: forbidden ? 'You cannot assign tasks to this user' : 'Assigned user not found' } });
+  }
+  const target = assignment.target;
+  const scope = await userScope(req.user);
   if(parsed.data.companyId&&!await canSeeCompany(req.user,parsed.data.companyId))return res.status(404).json({error:{code:'COMPANY_NOT_FOUND',message:'Company not found'}});
   if(parsed.data.leadId){
    const lead=await Lead.findById(parsed.data.leadId);
    if(!lead|| (scope&&!scope.some(id=>id.toString()===lead.ownerId.toString())))return res.status(404).json({error:{code:'LEAD_NOT_FOUND',message:'Lead not found'}});
   }
-  const task=await Task.create({...parsed.data,assignedTo:target._id,createdBy:req.user._id});
+  const { assignedTo: ignoredAssignee, ...taskData } = parsed.data;
+  const task=await Task.create({...taskData,assignedTo:target._id,createdBy:req.user._id});
   if(target._id.toString()!==req.user._id.toString())await createNotification({userId:target._id,type:'task_assigned',title:'New task assigned',message:`“${task.title}” has been assigned to you.`,resourceType:'Task',resourceId:task._id});
   const populated=await Task.findById(task._id).populate('assignedTo','name email').populate('createdBy','name email').populate('companyId','name').populate('leadId','status');
   return res.status(201).json({data:serialize(populated)});
@@ -60,10 +79,25 @@ export async function updateTask(req,res,next){
   if(!task)return res.status(404).json({error:{code:'TASK_NOT_FOUND',message:'Task not found'}});
   if(parsed.data.status&&!canTransitionTask(task.status,parsed.data.status))return res.status(409).json({error:{code:'INVALID_TASK_TRANSITION',message:`Cannot move a task from ${task.status} to ${parsed.data.status}`}});
   const previousStatus=task.status;
-  Object.assign(task,parsed.data);
+  const previousAssigneeId=task.assignedTo.toString();
+  const { assignedTo: requestedAssigneeId, ...updates } = parsed.data;
+  let nextAssignee = null;
+  if (requestedAssigneeId) {
+   const assignment = await resolveTaskAssignee(req.user, requestedAssigneeId);
+   if (assignment.error) {
+    const forbidden = assignment.error === 'ASSIGNMENT_FORBIDDEN';
+    return res.status(forbidden ? 403 : 404).json({ error: { code: assignment.error, message: forbidden ? 'You cannot assign tasks to this user' : 'Assigned user not found' } });
+   }
+   nextAssignee = assignment.target;
+   updates.assignedTo = nextAssignee._id;
+  }
+  Object.assign(task,updates);
   if(parsed.data.status==='Completed'&&previousStatus!=='Completed')task.completedAt=new Date();
   if(parsed.data.status&&parsed.data.status!=='Completed')task.completedAt=null;
   await task.save();
+  if (nextAssignee && nextAssignee._id.toString() !== previousAssigneeId && nextAssignee._id.toString() !== req.user._id.toString()) {
+   await createNotification({userId:nextAssignee._id,type:'task_assigned',title:'Task reassigned to you',message:`“${task.title}” has been assigned to you.`,resourceType:'Task',resourceId:task._id});
+  }
   if(task.status==='Completed'&&task.createdBy.toString()!==req.user._id.toString())await createNotification({userId:task.createdBy,type:'task_completed',title:'Task completed',message:`“${task.title}” has been completed.`,resourceType:'Task',resourceId:task._id});
   return res.json({data:serialize(task)});
  }catch(error){return next(error);}
