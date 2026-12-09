@@ -12,5 +12,6 @@ export const createUserSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: normalizedEmail,
   password: z.string().min(12).max(128),
-  role: z.enum(USER_ROLES)
+  role: z.enum(USER_ROLES),
+  managerId: z.string().regex(/^[a-f\d]{24}$/i).optional()
 });
