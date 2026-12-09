@@ -1,13 +1,13 @@
 import bcrypt from 'bcryptjs';
-import { connectDatabase } from '../config/database.js';
-import { User } from '../modules/users/user.model.js';
-import { USER_ROLES } from '../modules/users/user.model.js';
+import { connectDatabase } from '../src/config/database.js';
+import { User, USER_ROLES } from '../src/modules/users/user.model.js';
 
 const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
 if (!ADMIN_NAME || !ADMIN_EMAIL || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
   console.error('Set ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD (at least 12 characters).');
   process.exit(1);
 }
+
 try {
   await connectDatabase();
   const email = ADMIN_EMAIL.toLowerCase().trim();
