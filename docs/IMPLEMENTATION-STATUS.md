@@ -1,83 +1,72 @@
 # MarketPulse — Implementation Status
 
 **Audit date:** 9 December 2026  
-**Audited base:** `ac78dd585a108d8840787557a405f255a269e8fb` (`main`)  
-**Purpose:** Record what is implemented, what CI verifies, and what remains before production readiness.
+**Audited main commit:** `080a614b0cbd58c1e6f0e6ec282f8690f4f9d692`  
+**Purpose:** Record shipped modules, verified CI evidence, dependency security state and remaining production work.
 
 ## Executive summary
 
-The repository now contains feature implementations for the core MarketPulse modules: authentication and users, companies, contacts, leads, consent-aware website activity, buying intent, campaigns, tasks, notifications/realtime delivery, and analytics.
+MarketPulse's core business modules are implemented on `main`: authentication and users, companies, contacts, leads, consent-aware website activity, buying intent, campaigns, tasks, notifications/realtime delivery and analytics.
 
-These are meaningful implementation milestones, not a production-complete release. Most automated tests run without a live MongoDB deployment; production data reconciliation, deployment configuration, security remediation, operational procedures, and the legacy-folder cleanup still need attention.
+The five dependency-family upgrades (Mongoose 9, Vite/Vitest, Zod 4, node-cron 4 and Socket.IO 4.8.4) have been merged individually after CI validation. The Socket.IO dependency tree was additionally pinned to patched `ws@8.23.1`.
+
+The latest full PR validation reported:
+- Backend tests: 126 passed, 0 failed.
+- Client tests: passed.
+- Client and demo-site production builds: passed.
+- Clean `npm ci`: passed.
+- npm audit: 0 critical, 0 high, 0 moderate and 0 low vulnerabilities.
+
+The repository uses `backend/`, `client/` and `demo-site/` as its only application workspaces. Legacy `server/` and `workspace/` directories are removed by the dedicated cleanup PR after reviewing root scripts, CI, repository configuration, documentation and available Vercel project connections. No Vercel project connected to this repository was found in the inspected account. Git history remains available.
 
 ## Module status
 
-| Module | Implemented on `main` | Remaining verification / work |
+| Module | Implementation on main | Remaining verification |
 |---|---|---|
-| Authentication and users | Login, bcrypt password hashing, short-lived JWT access tokens, persisted sessions and logout revocation, password change, current-user endpoint, Admin user management, safe last-Admin/manager safeguards, role-aware client flows | Add live MongoDB/API integration tests for session creation/revocation, disabled users, password changes and role boundaries. Review profile editing and the long-term refresh/session policy. |
-| Companies and accounts | Company CRUD, owner/team visibility, search/pagination, detail view and lifecycle/archive controls | Live database tests for manager-team and representative ownership scope; verify archive/delete behavior with linked records. |
-| Contacts | Contact CRUD, search/pagination, detail with linked leads, duplicate-email and referential-integrity safeguards | Live database tests for company scoping, duplicate races and linked-record restrictions. |
-| Leads and pipeline | Lead lifecycle, controlled stage transitions, history, assignment/reassignment rules and notifications | Live database tests for manager/team assignment, cross-company references, history persistence and forbidden access. |
-| Website activity | Consent-required public tracking, registered-domain account resolution, origin/domain checks, idempotency, authenticated activity timeline, brochure event and 365-day retention index | Verify indexes and retention on a real MongoDB deployment; test domain onboarding, deletion requests and retention behavior end to end. |
-| Buying intent | Server-owned event scoring, score cap/bands, repeat-visit handling, score breakdown/history, atomic score update and deduplicated high-intent notifications | Live MongoDB concurrency and recomputation tests; decide whether score decay is required independently of activity retention. |
-| Marketing campaigns | Campaign lifecycle, audience filters and eligible-account preview, account membership, response/conversion outcomes and attributed-revenue summaries | Live database tests and reconciliation of campaign outcomes against leads and revenue records. |
-| Tasks and notifications | Task CRUD/status transitions, scoped assignment/reassignment, reminders, persisted notifications, authenticated Socket.IO private rooms and live notification bell | Live database tests for reminder deduplication and assignment notifications; deployed reconnect/offline-delivery verification. |
-| Analytics | Database-backed 7/30/90-day overview, role-scoped aggregates, intent/activity/campaign metrics, live Overview and Analytics screens | Reconcile metrics against production-like fixtures and benchmark aggregation performance on larger datasets. |
+| Authentication and users | Password hashing, JWT access tokens, persisted sessions, logout revocation, password change, current-user endpoint, Admin user management and role-aware client flows | Broader E2E coverage for expiry, revocation, disabled users and privilege boundaries |
+| Companies and accounts | CRUD, owner/team visibility, search, pagination, detail and lifecycle/archive controls | Larger-data performance and end-to-end ownership scenarios |
+| Contacts | CRUD, search, pagination, linked leads and duplicate/referential-integrity safeguards | E2E coverage for linked-record restrictions and duplicate races |
+| Leads and pipeline | Pipeline lifecycle, controlled stage transitions, history, assignment and notifications | Full sales journey E2E and reconciliation against analytics |
+| Website activity | Consent-required tracking, registered-domain resolution, origin checks, idempotency, activity timeline and retention index | Verify retention and deletion behavior against production-like data |
+| Buying intent | Server-owned scoring, score cap/bands, repeat-visit handling, score breakdown/history and deduplicated alerts | Concurrency/load tests and review of score decay policy |
+| Campaigns | Lifecycle, audience filters, account membership, response/conversion outcomes and attributed-revenue summaries | Reconcile campaign metrics against lead and revenue fixtures |
+| Tasks | CRUD, status transitions, scoped assignment, scheduled reminders and deduplication | Multi-instance scheduler behavior and deployed reminder monitoring |
+| Notifications/realtime | Persisted notifications, read operations, authenticated Socket.IO rooms and live notification bell | Production reconnect/offline-delivery smoke tests |
+| Analytics | Database-backed overview and role-scoped account, intent, activity and campaign metrics | Performance benchmarks and KPI reconciliation at larger scale |
 
-## Verified CI baseline
+## Verified CI and dependency state
 
-The root npm workspace contains `backend`, `client`, and `demo-site`.
+The root npm workspaces are `backend`, `client` and `demo-site`. CI performs a clean `npm ci`, runs backend and client tests, and builds the client and demo site.
 
-After PR #35, the root lockfile is generated by npm and CI uses `npm ci`.
+Dependency upgrades were delivered as separate PRs:
+- PR #51 — Mongoose 9; fixed the explicit Mongoose 9 update-pipeline option.
+- PR #52 — Vite 6.4 and Vitest 5.
+- PR #53 — Zod 4.
+- PR #54 — node-cron 4.
+- PR #55 — Socket.IO 4.8.4.
+- PR #56 — workspace override and lockfile deduplication to patched `ws@8.23.1`.
 
-Latest verified main-branch CI run: [run 48247142100](https://github.com/A408/Demadbase_marketPlusproject/actions/runs/48247142100).
+The latest audit in CI reported zero vulnerabilities. Keep the audit workflow enabled and re-check after every dependency change. Do not use `npm audit fix --force` to bypass major-version compatibility review.
 
-The PR #35 validation run completed:
-- Backend tests: 74 passed, 0 failed.
-- Client tests: 5 passed, 0 failed.
-- Client production build: passed.
-- Demo-site production build: passed.
-- Clean dependency install with `npm ci`: passed.
-
-The main-branch workflow after merging PR #35 also completed successfully.
-
-## Foundation / P0 status
-
-**Status: In progress**
+## Foundation status
 
 Completed:
-1. Fixed the client notification component's invalid API-helper import (PR #21).
-2. Added client API-helper tests and included them in the root test command (PR #22).
-3. Generated and committed the root `package-lock.json` with npm.
-4. Switched CI from `npm install` to `npm ci` (PR #35).
-5. Verified backend/client tests and both production builds.
+1. Canonical application workspaces are `backend/`, `client/` and `demo-site/`.
+2. Root npm lockfile is generated and CI uses `npm ci`.
+3. MongoDB-backed backend integration tests run in CI.
+4. Dependency-family upgrades and the Socket.IO transitive `ws` remediation passed full CI.
+5. Legacy folder references, root scripts, CI paths, repository configuration, documentation and available Vercel project connections were reviewed; obsolete duplicate trees are removed in the cleanup PR.
 
-Still open:
-1. Inventory all references and deployment settings for legacy `server/` and `workspace/` folders before deleting or archiving them. The canonical workspaces are `backend/` and `client/`; the legacy trees still exist and are not identical to the current trees.
-2. Run a dependency vulnerability review. The npm install audit during lockfile generation reported 14 advisories (5 moderate, 5 high, 4 critical). Do not run `npm audit fix --force` without reviewing breaking changes and testing affected packages.
-3. Add a live MongoDB integration-test environment and verify persistence/index behavior.
-4. Update deployment and operations documentation, including CORS origins, secrets, database backup/restore, tracking retention and persistent Socket.IO hosting.
+## Remaining production-readiness work
 
-Do not mark P0 complete until the legacy-tree decision and the remaining foundation checks are documented and verified.
-
-## Cross-cutting release gaps
-
-- **Integration testing:** the current suite includes validator, service and controller-level tests, but a live MongoDB-backed test suite is still required for persistence, uniqueness races, transactions/atomic updates, TTL indexes and cross-module workflows.
-- **Security:** review the npm advisories, production secret handling, rate limits, CORS configuration, session revocation, data export/deletion and authorization boundaries.
-- **Operations:** document deployment topology, health/readiness checks, logging, monitoring, backup/restore, data retention and incident response.
-- **Frontend:** add tests for critical forms, loading/empty/error states, role-aware navigation and realtime reconnect behavior.
-- **Legacy repository layout:** `server/` and `workspace/` remain tracked. Do not remove them until scripts, documentation, CI, deployment settings and history have been checked.
-
-## Next delivery sequence
-
-1. Finish foundation cleanup and the dependency review.
-2. Add a reusable MongoDB integration-test setup.
-3. Verify authentication and user management against a real test database.
-4. Verify companies, contacts and leads with role/ownership fixtures.
-5. Verify tracking, intent scoring and retention against a real test database.
-6. Verify campaigns, tasks, notifications, Socket.IO and analytics.
-7. Complete deployment, security, privacy and operational release checks.
+- Expand client tests for forms, navigation, loading/empty/error states, permissions and realtime reconnect.
+- Add end-to-end tests for critical Admin, Sales Manager, Sales Representative and Marketing Manager journeys.
+- Verify production environment variables, CORS allowlists, rate limits, MongoDB backups/restore, indexes and retention policies.
+- Verify deployment topology and persistent Socket.IO hosting; no Vercel project connected to this repository was found during the inspected account lookup.
+- Add operational monitoring, structured logs, alerting, incident response and rollback runbooks.
+- Run production-like performance, accessibility and security checks.
+- Perform a deployment smoke test before describing the product as production-ready.
 
 ## Completion rule
 
-A module is production-ready only when its data model, API, validation, authorization/ownership rules, frontend workflow, automated tests (including database integration where applicable), documentation and operational behavior have been verified. A merged PR or passing build alone is not sufficient.
+A module is production-ready only when its API, data model, validation, authorization, frontend workflow, automated tests, documentation and operational behavior have been verified. A merged PR or passing build alone is not sufficient.

@@ -1,34 +1,45 @@
 # Dependency Audit — 9 December 2026
 
-## Baseline
+## Current result
 
-The repository CI ran `npm audit --json` against the committed root lockfile after a clean `npm ci` install.
+**CI verified**
+
+The latest full pull-request CI audit after PR #56 reported:
 
 | Severity | Findings |
 |---|---:|
-| Critical | 4 |
-| High | 5 |
-| Moderate | 5 |
-| **Total** | **14** |
+| Critical | 0 |
+| High | 0 |
+| Moderate | 0 |
+| Low | 0 |
+| **Total** | **0** |
 
-The audit identified these affected dependency families:
+CI run: https://github.com/A408/Demadbase_marketPlusproject/actions/runs/48359055496
 
-- `mongoose` / transitive `mongodb` driver — critical; the suggested fix is Mongoose 9 (major).
-- `vitest`, `@vitest/mocker`, `tinypool`, `vite`, `vite-node`, `esbuild` — critical/high/moderate; the suggested fix is Vitest 5 (major).
-- `zod` — high; the suggested fix is Zod 4 (major).
-- `node-cron` / `uuid` — moderate; the suggested fix is node-cron 4 (major).
-- `socket.io-client`, `engine.io-client`, `ws` — high; npm's suggested Socket.IO client fix is a downgrade to 4.2.0, so this requires compatibility review rather than automatic application.
+The run performed a clean `npm ci`, executed the backend and client tests, and built the client and demo site. The audit step is informational and continues the workflow so dependency findings are visible without hiding test/build results.
+
+## Remediation history
+
+The initial audit identified 14 findings (4 critical, 5 high, 5 moderate). Major-version changes were separated into independently reviewed PRs:
+
+- PR #51 — Mongoose 9, including Mongoose 9 update-pipeline compatibility.
+- PR #52 — Vite 6.4 and Vitest 5.
+- PR #53 — Zod 4.
+- PR #54 — node-cron 4.
+- PR #55 — Socket.IO 4.8.4.
+- PR #56 — workspace-level `ws@8.23.1` override and lockfile deduplication to eliminate a nested vulnerable `ws@8.21.3` copy.
+
+Each upgrade passed the repository CI workflow before merge.
 
 ## Safe remediation policy
 
-This branch runs `npm audit fix --package-lock-only` without `--force`. It can update packages only within the existing declared semver ranges. It does not perform the major upgrades listed above.
+- Regenerate `package-lock.json` with npm; do not hand-edit dependency versions without a reproducible install.
+- Keep server/client Socket.IO protocol families compatible.
+- Review breaking changes and run the MongoDB-backed test suite before merging major upgrades.
+- Do not use `npm audit fix --force` as an automatic remediation.
+- Re-run the audit after every dependency or lockfile change.
+- Keep secrets, production database URIs and customer data out of audit reports.
 
-After the generated lockfile is reviewed, the full MongoDB-backed backend suite, client tests, and both production builds must pass. Remaining major upgrades will be handled separately, one dependency family at a time, with migration review and tests.
+## Ongoing requirement
 
-Never commit credentials, production database URIs, or customer data in an audit report.
-
-## Safe-fix dry run result
-
-The non-forced `npm audit fix --package-lock-only` run did not change `package-lock.json`. npm reported that the remaining fixes require major upgrades (Mongoose 9, Vitest 5, Zod 4, node-cron 4) or a Socket.IO client downgrade to 4.2.0. No automatic forced fix was applied.
-
-The remaining work will be split into dependency-specific changes. Each change must regenerate the lockfile with npm, pass the MongoDB-backed integration suite, pass client tests, and build both production applications. Socket.IO compatibility will be reviewed separately rather than accepting npm's downgrade recommendation without tests.
+Zero findings is the verified result for the CI lockfile used in the linked run, not a guarantee that future advisories will not appear. Continue automated dependency auditing and update this document whenever the lockfile or audit result changes.

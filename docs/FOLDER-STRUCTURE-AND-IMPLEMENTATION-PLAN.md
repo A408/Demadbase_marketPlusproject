@@ -8,7 +8,7 @@ This is the single source-of-truth document for the complete MarketPulse project
 
 **Execution rule:** implement one phase on a feature branch, test it, open a pull request, wait for CI/review, then merge. Do not mark a phase complete merely because its folders or placeholder files exist.
 
-> **Status snapshot (9 December 2026):** the architecture and implementation plan are documented. Repository folder alignment is proposed in PR #18 and is not yet merged. The expanded plan is proposed in PR #17. The implementation phases below remain a roadmap unless explicitly marked as implemented in the implementation-status document.
+> **Status snapshot (9 December 2026):** `backend/`, `client/`, and `demo-site/` are the canonical application directories. The legacy `server/` and `workspace/` trees have been audited and are removed in the dedicated cleanup PR. Core business modules and dependency remediation are implemented; remaining work is focused on frontend/E2E coverage, deployment verification, and production operations. See the implementation-status and dependency-audit documents for verified evidence.
 
 ---
 
@@ -33,7 +33,7 @@ All permissions must be enforced by the backend. Frontend route guards and hidde
 
 ## 2. Target repository structure
 
-The current working repository has used `server/` for the API and `workspace/` for the React workspace. The target naming is `backend/` and `client/`. Perform the physical migration only in Phase 0 after inventorying every path reference.
+The repository uses `backend/` for the API, `client/` for the authenticated React workspace, and `demo-site/` for the public demonstration website. These are the canonical workspaces used by root npm scripts and CI.
 
 ```text
 MarketPulse/
@@ -173,7 +173,7 @@ Do not create empty files or force this exact file set where a module does not n
 
 ### Migration safety
 
-- Do not create duplicate copies of `server/` or `workspace/` source.
+- Keep `backend/`, `client/`, and `demo-site/` as the only active application directories. The obsolete `server/` and `workspace/` copies are removed after the reference and deployment audit.
 - Update imports, scripts, CI paths, Docker/config files if present, environment examples, README commands, and deployment root directories together.
 - Preserve the separate `demo-site/` deployment.
 - Run install, lint (if configured), tests, and production builds after migration.
@@ -217,7 +217,7 @@ Use MongoDB/Mongoose collections with explicit references, indexes, timestamps, 
 
 Tasks:
 1. Audit current repository tree, scripts, dependencies, environment variables, and deployment configuration.
-2. Rename `server/` to `backend/` and `workspace/` to `client/` using a true move, not a copy.
+2. Keep the canonical `backend/` and `client/` paths consistent across imports, scripts, CI, documentation and deployment settings.
 3. Update all imports, package scripts, CI workflow paths, README instructions, and deployment root settings.
 4. Add or verify root-level scripts for installing dependencies, running backend/client/demo, tests, and builds.
 5. Add safe `.env.example` files without real credentials.
@@ -634,7 +634,7 @@ This document defines the complete target plan. It does **not** claim that all p
 
 - Architecture and module HLD: documented in the project architecture docs.
 - Master implementation plan: this document.
-- Next execution item: **Phase 0 — audit and safely migrate the current `server/` and `workspace/` directories to `backend/` and `client/`.**
+- Next execution item: **complete frontend integration/E2E coverage and verify the production deployment and operational checklist.**
 - After Phase 0, implement authentication/session security before CRM and tracking features.
 
 

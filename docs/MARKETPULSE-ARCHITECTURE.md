@@ -23,9 +23,9 @@ flowchart LR
 The public demo site and authenticated workspace are separate React applications. The demo site sends minimal activity events to the backend. The workspace consumes protected REST endpoints and authenticated Socket.IO rooms.
 
 ## 3. Deployment architecture
-- workspace/: React + Vite authenticated application, deployed to Vercel.
+- client/: React + Vite authenticated application; deploy independently from the backend.
 - demo-site/: lightweight public jewellery ERP marketing/demo site, deployed separately.
-- server/: Node.js + Express API and Socket.IO server, deployed to a persistent Node host.
+- backend/: Node.js + Express API and Socket.IO server, deployed to a persistent Node host.
 - database: MongoDB Atlas.
 - source control: GitHub feature branches and pull requests.
 - quality: Vitest/React Testing Library for UI, Node test runner + Supertest for API, ESLint.
@@ -114,9 +114,9 @@ Socket.IO rooms are joined only after authentication and authorization. Events i
 ## 12. Repository layout
 ```text
 .
-├── workspace/             # Authenticated React application
+├── backend/               # Express API and Socket.IO server
+├── client/                # Authenticated React application
 ├── demo-site/              # Public jewellery ERP demo site
-├── server/
 │   ├── src/
 │   │   ├── config/
 │   │   ├── middleware/
