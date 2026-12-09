@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - automation/npm-lockfile
+      - automation/npm-audit-fix
 
 permissions:
   contents: write
@@ -20,6 +21,9 @@ jobs:
           node-version: 22
       - name: Generate workspace lockfile with npm
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Apply compatible npm security fixes on the audit branch
+        if: github.ref_name == 'automation/npm-audit-fix'
+        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
       - name: Commit generated lockfile to the automation branch
         run: |
           test -s package-lock.json
