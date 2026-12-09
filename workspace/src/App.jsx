@@ -27,7 +27,6 @@ const navigation = [
 
 function OverviewPage({token}){
  const [metrics,setMetrics]=useState(null);
- useState;
  useEffect(()=>{apiRequest('/analytics/overview',{token}).then(result=>setMetrics(result.data)).catch(()=>{});},[token]);
  return <>
   <section className="welcome"><div><span className="pill">OVERVIEW</span><h2>Your revenue intelligence, in one place.</h2><p>Understand account activity, prioritize buying intent, and keep every opportunity moving.</p></div><div className="welcome-orbit"><div className="orbit-ring ring-one"/><div className="orbit-ring ring-two"/><div className="orbit-core"><Activity size={28}/></div></div></section>
