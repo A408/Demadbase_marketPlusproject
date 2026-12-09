@@ -1,6 +1,6 @@
 import { useCallback,useEffect,useState } from 'react';
 import { CheckSquare,Plus,RefreshCw } from 'lucide-react';
-import { apiRequest } from '../lib/api.js';
+import { apiRequest } from '../services/api.js';
 
 export default function TasksPage({token}){
  const [tasks,setTasks]=useState([]),[companies,setCompanies]=useState([]);
