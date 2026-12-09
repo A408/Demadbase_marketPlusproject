@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { databaseReady } from './config/database.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import userRoutes from './modules/users/user.routes.js';
 import companyRoutes from './modules/companies/company.routes.js';
 import contactRoutes from './modules/contacts/contact.routes.js';
 import leadRoutes from './modules/leads/lead.routes.js';
@@ -35,6 +36,7 @@ app.get('/api/v1/ready', (req, res) => {
 });
 
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/companies', companyRoutes);
 app.use('/api/v1/contacts', contactRoutes);
 app.use('/api/v1/leads', leadRoutes);
