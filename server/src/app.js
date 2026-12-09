@@ -10,6 +10,8 @@ import contactRoutes from './modules/contacts/contact.routes.js';
 import leadRoutes from './modules/leads/lead.routes.js';
 import trackingRoutes from './modules/activities/activity.routes.js';
 import campaignRoutes from './modules/campaigns/campaign.routes.js';
+import taskRoutes from './modules/tasks/task.routes.js';
+import notificationRoutes from './modules/notifications/notification.routes.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -38,5 +40,7 @@ app.use('/api/v1/contacts', contactRoutes);
 app.use('/api/v1/leads', leadRoutes);
 app.use('/api/v1/tracking', trackingRoutes);
 app.use('/api/v1/campaigns', campaignRoutes);
+app.use('/api/v1/tasks', taskRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
