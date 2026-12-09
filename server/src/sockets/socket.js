@@ -18,11 +18,14 @@ export function initializeSocket(httpServer){
       const user=await User.findById(payload.sub).select('name email role active managerId');
       if(!user||!user.active)return next(new Error('Account unavailable'));
       socket.data.user=user;
+      socket.data.expiresAt=payload.exp*1000;
       return next();
     }catch{return next(new Error('Invalid or expired access token'));}
   });
   socketServer.on('connection',(socket)=>{
     const user=socket.data.user;
+    const expiryTimer=setTimeout(()=>socket.disconnect(true),Math.max(0,socket.data.expiresAt-Date.now()));
+    socket.on('disconnect',()=>clearTimeout(expiryTimer));
     socket.join(`user:${user._id}`);
     if(user.role==='Admin')socket.join('role:Admin');
     if(user.role==='Marketing Manager')socket.join('role:Marketing Manager');
