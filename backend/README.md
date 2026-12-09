@@ -1,9 +1,9 @@
 # MarketPulse API
 
 ## Setup
-Copy server/.env.example to server/.env from the repository root. Configure MONGODB_URI and a random JWT_ACCESS_SECRET of at least 32 characters. Production requires an explicitly configured secret.
+Copy backend/.env.example to backend/.env from the repository root. Configure MONGODB_URI and a random JWT_ACCESS_SECRET of at least 32 characters. Production requires an explicitly configured secret.
 
-Run npm install at the repository root, then npm run dev:server.
+Run npm install at the repository root, then npm run dev:backend.
 
 ## Health
 - GET /api/v1/health — process health
@@ -14,7 +14,7 @@ Run npm install at the repository root, then npm run dev:server.
 - GET /api/v1/auth/me — Authorization: Bearer token required.
 - POST /api/v1/auth/logout — client discards its stateless access token.
 - POST /api/v1/auth/register — Admin-only account creation; no public self-registration.
-- First Admin: set ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD (minimum 12 characters), then run npm run admin:create in the server workspace.
+- First Admin: set ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD (minimum 12 characters), then run npm run admin:create in the backend workspace.
 - GET /api/v1/users and PATCH /api/v1/users/:id — Admin-only user directory, role, active status and Sales Manager assignment.
 
 ## CRM
@@ -25,7 +25,7 @@ Sales representatives see their own accounts/leads; Sales Managers see own recor
 
 ## Website tracking and intent
 - POST /api/v1/tracking/events — public, rate-limited, consent-required event ingestion.
-- Set up the sample company by setting ADMIN_EMAIL, then run npm run demo:seed in the server workspace. Copy the printed ObjectId to DEMO_COMPANY_ID in server/.env.
+- Set up the sample company by setting ADMIN_EMAIL, then run npm run demo:seed in the backend workspace. Copy the printed ObjectId to DEMO_COMPANY_ID in backend/.env.
 - Visitor and session identifiers are created only after consent. Events are deduplicated by X-Idempotency-Key.
 - Scoring: homepage +5, product +10, pricing +20, brochure +15, contact +30, repeat session +10. Score is capped at 100; bands are Low 0–39, Medium 40–69 and High 70–100.
 - Crossing into High intent creates an in-app notification for the account owner.
