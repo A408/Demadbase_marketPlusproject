@@ -16,6 +16,7 @@ Initial demonstration scenario: a jewellery ERP software provider. MarketPulse i
 - [API documentation](docs/API-Documentation.md)
 - [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md)
 - [Audited implementation status](docs/IMPLEMENTATION-STATUS.md)
+- [Folder structure and implementation plan](docs/PROJECT-STRUCTURE-AND-IMPLEMENTATION-PLAN.md)
 
 ## Modules
 
@@ -43,19 +44,19 @@ MongoDB Atlas, Node.js, Express, React, Vite, Mongoose, JWT authentication, pass
 
 ## Repository structure
 
-- **server/** — Express API, persistence models and business modules.
-- **workspace/** — authenticated React application.
-- **demo-site/** — public jewellery ERP demo website with consent-aware activity tracking.
+- **backend/** — Node.js/Express API, database models, middleware, business modules, jobs, and API tests.
+- **client/** — authenticated React workspace and the separate public demo site under `client/demo-site/`.
 - **docs/** — architecture, requirements, data model, API and delivery documentation.
+- **data/** — non-sensitive development/demo data only.
 
 ## Local development
 
 Requirements: Node.js 20+ and MongoDB 7+ (local or Atlas).
 
-1. Copy `server/.env.example` to `server/.env` and configure values.
+1. Copy `backend/.env.example` to `backend/.env` and configure values.
 2. Install dependencies from the repository root with `npm install`.
 3. Run all three applications with `npm run dev`.
-4. Create the first administrator with `npm --workspace server run admin:create` after setting `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `MONGODB_URI` in the environment.
+4. Create the first administrator with `npm --workspace backend run admin:create` after setting `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `MONGODB_URI` in the environment.
 
 Never commit real credentials, environment files, or production data.
 
