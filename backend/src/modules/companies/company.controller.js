@@ -27,9 +27,18 @@ export async function listCompanies(req, res, next) {
   try {
     const owners = await ownerScope(req.user);
     const filter = owners ? { ownerId: { $in: owners } } : {};
-    if (req.query.industry) filter.industry = String(req.query.industry).slice(0,100);
-    if (req.query.lifecycle) filter.lifecycle = req.query.lifecycle;
-    if (req.query.q) filter.$text = { $search: String(req.query.q).slice(0,100) };
+    if (req.query.industry) filter.industry = String(req.query.industry).trim().slice(0,100);
+    if (req.query.lifecycle) {
+      if (!['Prospect', 'Customer', 'Partner', 'Inactive'].includes(req.query.lifecycle)) {
+        return res.status(400).json({ error: { code: 'INVALID_LIFECYCLE_FILTER', message: 'The requested lifecycle filter is invalid' } });
+      }
+      filter.lifecycle = req.query.lifecycle;
+    }
+    if (req.query.q !== undefined) {
+      const query = String(req.query.q).trim();
+      if (query.length > 100) return res.status(400).json({ error: { code: 'INVALID_SEARCH', message: 'Search text must be 100 characters or fewer' } });
+      if (query) filter.$text = { $search: query };
+    }
     const page = Math.max(1, Number.parseInt(req.query.page,10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit,10) || 20));
     const [items,total] = await Promise.all([
@@ -46,7 +55,29 @@ export async function getCompany(req, res, next) {
     const filter = { _id: req.params.id, ...(owners ? { ownerId: { $in: owners } } : {}) };
     const company = await Company.findOne(filter).populate('ownerId','name email');
     if (!company) return res.status(404).json({ error: { code:'COMPANY_NOT_FOUND', message:'Company not found' } });
-    return res.json({ data: company });
+
+    const [contacts, leads, contactCount, leadCount] = await Promise.all([
+      Contact.find({ companyId: company._id })
+        .sort({ updatedAt: -1 })
+        .limit(50)
+        .select('firstName lastName title email phone consent source createdAt updatedAt'),
+      Lead.find({ companyId: company._id })
+        .sort({ updatedAt: -1 })
+        .limit(50)
+        .populate('contactId', 'firstName lastName email')
+        .populate('ownerId', 'name email'),
+      Contact.countDocuments({ companyId: company._id }),
+      Lead.countDocuments({ companyId: company._id })
+    ]);
+
+    return res.json({
+      data: {
+        company,
+        contacts,
+        leads,
+        summary: { contacts: contactCount, leads: leadCount }
+      }
+    });
   } catch (error) { return next(error); }
 }
 
