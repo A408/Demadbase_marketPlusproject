@@ -1,10 +1,21 @@
 import { env } from '../../config/env.js';
 import { buildBusinessContext, buildAssistantSystemPrompt } from './ai.service.js';
+import { askCopilotSchema } from './ai.validation.js';
 
 const GATEWAY_URL = 'https://ai-gateway.vercel.sh/v1/chat/completions';
 
 export async function askCopilot(req, res, next) {
   try {
+    const parsed = askCopilotSchema.safeParse({ body: req.body });
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: {
+          code: 'INVALID_AI_REQUEST',
+          message: parsed.error.issues[0]?.message || 'Enter a valid question and reporting period.'
+        }
+      });
+    }
+
     if (!env.AI_GATEWAY_API_KEY) {
       return res.status(503).json({
         error: {
@@ -14,8 +25,7 @@ export async function askCopilot(req, res, next) {
       });
     }
 
-    const question = req.body.question.trim();
-    const periodDays = req.body.periodDays || 30;
+    const { question, periodDays } = parsed.data.body;
     const data = await buildBusinessContext(req.user, periodDays);
     const response = await fetch(GATEWAY_URL, {
       method: 'POST',
