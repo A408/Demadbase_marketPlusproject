@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { Session } from './session.model.js';
+import { ACCESS_TOKEN_TTL_SECONDS, createAccessToken } from './auth.tokens.js';
 import { env } from '../../config/env.js';
 import { User } from '../users/user.model.js';
 import { createUserSchema, loginSchema } from './auth.validation.js';
@@ -16,10 +17,10 @@ export async function login(req, res, next) {
     if (!user || !user.active || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
       return res.status(401).json({ error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect' } });
     }
-    const accessToken = jwt.sign({ role: user.role }, env.JWT_ACCESS_SECRET, {
-      subject: user._id.toString(), expiresIn: '15m', algorithm: 'HS256', issuer: 'marketpulse-api', audience: 'marketpulse-workspace'
-    });
-    return res.json({ data: { user: safeUser(user), accessToken, tokenType: 'Bearer', expiresIn: 900 } });
+    const expiresAt = new Date(Date.now() + ACCESS_TOKEN_TTL_SECONDS * 1000);
+    const session = await Session.create({ userId: user._id, expiresAt });
+    const accessToken = createAccessToken(user, session._id);
+    return res.json({ data: { user: safeUser(user), accessToken, tokenType: 'Bearer', expiresIn: ACCESS_TOKEN_TTL_SECONDS } });
   } catch (error) { return next(error); }
 }
 
@@ -47,7 +48,14 @@ export function getCurrentUser(req, res) {
   return res.json({ data: { user: safeUser(req.user) } });
 }
 
-export function logout(req, res) {
-  // Access tokens are stateless; the client must discard this short-lived token.
-  return res.status(200).json({ data: { message: 'Logged out. Discard the access token on the client.' } });
+export async function logout(req, res, next) {
+  try {
+    await Session.updateOne(
+      { _id: req.authSessionId, userId: req.user._id, revokedAt: null },
+      { $set: { revokedAt: new Date() } }
+    );
+    return res.status(200).json({ data: { message: 'Session revoked successfully.' } });
+  } catch (error) {
+    return next(error);
+  }
 }
