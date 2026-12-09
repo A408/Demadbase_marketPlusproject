@@ -163,9 +163,8 @@ if (!sourceUri) {
       name: 'Draft Email', createdBy: admin.user._id, status: 'Draft', budget: 25000
     });
     await CampaignAccount.create([
-      { campaignId: activeCampaign._id, companyId: companies[0]._id, addedBy: admin.user._id, status: 'Engaged', attributedRevenue: 25000 },
-      { campaignId: activeCampaign._id, companyId: companies[1]._id, addedBy: admin.user._id, status: 'Responded', attributedRevenue: 25000 },
-      { campaignId: activeCampaign._id, companyId: companies[0]._id, addedBy: admin.user._id, status: 'Converted', attributedRevenue: 50000 }
+      { campaignId: activeCampaign._id, companyId: companies[0]._id, addedBy: admin.user._id, status: 'Responded', attributedRevenue: 25000 },
+      { campaignId: activeCampaign._id, companyId: companies[1]._id, addedBy: admin.user._id, status: 'Converted', attributedRevenue: 75000 }
     ]);
 
     const result = await request('/api/v1/analytics/overview?period=7', { token: admin.token });
