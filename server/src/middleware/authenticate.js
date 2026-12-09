@@ -9,7 +9,9 @@ export async function authenticate(req, res, next) {
     if (scheme !== 'Bearer' || !token) {
       return res.status(401).json({ error: { code: 'AUTH_REQUIRED', message: 'A valid access token is required' } });
     }
-    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET, { algorithms: ['HS256'] });
+    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET, {
+      algorithms: ['HS256'], issuer: 'marketpulse-api', audience: 'marketpulse-workspace'
+    });
     const user = await User.findById(payload.sub).select('name email role active managerId');
     if (!user || !user.active) {
       return res.status(401).json({ error: { code: 'INVALID_SESSION', message: 'This account is unavailable' } });
