@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { authenticate } from '../../middleware/authenticate.js';
+import { authorize } from '../../middleware/authorize.js';
+import { campaignPerformance,overview,pipeline } from './analytics.controller.js';
+const router=Router();
+router.use(authenticate);
+router.get('/overview',overview);
+router.get('/pipeline',authorize('Admin','Sales Manager','Sales Representative'),pipeline);
+router.get('/campaigns',authorize('Admin','Marketing Manager'),campaignPerformance);
+export default router;
