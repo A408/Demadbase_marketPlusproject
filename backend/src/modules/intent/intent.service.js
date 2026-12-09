@@ -55,7 +55,7 @@ export async function recalculateCompanyIntent(companyId) {
       { case: { $gte: ['$intentScore', 70] }, then: 'High' },
       { case: { $gte: ['$intentScore', 40] }, then: 'Medium' }
     ], default: 'Low' } } } }
-  ]);
+  ], { updatePipeline: true });
 
   const company = await Company.findById(companyId).select('intentScore intentBand');
   if (!company) return null;
