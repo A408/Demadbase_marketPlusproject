@@ -18,6 +18,9 @@ import analyticsRoutes from './modules/analytics/analytics.routes.js';
 import aiRoutes from './modules/ai/ai.routes.js';
 
 export const app = express();
+// Railway terminates the public connection at its trusted proxy before forwarding requests.
+// Trust one proxy hop so express-rate-limit can safely identify client IPs from X-Forwarded-For.
+app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({
