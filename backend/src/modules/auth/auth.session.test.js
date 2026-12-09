@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
 import { env } from '../../config/env.js';
 import { Session } from './session.model.js';
 import { ACCESS_TOKEN_TTL_SECONDS, createAccessToken, verifyAccessToken } from './auth.tokens.js';
 import { authenticate } from '../../middleware/authenticate.js';
 import { User } from '../users/user.model.js';
-import { logout } from './auth.controller.js';
+import { changePassword, logout } from './auth.controller.js';
 
 test('access tokens include the user, persisted session id and a 15-minute lifetime', () => {
   const user = { _id: '507f1f77bcf86cd799439011', role: 'Sales Representative' };
@@ -135,5 +136,68 @@ test('logout revokes the current persisted session', async () => {
     assert.match(res.body.data.message, /revoked/i);
   } finally {
     Session.updateOne = originalUpdateOne;
+  }
+});
+
+test('password change verifies the current password and revokes all active sessions', async () => {
+  const originalFindById = User.findById;
+  const originalUpdateMany = Session.updateMany;
+  const userId = '507f1f77bcf86cd799439011';
+  const oldPassword = 'current-password-123';
+  const newPassword = 'new-password-456';
+  const user = {
+    _id: userId,
+    active: true,
+    passwordHash: await bcrypt.hash(oldPassword, 4),
+    save: async function () { this.saved = true; }
+  };
+  let revokedFilter;
+  let revokedUpdate;
+  const req = { user: { _id: userId }, body: { currentPassword: oldPassword, newPassword } };
+  const res = { json(body) { this.body = body; return this; }, status(code) { this.statusCode = code; return this; } };
+
+  try {
+    User.findById = () => ({ select: async () => user });
+    Session.updateMany = async (filter, update) => {
+      revokedFilter = filter;
+      revokedUpdate = update;
+      return { modifiedCount: 1 };
+    };
+
+    await changePassword(req, res, (error) => { throw error; });
+
+    assert.equal(user.saved, true);
+    assert.equal(await bcrypt.compare(newPassword, user.passwordHash), true);
+    assert.equal(revokedFilter.userId, userId);
+    assert.equal(revokedFilter.revokedAt, null);
+    assert.ok(revokedUpdate.$set.revokedAt instanceof Date);
+    assert.match(res.body.data.message, /sign in again/i);
+  } finally {
+    User.findById = originalFindById;
+    Session.updateMany = originalUpdateMany;
+  }
+});
+
+test('password change rejects an incorrect current password without changing the hash', async () => {
+  const originalFindById = User.findById;
+  const originalUpdateMany = Session.updateMany;
+  const userId = '507f1f77bcf86cd799439011';
+  const originalHash = await bcrypt.hash('actual-password-123', 4);
+  const user = { _id: userId, active: true, passwordHash: originalHash };
+  let sessionsTouched = false;
+  const req = { user: { _id: userId }, body: { currentPassword: 'wrong-password-123', newPassword: 'new-password-456' } };
+  const res = { json(body) { this.body = body; return this; }, status(code) { this.statusCode = code; return this; } };
+
+  try {
+    User.findById = () => ({ select: async () => user });
+    Session.updateMany = async () => { sessionsTouched = true; };
+    await changePassword(req, res, (error) => { throw error; });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.error.code, 'CURRENT_PASSWORD_INCORRECT');
+    assert.equal(user.passwordHash, originalHash);
+    assert.equal(sessionsTouched, false);
+  } finally {
+    User.findById = originalFindById;
+    Session.updateMany = originalUpdateMany;
   }
 });
