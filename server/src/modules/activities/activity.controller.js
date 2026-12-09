@@ -47,13 +47,24 @@ export async function receiveTrackingEvent(req,res,next) {
 
     let duplicate=false;
     let pointsAdded=0;
-    try {
-      const points=INTENT_POINTS[eventType];
-      await Activity.create({companyId:company._id,visitorId,sessionId,eventType,pagePath,points,idempotencyKey});
-      pointsAdded=points;
-    } catch(error) {
-      if(error.code===11000)duplicate=true;
-      else throw error;
+    const existing=await Activity.findOne({idempotencyKey});
+    if(existing){
+      if(existing.visitorId!==visitorId||existing.sessionId!==sessionId||existing.eventType!==eventType)
+        return res.status(409).json({error:{code:'IDEMPOTENCY_KEY_REUSED',message:'This idempotency key belongs to a different tracking event'}});
+      duplicate=true;
+    }else{
+      try {
+        const points=INTENT_POINTS[eventType];
+        await Activity.create({companyId:company._id,visitorId,sessionId,eventType,pagePath,points,idempotencyKey});
+        pointsAdded=points;
+      } catch(error) {
+        if(error.code===11000){
+          const raced=await Activity.findOne({idempotencyKey});
+          if(!raced||raced.visitorId!==visitorId||raced.sessionId!==sessionId||raced.eventType!==eventType)
+            return res.status(409).json({error:{code:'IDEMPOTENCY_KEY_REUSED',message:'This idempotency key belongs to a different tracking event'}});
+          duplicate=true;
+        }else throw error;
+      }
     }
 
     const repeatBonus=await ensureRepeatBonus(company._id,visitorId,sessionId,pagePath);
