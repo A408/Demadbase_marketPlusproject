@@ -26,3 +26,9 @@ This branch runs `npm audit fix --package-lock-only` without `--force`. It can u
 After the generated lockfile is reviewed, the full MongoDB-backed backend suite, client tests, and both production builds must pass. Remaining major upgrades will be handled separately, one dependency family at a time, with migration review and tests.
 
 Never commit credentials, production database URIs, or customer data in an audit report.
+
+## Safe-fix dry run result
+
+The non-forced `npm audit fix --package-lock-only` run did not change `package-lock.json`. npm reported that the remaining fixes require major upgrades (Mongoose 9, Vitest 5, Zod 4, node-cron 4) or a Socket.IO client downgrade to 4.2.0. No automatic forced fix was applied.
+
+The remaining work will be split into dependency-specific changes. Each change must regenerate the lockfile with npm, pass the MongoDB-backed integration suite, pass client tests, and build both production applications. Socket.IO compatibility will be reviewed separately rather than accepting npm's downgrade recommendation without tests.
