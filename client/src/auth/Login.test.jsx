@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Login from './Login.jsx';
 
@@ -10,6 +10,7 @@ vi.mock('./AuthContext.jsx', () => ({ useAuth: () => ({ login: loginMock }) }));
 
 describe('Login', () => {
   afterEach(() => {
+    cleanup();
     loginMock.mockReset();
   });
 
