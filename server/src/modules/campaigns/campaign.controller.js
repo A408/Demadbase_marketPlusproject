@@ -6,6 +6,7 @@ import { campaignSchema,updateCampaignSchema,addAccountsSchema,updateCampaignAcc
 function validDateRange(startAt,endAt){
   return !startAt||!endAt||new Date(endAt)>=new Date(startAt);
 }
+const campaignTransitions={Draft:['Planned','Active'],Planned:['Active','Paused'],Active:['Paused','Completed'],Paused:['Active','Completed'],Completed:[]};
 
 export async function listCampaigns(req,res,next){
  try{const data=await Campaign.find().sort({updatedAt:-1}).populate('createdBy','name email');return res.json({data});}
@@ -26,6 +27,7 @@ export async function updateCampaign(req,res,next){
   if(!parsed.success||!Object.keys(parsed.data||{}).length)return res.status(400).json({error:{code:'VALIDATION_ERROR',message:'Provide valid campaign fields',details:parsed.error?.issues||[]}});
   const campaign=await Campaign.findById(req.params.id);
   if(!campaign)return res.status(404).json({error:{code:'CAMPAIGN_NOT_FOUND',message:'Campaign not found'}});
+  if(parsed.data.status&&parsed.data.status!==campaign.status&&!campaignTransitions[campaign.status]?.includes(parsed.data.status))return res.status(409).json({error:{code:'INVALID_CAMPAIGN_TRANSITION',message:'This campaign status transition is not allowed'}});
   const nextStart=parsed.data.startAt===undefined?campaign.startAt:parsed.data.startAt;
   const nextEnd=parsed.data.endAt===undefined?campaign.endAt:parsed.data.endAt;
   if(!validDateRange(nextStart,nextEnd))return res.status(400).json({error:{code:'INVALID_DATE_RANGE',message:'Campaign end date must be after start date'}});
