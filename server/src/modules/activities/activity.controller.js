@@ -3,6 +3,7 @@ import { Company } from '../companies/company.model.js';
 import { Activity } from './activity.model.js';
 import { trackingEventSchema } from './activity.validation.js';
 import { INTENT_POINTS } from '../intent/intent.service.js';
+import { createNotification } from '../notifications/notification.service.js';
 
 async function ensureRepeatBonus(companyId, visitorId, sessionId, pagePath) {
   const previousVisit=await Activity.exists({companyId,visitorId,sessionId:{$ne:sessionId}});
@@ -58,6 +59,7 @@ export async function receiveTrackingEvent(req,res,next) {
     const repeatBonus=await ensureRepeatBonus(company._id,visitorId,sessionId,pagePath);
     pointsAdded+=repeatBonus;
     const updated=await syncIntentScore(company._id);
+    if(company.intentBand!=='High'&&updated.intentBand==='High')await createNotification({userId:company.ownerId,type:'high_intent',title:'High-intent account detected',message:`${company.name} reached an intent score of ${updated.intentScore}.`,resourceType:'Company',resourceId:company._id,dedupeKey:`high-intent:${company._id}`});
     return res.status(202).json({data:{accepted:true,duplicate,pointsAdded:duplicate?0:pointsAdded,intentScore:updated.intentScore,intentBand:updated.intentBand}});
   } catch(error){return next(error);}
 }
