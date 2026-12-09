@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test": "node --test",
+    "test": "node --test src tests/health.test.js",
     "admin:create": "node scripts/create-admin.js",
     "demo:seed": "node scripts/seed-demo-company.js",
     "test:integration": "node --test tests/integration/*.test.js"
