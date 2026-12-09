@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle } from 'lucide-react';
+import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog } from 'lucide-react';
 import { useAuth } from './auth/AuthContext.jsx';
 import Login from './auth/Login.jsx';
 import AccountsPage from './pages/AccountsPage.jsx';
@@ -9,6 +9,7 @@ import IntentSignalsPage from './pages/IntentSignalsPage.jsx';
 import CampaignsPage from './pages/CampaignsPage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
 import NotificationBell from './components/NotificationBell.jsx';
+import UsersPage from './pages/UsersPage.jsx';
 
 const navigation = [
   { label:'Overview', icon:LayoutDashboard, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
@@ -18,7 +19,8 @@ const navigation = [
   { label:'Intent Signals', icon:Activity, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Campaigns', icon:Megaphone, roles:['Admin','Marketing Manager'] },
   { label:'Analytics', icon:ChartNoAxesCombined, roles:['Admin','Sales Manager','Marketing Manager'] },
-  { label:'Tasks', icon:CheckSquare, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] }
+  { label:'Tasks', icon:CheckSquare, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
+  { label:'Users', icon:UserCog, roles:['Admin'] }
 ];
 
 function OverviewPage(){
@@ -48,6 +50,7 @@ function Dashboard(){
  else if(activePage==='Intent Signals')content=<IntentSignalsPage token={token}/>;
  else if(activePage==='Campaigns')content=<CampaignsPage token={token}/>;
  else if(activePage==='Analytics')content=<PlaceholderPage title="Analytics" description="Understand account growth, pipeline health and campaign performance."/>;
+ else if(activePage==='Users')content=<UsersPage token={token} currentUserId={user.id}/>;
  else content=<TasksPage token={token}/>;
  return <div className="app-shell"><aside className="sidebar"><div className="brand-mark">M</div><div className="brand-name">MarketPulse<span>REVENUE INTELLIGENCE</span></div><div className="workspace-label">WORKSPACE</div><nav>{items.map(({label,icon:Icon})=><button type="button" className={activePage===label?'nav-link active':'nav-link'} onClick={()=>setActivePage(label)} key={label}><Icon size={18}/>{label}</button>)}</nav><div className="sidebar-bottom"><a className="nav-link" href="#"><Settings size={18}/>Settings</a><a className="nav-link" href="#"><CircleHelp size={18}/>Help center</a></div></aside>
  <main className="main-area"><header className="topbar"><div><span className="eyebrow">{date.toUpperCase()}</span><h1>{activePage==='Overview'?'Good morning, '+user.name.split(' ')[0]:activePage}</h1></div><div className="topbar-actions"><NotificationBell token={token}/><div className="user-chip"><div className="avatar">{initials}</div><div>{user.name}<small>{user.role}</small></div></div><button className="logout-button" onClick={logout} title="Sign out"><LogOut size={17}/></button></div></header>{content}<footer>MarketPulse <span>Built for smarter B2B growth.</span></footer></main></div>;
