@@ -17,56 +17,43 @@ Initial demonstration scenario: a jewellery ERP software provider. MarketPulse i
 - [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md)
 - [Audited implementation status](docs/IMPLEMENTATION-STATUS.md)
 
-## Modules
+## Repository structure
 
-1. Authentication and user management
-2. Company and account management
-3. Contact and lead management
-4. Website activity and visitor tracking
-5. Buying intent scoring engine
-6. Marketing campaign management
-7. Analytics dashboard
-8. Task management and notifications
+- **backend/** — Express API, configuration, middleware, feature modules, realtime infrastructure, tests and scripts.
+- **client/** — React/Vite application, authentication, shared components, feature pages and API services.
+- **demo-site/** — separate public jewellery ERP demonstration website with consent-aware activity tracking.
+- **docs/** — architecture, requirements, data model, API and delivery documentation.
+- **.github/** — CI workflows and repository automation.
 
-## Roles
+## Modules and roles
 
-- **Admin** — full platform access, user/role administration and system-wide analytics.
-- **Sales Manager** — team accounts and leads, assignment, pipeline and team analytics.
-- **Sales Representative** — assigned accounts/leads, interactions and follow-up tasks.
-- **Marketing Manager** — campaigns, audience targeting and campaign analytics.
+Modules: authentication/users, companies, contacts, leads, website activities, buying intent, campaigns, tasks, notifications and analytics.
 
-All permissions are enforced by the API. Frontend route/menu visibility is not a security boundary.
+Roles: Admin, Sales Manager, Sales Representative and Marketing Manager. All permissions must be enforced by the API; frontend route/menu visibility is not a security boundary.
 
 ## Technology
 
-MongoDB Atlas, Node.js, Express, React, Vite, Mongoose, JWT authentication, password hashing, and automated API/UI tests. Socket.IO is part of the target architecture and will be enabled in its implementation milestone; do not assume realtime delivery is available until that milestone is complete.
-
-## Repository structure
-
-- **server/** — Express API, persistence models and business modules.
-- **workspace/** — authenticated React application.
-- **demo-site/** — public jewellery ERP demo website with consent-aware activity tracking.
-- **docs/** — architecture, requirements, data model, API and delivery documentation.
+MongoDB Atlas, Node.js, Express, React, Vite, Mongoose, JWT authentication, password hashing and automated API/UI tests. Socket.IO is part of the target architecture and will be enabled in its implementation milestone; do not assume realtime delivery is available until that milestone is complete.
 
 ## Local development
 
 Requirements: Node.js 20+ and MongoDB 7+ (local or Atlas).
 
-1. Copy `server/.env.example` to `server/.env` and configure values.
-2. Install dependencies from the repository root with `npm install`.
-3. Run all three applications with `npm run dev`.
-4. Create the first administrator with `npm --workspace server run admin:create` after setting `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `MONGODB_URI` in the environment.
+1. Copy `backend/.env.example` to `backend/.env` and configure values.
+2. Install dependencies from the repository root: `npm install`.
+3. Run all three applications: `npm run dev`.
+4. Create the first administrator with `npm --workspace backend run admin:create` after setting `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `MONGODB_URI`.
 
-Never commit real credentials, environment files, or production data.
+Root scripts: `npm run dev:backend`, `npm run dev:client`, `npm run dev:demo`, `npm test` and `npm run build`.
 
 ## Intent scoring
 
-The backend assigns homepage +5, product +10, pricing +20, brochure +15, contact/enquiry +30, and repeat visit +10. Score is capped at 100: Low 0–39, Medium 40–69, High 70–100. Event ingestion requires consent and an idempotency key; scoring is not client-controlled.
+The backend assigns homepage +5, product +10, pricing +20, brochure +15, contact/enquiry +30 and repeat visit +10. Score is capped at 100: Low 0–39, Medium 40–69, High 70–100. Event ingestion requires consent and an idempotency key; scoring is not client-controlled.
 
 ## Development status
 
-The repository contains an initial implementation of several modules, but the full platform is not yet complete. Analytics aggregation APIs and authenticated Socket.IO delivery are outstanding, and existing modules require broader integration and authorization tests. Use the [implementation status audit](docs/IMPLEMENTATION-STATUS.md) as the source of truth; modules are marked complete only after their API, UI, validation, authorization and tests are verified.
+The repository contains an initial implementation of several modules, but the full platform is not yet complete. Analytics aggregation APIs and authenticated Socket.IO delivery remain implementation work, and existing modules require broader integration and authorization tests. Use [implementation status](docs/IMPLEMENTATION-STATUS.md) as the source of truth.
 
 ## Security and privacy
 
-Use bcrypt password hashing, strong production JWT secrets, strict CORS origins, server-side role and ownership checks, request validation, and rate limits. Keep visitor tracking consent-aware and data-minimal. Do not send form contents, credentials, payment information or sensitive data to the tracking endpoint.
+Use bcrypt password hashing, strong production JWT secrets, strict CORS origins, server-side role and ownership checks, request validation and rate limits. Keep visitor tracking consent-aware and data-minimal. Do not send form contents, credentials, payment information or sensitive data to the tracking endpoint. Never commit real credentials, environment files or production data.
