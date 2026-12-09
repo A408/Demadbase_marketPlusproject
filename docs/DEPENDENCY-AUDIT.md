@@ -14,7 +14,7 @@ The latest full pull-request CI audit after PR #56 reported:
 | Low | 0 |
 | **Total** | **0** |
 
-CI run: https://github.com/A408/Demadbase_marketPlusproject/actions/runs/48359055496
+CI run: https://github.com/A408/Demadbase_marketPlusproject/actions/runs/48364211980
 
 The run performed a clean `npm ci`, executed the backend and client tests, and built the client and demo site. The audit step is informational and continues the workflow so dependency findings are visible without hiding test/build results.
 
