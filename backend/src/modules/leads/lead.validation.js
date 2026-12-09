@@ -8,6 +8,7 @@ export const createLeadSchema = z.object({
   notes: z.string().max(5000).optional()
 });
 export const updateLeadSchema = z.object({
+  ownerId: z.string().regex(/^[a-f\\d]{24}$/i).optional(),
   contactId: z.string().regex(/^[a-f\d]{24}$/i).nullable().optional(),
   estimatedValue: z.number().min(0).max(100000000000).optional(),
   notes: z.string().max(5000).optional(),
