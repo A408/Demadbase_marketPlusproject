@@ -15,7 +15,12 @@ export async function listContacts(req,res,next) {
   try {
     const ids = await visibleCompanies(req.user);
     const filter = ids ? { companyId:{ $in:ids } } : {};
-    if (req.query.companyId) filter.companyId = req.query.companyId;
+    if (req.query.companyId) {
+      if (ids && !ids.some((id) => id.toString() === String(req.query.companyId))) {
+        return res.status(404).json({error:{code:'COMPANY_NOT_FOUND',message:'Company not found'}});
+      }
+      filter.companyId = req.query.companyId;
+    }
     const page=Math.max(1,Number.parseInt(req.query.page,10)||1), limit=Math.min(100,Math.max(1,Number.parseInt(req.query.limit,10)||20));
     const [data,total]=await Promise.all([Contact.find(filter).sort({updatedAt:-1}).skip((page-1)*limit).limit(limit).populate('companyId','name domain'),Contact.countDocuments(filter)]);
     return res.json({data,meta:{page,limit,total,pages:Math.ceil(total/limit)}});
@@ -26,7 +31,8 @@ export async function createContact(req,res,next) {
     const parsed=contactSchema.safeParse(req.body);
     if(!parsed.success)return res.status(400).json({error:{code:'VALIDATION_ERROR',message:'Contact details are invalid',details:parsed.error.issues}});
     const ids=await visibleCompanies(req.user);
-    const company=await Company.findOne({_id:parsed.data.companyId,...(ids?{_id:{$in:ids}}:{})});
+    if(ids && !ids.some((id) => id.toString() === parsed.data.companyId))return res.status(404).json({error:{code:'COMPANY_NOT_FOUND',message:'Company not found'}});
+    const company=await Company.findById(parsed.data.companyId);
     if(!company)return res.status(404).json({error:{code:'COMPANY_NOT_FOUND',message:'Company not found'}});
     const contact=await Contact.create(parsed.data);
     return res.status(201).json({data:contact});
