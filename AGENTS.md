@@ -1,23 +1,23 @@
-# Repository instructions
+# MarketPulse repository instructions
 
-## Project purpose
-Build an educational email spam/ham classifier. Phishing-risk assessment is a separate future feature and must not be claimed as implemented by the text classifier.
+## Product scope
+This repository is the MarketPulse B2B Sales & Marketing Intelligence Platform. The previous email spam-classifier project is being replaced. Do not add new spam-classifier functionality.
 
-## Working rules
-- Use small, focused changes on feature branches; never commit directly to main.
-- Read the relevant source and tests before editing.
-- Keep Python code compatible with Python 3.10+.
-- Add or update tests for behavior changes.
-- Do not commit datasets containing personal or confidential email content, model artifacts, secrets, or credentials.
-- Do not claim model quality until it has been measured on a held-out test set.
-- Prevent data leakage: split before fitting TF-IDF; keep duplicate/near-duplicate messages out of both train and test where feasible.
-- Report precision, recall, F1-score, confusion matrix, and class distribution, not accuracy alone.
-- Treat predictions as decision support, not proof that an email is malicious or safe.
+## Engineering rules
+- Work on feature branches; do not commit directly to main.
+- Build one module at a time and open a pull request for each coherent milestone.
+- Use JavaScript ES modules consistently unless a package explicitly requires otherwise.
+- Validate all inputs at API boundaries and enforce RBAC/record ownership on the server.
+- Never trust client-supplied roles, intent scores, repeat-visit flags, owner IDs, or analytics totals.
+- Do not expose password hashes, secrets, refresh tokens, or private visitor data.
+- Add tests for every business rule and authorization boundary.
+- Keep tracking consent-aware and data-minimal.
+- Never commit .env files, secrets, production data, or private customer exports.
+- Dashboard figures must be calculated from persisted records, not hardcoded sample totals.
+- Keep documentation aligned with shipped behavior; label unfinished modules clearly.
 
-## Validation
-Run:
-```bash
-python -m pip install -r requirements.txt
-python -m pytest -q
-```
-Train only after placing a labelled CSV at `data/raw/emails.csv`.
+## Required checks
+- Install dependencies using the lockfile.
+- Run lint and tests for changed packages.
+- Run build checks for both React applications.
+- Document environment variables and setup steps.
