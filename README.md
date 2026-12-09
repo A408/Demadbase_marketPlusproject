@@ -15,6 +15,7 @@ Initial demonstration scenario: a jewellery ERP software provider. MarketPulse i
 - [ER diagram](docs/ER-Diagram.md)
 - [API documentation](docs/API-Documentation.md)
 - [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md)
+- [Production deployment runbook](docs/PRODUCTION-DEPLOYMENT.md)
 - [Audited implementation status](docs/IMPLEMENTATION-STATUS.md)
 
 ## Repository structure
@@ -62,11 +63,11 @@ The backend assigns homepage +5, product +10, pricing +20, brochure +15, contact
 
 Core feature implementations for the main business modules are present on `main`, including persisted authentication sessions, CRM workflows, consent-aware activity tracking, intent scoring, campaigns, tasks, realtime notifications and role-scoped analytics.
 
-The platform is **not yet production-ready**. Live MongoDB integration tests, dependency vulnerability remediation, legacy-folder consolidation, production deployment configuration, and operational/security checks remain. See [implementation status](docs/IMPLEMENTATION-STATUS.md) for verified evidence and the next delivery sequence.
+The core modules, MongoDB-backed integration tests, React component tests and Playwright browser tests are implemented and run in CI. The latest audited dependency lockfile has zero reported vulnerabilities. The platform is **not yet production-ready**: no production deployment has been created or smoke-tested, and multi-instance scheduling/rate limiting, centralized observability, backups and rollback procedures still need operational verification. See [implementation status](docs/IMPLEMENTATION-STATUS.md) and the [production deployment runbook](docs/PRODUCTION-DEPLOYMENT.md).
 
 ## Security and privacy
 
-Use strong production secrets, strict CORS origins, server-side role/team/record ownership checks, request validation and rate limits. Keep visitor tracking consent-aware and data-minimal. Do not send form contents, credentials, payment information or sensitive data to the tracking endpoint. Never commit real credentials, environment files or production data.
+Production startup requires an explicit managed MongoDB URI, a non-development JWT secret and exact HTTPS CORS origins. Use server-side role/team/record ownership checks, request validation and rate limits. Keep visitor tracking consent-aware and data-minimal. Do not send form contents, credentials, payment information or sensitive data to the tracking endpoint. Never commit real credentials, environment files or production data.
 
 ## End-to-end browser tests
 

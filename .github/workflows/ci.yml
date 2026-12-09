@@ -58,3 +58,5 @@ jobs:
       - name: Run browser end-to-end tests
         run: npm run test:e2e
       - run: npm run build
+      - name: Build production backend container
+        run: docker build --file backend/Dockerfile --tag marketpulse-backend:ci .
