@@ -3,7 +3,7 @@ import { Company } from '../companies/company.model.js';
 import { User } from '../users/user.model.js';
 import { Activity } from './activity.model.js';
 import { trackingEventSchema } from './activity.validation.js';
-import { INTENT_POINTS } from '../intent/intent.service.js';
+import { INTENT_POINTS, recalculateCompanyIntent } from '../intent/intent.service.js';
 import { createNotification } from '../notifications/notification.service.js';
 
 const TRACKING_EVENTS = ['homepage', 'product', 'pricing', 'brochure', 'contact', 'repeat_visit'];
@@ -62,21 +62,6 @@ async function ensureRepeatBonus(companyId, visitorId, sessionId, pagePath, site
   }
 }
 
-async function syncIntentScore(companyId) {
-  const [totals] = await Activity.aggregate([
-    { $match: { companyId } },
-    { $group: { _id: null, total: { $sum: '$points' } } }
-  ]);
-  const calculated = Math.min(100, totals?.total || 0);
-  await Company.updateOne({ _id: companyId }, [
-    { $set: { intentScore: { $max: [{ $ifNull: ['$intentScore', 0] }, calculated] } } },
-    { $set: { intentBand: { $switch: { branches: [
-      { case: { $gte: ['$intentScore', 70] }, then: 'High' },
-      { case: { $gte: ['$intentScore', 40] }, then: 'Medium' }
-    ], default: 'Low' } } } }
-  ]);
-  return Company.findById(companyId).select('intentScore intentBand');
-}
 
 export async function receiveTrackingEvent(req, res, next) {
   try {
@@ -142,7 +127,7 @@ export async function receiveTrackingEvent(req, res, next) {
 
     const repeatBonus = await ensureRepeatBonus(company._id, visitorId, sessionId, pagePath, siteDomain);
     pointsAdded += repeatBonus;
-    const updated = await syncIntentScore(company._id);
+    const updated = await recalculateCompanyIntent(company._id);
     if (company.intentBand !== 'High' && updated.intentBand === 'High') {
       await createNotification({
         userId: company.ownerId,
@@ -156,7 +141,7 @@ export async function receiveTrackingEvent(req, res, next) {
     }
 
     return res.status(202).json({
-      data: { accepted: true, duplicate, pointsAdded, intentScore: updated.intentScore, intentBand: updated.intentBand }
+      data: { accepted: true, duplicate, pointsAdded, intentScore: updated.intentScore, intentBand: updated.intentBand, breakdown: updated.breakdown }
     });
   } catch (error) {
     return next(error);

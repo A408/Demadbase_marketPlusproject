@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Activity } from './activity.model.js';
 import { Company } from '../companies/company.model.js';
 import { User } from '../users/user.model.js';
+import { IntentSnapshot } from '../intent/intent-snapshot.model.js';
 import { receiveTrackingEvent, listCompanyActivities } from './activity.controller.js';
 
 function response() {
@@ -20,7 +21,8 @@ test('tracking events resolve the account from the registered Origin domain', as
     activityFindOne: Activity.findOne,
     activityCreate: Activity.create,
     activityExists: Activity.exists,
-    activityAggregate: Activity.aggregate
+    activityAggregate: Activity.aggregate,
+    snapshotUpdate: IntentSnapshot.updateOne
   };
   const companyId = '507f1f77bcf86cd799439011';
   const company = { _id: companyId, name: 'Acme', ownerId: '507f1f77bcf86cd799439022', domain: 'acme.example', intentBand: 'Low' };
@@ -34,7 +36,8 @@ test('tracking events resolve the account from the registered Origin domain', as
     Activity.findOne = async () => null;
     Activity.create = async (event) => { savedEvent = event; return event; };
     Activity.exists = async () => false;
-    Activity.aggregate = async () => [{ total: 5 }];
+    Activity.aggregate = async () => [{ totalPoints: 5, homepageCount: 1 }];
+    IntentSnapshot.updateOne = async () => ({ upsertedCount: 1 });
 
     const res = response();
     await receiveTrackingEvent({
@@ -67,6 +70,7 @@ test('tracking events resolve the account from the registered Origin domain', as
     Activity.create = originals.activityCreate;
     Activity.exists = originals.activityExists;
     Activity.aggregate = originals.activityAggregate;
+    IntentSnapshot.updateOne = originals.snapshotUpdate;
   }
 });
 
