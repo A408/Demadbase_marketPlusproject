@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Company } from './company.model.js';
+import { User } from '../users/user.model.js';
 import { Contact } from '../contacts/contact.model.js';
 import { Lead } from '../leads/lead.model.js';
 import { getCompany, listCompanies, deleteCompany } from './company.controller.js';
@@ -108,5 +109,45 @@ test('company deletion is blocked when contacts or leads still reference the acc
     Company.findById = originalFindById;
     Contact.exists = originalContactExists;
     Lead.exists = originalLeadExists;
+  }
+});
+
+test('Sales Manager company listing is restricted to the manager and active direct reports', async () => {
+  const originalUserFind = User.find;
+  const originalCompanyFind = Company.find;
+  const originalCompanyCount = Company.countDocuments;
+  const managerId = '507f1f77bcf86cd799439011';
+  const repId = '507f1f77bcf86cd799439022';
+  let companyFilter;
+
+  try {
+    User.find = (filter) => {
+      assert.equal(filter.managerId, managerId);
+      assert.equal(filter.active, true);
+      return { distinct: async () => [repId] };
+    };
+    Company.find = (filter) => {
+      companyFilter = filter;
+      return {
+        sort() { return this; },
+        skip() { return this; },
+        limit() { return this; },
+        populate() { return Promise.resolve([]); }
+      };
+    };
+    Company.countDocuments = async () => 0;
+
+    const res = response();
+    await listCompanies({
+      query: {},
+      user: { _id: managerId, role: 'Sales Manager' }
+    }, res, (error) => { throw error; });
+
+    assert.deepEqual(companyFilter.ownerId.$in.map((id) => id.toString()), [managerId, repId]);
+    assert.deepEqual(res.body.meta, { page: 1, limit: 20, total: 0, pages: 0 });
+  } finally {
+    User.find = originalUserFind;
+    Company.find = originalCompanyFind;
+    Company.countDocuments = originalCompanyCount;
   }
 });
