@@ -23,6 +23,7 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Apply compatible npm security fixes on the audit branch
         if: github.ref_name == 'automation/npm-audit-fix'
+        continue-on-error: true
         run: npm audit fix --package-lock-only --ignore-scripts --no-fund
       - name: Commit generated lockfile to the automation branch
         run: |
