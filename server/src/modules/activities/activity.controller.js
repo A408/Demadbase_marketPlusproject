@@ -4,6 +4,35 @@ import { Activity } from './activity.model.js';
 import { trackingEventSchema } from './activity.validation.js';
 import { INTENT_POINTS } from '../intent/intent.service.js';
 
+async function ensureRepeatBonus(companyId, visitorId, sessionId, pagePath) {
+  const previousVisit=await Activity.exists({companyId,visitorId,sessionId:{$ne:sessionId}});
+  if(!previousVisit)return 0;
+  const repeatKey=`repeat:${visitorId}:${sessionId}`;
+  try {
+    await Activity.create({companyId,visitorId,sessionId,eventType:'repeat_visit',pagePath,points:INTENT_POINTS.repeat_visit,idempotencyKey:repeatKey});
+    return INTENT_POINTS.repeat_visit;
+  } catch(error) {
+    if(error.code===11000)return 0;
+    throw error;
+  }
+}
+
+async function syncIntentScore(companyId) {
+  const [totals]=await Activity.aggregate([
+    {$match:{companyId}},
+    {$group:{_id:null,total:{$sum:'$points'}}}
+  ]);
+  const calculated=Math.min(100,totals?.total||0);
+  await Company.updateOne({_id:companyId},[
+    {$set:{intentScore:{$max:[{$ifNull:['$intentScore',0]},calculated]}}},
+    {$set:{intentBand:{$switch:{branches:[
+      {case:{$gte:['$intentScore',70]},then:'High'},
+      {case:{$gte:['$intentScore',40]},then:'Medium'}
+    ],default:'Low'}}}}
+  ]);
+  return Company.findById(companyId).select('intentScore intentBand');
+}
+
 export async function receiveTrackingEvent(req,res,next) {
   try {
     const parsed=trackingEventSchema.safeParse(req.body);
@@ -14,37 +43,21 @@ export async function receiveTrackingEvent(req,res,next) {
     const {visitorId,sessionId,eventType,pagePath}=parsed.data;
     const idempotencyKey=req.get('x-idempotency-key');
     if(!idempotencyKey||idempotencyKey.length>120)return res.status(400).json({error:{code:'IDEMPOTENCY_KEY_REQUIRED',message:'A unique event idempotency key is required'}});
-    if(await Activity.exists({idempotencyKey}))return res.json({data:{accepted:true,duplicate:true,pointsAdded:0}});
 
-    const points=INTENT_POINTS[eventType];
+    let duplicate=false;
+    let pointsAdded=0;
     try {
+      const points=INTENT_POINTS[eventType];
       await Activity.create({companyId:company._id,visitorId,sessionId,eventType,pagePath,points,idempotencyKey});
+      pointsAdded=points;
     } catch(error) {
-      if(error.code===11000)return res.json({data:{accepted:true,duplicate:true,pointsAdded:0}});
-      throw error;
+      if(error.code===11000)duplicate=true;
+      else throw error;
     }
 
-    let repeatBonus=0;
-    const previousVisit=await Activity.exists({companyId:company._id,visitorId,sessionId:{$ne:sessionId}});
-    if(previousVisit){
-      const repeatKey=`repeat:${visitorId}:${sessionId}`;
-      try {
-        await Activity.create({companyId:company._id,visitorId,sessionId,eventType:'repeat_visit',pagePath,points:INTENT_POINTS.repeat_visit,idempotencyKey:repeatKey});
-        repeatBonus=INTENT_POINTS.repeat_visit;
-      } catch(error) {
-        if(error.code!==11000)throw error;
-      }
-    }
-
-    const totalPoints=points+repeatBonus;
-    await Company.updateOne({_id:company._id},[
-      {$set:{intentScore:{$min:[100,{$add:[{$ifNull:['$intentScore',0]},totalPoints]}]}}},
-      {$set:{intentBand:{$switch:{branches:[
-        {case:{$gte:['$intentScore',70]},then:'High'},
-        {case:{$gte:['$intentScore',40]},then:'Medium'}
-      ],default:'Low'}}}}
-    ]);
-    const updated=await Company.findById(company._id).select('intentScore intentBand');
-    return res.status(202).json({data:{accepted:true,duplicate:false,pointsAdded:totalPoints,repeatBonus,intentScore:updated.intentScore,intentBand:updated.intentBand}});
+    const repeatBonus=await ensureRepeatBonus(company._id,visitorId,sessionId,pagePath);
+    pointsAdded+=repeatBonus;
+    const updated=await syncIntentScore(company._id);
+    return res.status(202).json({data:{accepted:true,duplicate,pointsAdded:duplicate?0:pointsAdded,intentScore:updated.intentScore,intentBand:updated.intentBand}});
   } catch(error){return next(error);}
 }
