@@ -12,6 +12,7 @@ import NotificationBell from './components/NotificationBell.jsx';
 import UsersPage from './features/UsersPage.jsx';
 import OverviewPage from './features/OverviewPage.jsx';
 import AnalyticsPage from './features/AnalyticsPage.jsx';
+import CopilotChat from './components/CopilotChat.jsx';
 
 const navigation = [
   { label:'Overview', icon:LayoutDashboard, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
@@ -46,7 +47,7 @@ function Dashboard(){
  else if(activePage==='Users')content=<UsersPage token={token} currentUserId={user.id}/>;
  else content=<TasksPage token={token}/>;
  return <div className="app-shell"><aside className="sidebar"><div className="brand-mark">M</div><div className="brand-name">MarketPulse<span>REVENUE INTELLIGENCE</span></div><div className="workspace-label">WORKSPACE</div><nav>{items.map(({label,icon:Icon})=><button type="button" className={activePage===label?'nav-link active':'nav-link'} onClick={()=>setActivePage(label)} key={label}><Icon size={18}/>{label}</button>)}</nav><div className="sidebar-bottom"><a className="nav-link" href="#"><Settings size={18}/>Settings</a><a className="nav-link" href="#"><CircleHelp size={18}/>Help center</a></div></aside>
- <main className="main-area"><header className="topbar"><div><span className="eyebrow">{date.toUpperCase()}</span><h1>{activePage==='Overview'?'Good morning, '+user.name.split(' ')[0]:activePage}</h1></div><div className="topbar-actions"><NotificationBell token={token}/><div className="user-chip"><div className="avatar">{initials}</div><div>{user.name}<small>{user.role}</small></div></div><button className="logout-button" onClick={logout} title="Sign out"><LogOut size={17}/></button></div></header>{content}<footer>MarketPulse <span>Built for smarter B2B growth.</span></footer></main></div>;
+ <main className="main-area"><header className="topbar"><div><span className="eyebrow">{date.toUpperCase()}</span><h1>{activePage==='Overview'?'Good morning, '+user.name.split(' ')[0]:activePage}</h1></div><div className="topbar-actions"><NotificationBell token={token}/><div className="user-chip"><div className="avatar">{initials}</div><div>{user.name}<small>{user.role}</small></div></div><button className="logout-button" onClick={logout} title="Sign out"><LogOut size={17}/></button></div></header>{content}<footer>MarketPulse <span>Built for smarter B2B growth.</span></footer><CopilotChat token={token}/></main></div>;
 }
 
 export default function App(){const {user,loading}=useAuth();if(loading)return <div className="auth-loading"><LoaderCircle className="spin" size={25}/>Checking your session…</div>;return user?<Dashboard/>:<Login/>;}
