@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loginSchema, createUserSchema } from './auth.validation.js';
+import { changePasswordSchema, loginSchema, createUserSchema } from './auth.validation.js';
 
 test('login validation normalizes email and rejects weak passwords', () => {
   const result = loginSchema.safeParse({ email: '  SALES@EXAMPLE.COM ', password: 'correct-horse' });
@@ -16,4 +16,11 @@ test('user creation requires a long password and an allowed role', () => {
   assert.equal(createUserSchema.safeParse({ ...valid, password: 'weak' }).success, false);
   assert.equal(createUserSchema.safeParse({ ...valid, managerId:'507f1f77bcf86cd799439011' }).success, true);
   assert.equal(createUserSchema.safeParse({ ...valid, managerId:'not-an-id' }).success, false);
+});
+
+test('password change requires the current password and a different strong new password', () => {
+  assert.equal(changePasswordSchema.safeParse({ currentPassword: 'current-pass-123', newPassword: 'new-password-456' }).success, true);
+  assert.equal(changePasswordSchema.safeParse({ currentPassword: 'short', newPassword: 'new-password-456' }).success, false);
+  assert.equal(changePasswordSchema.safeParse({ currentPassword: 'current-pass-123', newPassword: 'short' }).success, false);
+  assert.equal(changePasswordSchema.safeParse({ currentPassword: 'same-password-123', newPassword: 'same-password-123' }).success, false);
 });
