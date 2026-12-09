@@ -6,6 +6,10 @@ import { User } from '../modules/users/user.model.js';
 
 let realtimeServer = null;
 
+export function userNotificationRoom(userId) {
+  return `user:${userId.toString()}`;
+}
+
 export function configureRealtime(httpServer) {
   const io = new Server(httpServer, {
     cors: {
@@ -45,7 +49,7 @@ export function configureRealtime(httpServer) {
 
   io.on('connection', (socket) => {
     // The room is derived only from the verified database user, never from client input.
-    socket.join(`user:${socket.data.userId}`);
+    socket.join(userNotificationRoom(socket.data.userId));
   });
 
   realtimeServer = io;
@@ -55,6 +59,6 @@ export function configureRealtime(httpServer) {
 export function emitUserNotification(userId, notification) {
   if (!realtimeServer) return false;
   const payload = notification?.toObject ? notification.toObject() : notification;
-  realtimeServer.to(`user:${userId.toString()}`).emit('notification', payload);
+  realtimeServer.to(userNotificationRoom(userId)).emit('notification', payload);
   return true;
 }
