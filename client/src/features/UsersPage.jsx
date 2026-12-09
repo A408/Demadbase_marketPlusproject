@@ -1,6 +1,6 @@
 import { useCallback,useEffect,useState } from 'react';
 import { UserCog,Plus,RefreshCw } from 'lucide-react';
-import { apiRequest } from '../lib/api.js';
+import { apiRequest } from '../services/api.js';
 
 export default function UsersPage({token,currentUserId}){
  const [users,setUsers]=useState([]),[managers,setManagers]=useState([]);
