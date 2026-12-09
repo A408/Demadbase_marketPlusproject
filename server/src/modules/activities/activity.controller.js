@@ -2,13 +2,13 @@ import { env } from '../../config/env.js';
 import { Company } from '../companies/company.model.js';
 import { Activity } from './activity.model.js';
 import { trackingEventSchema } from './activity.validation.js';
-import { INTENT_POINTS, capIntentScore, getIntentBand } from '../intent/intent.service.js';
+import { INTENT_POINTS } from '../intent/intent.service.js';
 
 export async function receiveTrackingEvent(req,res,next) {
   try {
     const parsed=trackingEventSchema.safeParse(req.body);
     if(!parsed.success)return res.status(400).json({error:{code:'VALIDATION_ERROR',message:'Tracking event is invalid or consent is missing',details:parsed.error.issues}});
-    if(!env.DEMO_COMPANY_ID)return res.status(503).json({error:{code:'TRACKING_NOT_CONFIGURED',message:'The demo account has not been configured for tracking'}});
+    if(!env.DEMO_COMPANY_ID||!/^[a-f\d]{24}$/i.test(env.DEMO_COMPANY_ID))return res.status(503).json({error:{code:'TRACKING_NOT_CONFIGURED',message:'The demo account has not been configured with a valid account ID'}});
     const company=await Company.findById(env.DEMO_COMPANY_ID);
     if(!company)return res.status(503).json({error:{code:'TRACKING_NOT_CONFIGURED',message:'The configured demo account does not exist'}});
     const {visitorId,sessionId,eventType,pagePath}=parsed.data;
