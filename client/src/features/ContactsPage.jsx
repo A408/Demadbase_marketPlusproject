@@ -1,6 +1,6 @@
 import { useCallback,useEffect,useState } from 'react';
 import { Users,Plus } from 'lucide-react';
-import { apiRequest } from '../lib/api.js';
+import { apiRequest } from '../services/api.js';
 
 export default function ContactsPage({token}){
   const [contacts,setContacts]=useState([]),[companies,setCompanies]=useState([]);
