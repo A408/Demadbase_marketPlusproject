@@ -1,7 +1,7 @@
 # MarketPulse — Implementation Status
 
 **Audit date:** 9 December 2026  
-**Audited main base:** `8c155630eb5e4e9ec017828bfa3a3e3bc6b8f3be`  
+**Audited main base:** `0ed6e3c64211a4885be55c063c5d3efc687c32b9`  
 **Purpose:** Record implemented modules, automated validation, security state and remaining production work.
 
 ## Executive summary
@@ -31,14 +31,14 @@ This deployment-hardening change adds a backend production Dockerfile, CI image-
 
 ## Automated validation
 
-The root CI workflow performs:
+The latest main CI run [48364211980](https://github.com/A408/Demadbase_marketPlusproject/actions/runs/48364211980) passed every step:
 - Clean `npm ci`.
-- Backend unit and MongoDB-backed integration tests.
-- React component tests for auth and realtime notification flows.
-- Playwright Chromium tests for Admin login, protected navigation, logout and invalid credentials.
-- Client and demo-site production builds.
-- npm audit reporting.
-- Production backend Docker image build.
+- Backend unit and MongoDB-backed integration tests: **133 passed, 0 failed**.
+- React component tests: **16 passed**.
+- Playwright Chromium browser tests: **2 passed**.
+- Client and demo-site production builds: passed.
+- npm audit: **0 vulnerabilities**.
+- Production backend Docker image build: passed.
 
 The latest audited dependency run reported zero vulnerabilities. Dependency remediation was split into PRs #51–#56: Mongoose 9, Vite/Vitest, Zod 4, node-cron 4, Socket.IO 4.8.4 and patched `ws@8.23.1`.
 
