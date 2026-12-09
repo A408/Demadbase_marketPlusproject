@@ -1008,12 +1008,215 @@ Never claim tests passed unless an actual test run reports success. Never mark a
 
 # 20. Live project status and next action
 
-As of 9 December 2026:
-- The master architecture/implementation document is maintained here.
-- PR #17 proposes the expanded implementation-plan documentation.
-- PR #18 proposes the physical repository layout migration and related package/import/documentation changes.
-- Neither PR should be described as merged until GitHub confirms it.
-- Analytics and realtime are planned modules; placeholder directories do not mean the functionality exists.
-- Authentication/session hardening and the remaining roadmap phases must be verified against code and tests before being marked complete.
+**Status verified on 9 December 2026:** PR #17 (expanded implementation-plan documentation), PR #18 (repository structure migration) and PR #19 (complete product/implementation plan) are all closed and merged. Their merge confirms those documentation/repository changes only; it does not prove that authentication, CRM modules, tracking, intent scoring, campaigns, tasks, notifications, analytics or production deployment are complete. The agent must inspect the current main tree and actual tests before assigning implementation status.
 
-**Immediate next action:** review PR #18's CI and diff, merge the repository structure only after checks pass, then begin M1 authentication/session security on a separate feature branch. Update this document's status section after each merged milestone so this file remains the single project-wide implementation reference.
+**Next action:** perform the Phase 0 repository audit described in Section 21. If the target structure and quality gates are genuinely satisfied, record evidence and proceed to M1 authentication/session security. Otherwise, open a focused Phase 0 repair PR first. Keep this status section current after every merged milestone.
+
+# 21. Agent execution playbook — start to production finish
+
+This section is the operating contract for a coding agent implementing MarketPulse. It defines the lifecycle from repository discovery to production handover. Execute phases in order, preserve working code, and report evidence rather than assumptions.
+
+## 21.1 Mission and non-negotiable rules
+
+**Mission:** deliver a secure, tested, usable and deployable MarketPulse product matching this specification.
+
+The agent must:
+- Treat this document, approved architecture documents and accepted API contracts as the source of truth. Stop and report conflicts before coding.
+- Inspect live main before every phase. Never assume folder trees, scripts, models or previous agent claims are accurate.
+- Reuse and improve existing code; do not replace working applications wholesale to match a preferred template.
+- Work in one small, independently reviewable phase per branch and PR.
+- Never commit directly to main, force-push, rewrite history, expose secrets or run destructive database operations without explicit approval.
+- Never invent environment values, test results, deployed URLs, user records or business metrics.
+- Never mark a feature complete because a folder, placeholder, mock screen or open PR exists.
+- Ask for a decision only when a real product/security ambiguity blocks safe progress. Otherwise choose the least risky documented approach.
+- Keep credentials in environment variables or secret stores. Commit only safe example environment files.
+- Enforce permissions and business rules on the server; hiding client controls is not authorization.
+- Prefer maintainable code over unnecessary services, abstractions or speculative features.
+
+## 21.2 Agent roles
+
+A lead/orchestrator owns planning and integration. It may delegate only after contracts and file ownership are agreed.
+
+| Role | Responsibility | Required output |
+|---|---|---|
+| Lead/orchestrator | Audit, dependency order, contracts, integration and release decision | Phase plan and integration report |
+| Backend agent | API, persistence, validation, authorization and domain logic | Tested endpoints/services |
+| Frontend agent | Role-aware screens and API integration | Working screens and UI states |
+| QA/security agent | Regression, permission and security review | Test evidence and findings |
+| DevOps agent | CI, configuration, deployment and monitoring | Pipeline and runbook |
+| Documentation agent | Architecture, API, setup and status | Docs matching shipped behavior |
+
+A single agent may perform multiple roles. Parallel agents must not edit the same files or change shared contracts without coordination.
+
+## 21.3 Start: repository discovery and baseline
+
+Before coding, the agent must:
+
+1. Confirm repository identity, default branch and working-tree state.
+2. Fetch latest main and inspect the complete tree, README files, package manifests, lockfiles, environment examples, CI workflows, deployment configuration and ignore rules.
+3. Identify actual backend, client and demo-site entry points. Do not assume directory names from the target tree.
+4. Inspect routes, models/schemas, middleware, components, tests and scripts. Find TODOs, placeholders, duplicate implementations and dead code.
+5. Check dependency and lockfile consistency; avoid unrelated upgrades.
+6. Run existing install, lint, test and build commands. Record exact commands and results; explain any command that cannot run.
+7. Inspect relevant Git history and open PRs/issues.
+8. Check for committed secrets without printing secret values into logs or reports.
+9. Produce a baseline report: existing behavior, broken behavior, missing pieces, risks, commands run and proposed scope.
+
+**Start gate:** do not implement a feature until entry points, test commands, data flow and affected files are understood. If baseline validation fails, repair tooling or report the blocker first.
+
+## 21.4 Plan each phase before implementation
+
+Create a brief containing:
+- User/business outcome, in-scope and out-of-scope behavior.
+- Roles, permissions and ownership rules.
+- Data model, indexes and migration/backfill needs.
+- API request/response contracts and error cases.
+- Frontend routes/screens and interaction states.
+- Security/privacy considerations.
+- Unit, integration, UI and end-to-end test cases.
+- Expected files, dependencies, acceptance criteria and rollback considerations.
+
+Agree API/schema contracts before parallel frontend/backend work. Record significant architecture/security/persistence decisions in an Architecture Decision Record.
+
+## 21.5 Repeatable module implementation cycle
+
+For every module, follow this sequence:
+
+1. **Contract:** confirm fields, validation, permissions, endpoint shape, error codes and event behavior.
+2. **Data layer:** implement schema/model, indexes, references, timestamps and safe archive behavior.
+3. **Validation:** validate route params, query strings and request bodies; reject unauthorized fields.
+4. **Domain service:** put business rules in testable services, not oversized route handlers or UI components.
+5. **Authorization:** enforce authentication, role and record-level ownership/team scope on the server.
+6. **Controller/routes:** connect validated input to services and return the standard API envelope.
+7. **Tests:** cover success, invalid input, unauthenticated access, wrong role, wrong owner, duplicate requests and failures.
+8. **Frontend:** connect real APIs and include loading, empty, validation, error, success and permission-denied states.
+9. **Integration:** verify the full user journey across client, API and database.
+10. **Documentation:** update API, setup/configuration and implementation status.
+
+Never present mock data as live data or fake API success as a completed feature. Label and isolate demo fixtures.
+
+## 21.6 Full delivery phases and exit gates
+
+| Phase | Work | Exit gate |
+|---|---|---|
+| P0 — Foundation | Verify repository layout, scripts, lockfiles, env examples, CI and startup | Clean install/build/test baseline; no accidental code loss |
+| P1 — Authentication | Login/logout, persisted session/token revocation, profile, password change, protected routes | Expired/revoked/inactive sessions denied; auth tests pass |
+| P2 — Users | Admin bootstrap, user CRUD/deactivation, roles and reporting relationships | Admin-only controls and privilege-escalation tests pass |
+| P3 — Companies | CRUD/archive/search, ownership and team scope | Record-level access tests and indexes verified |
+| P4 — Contacts | CRUD/archive/search, company relationship and duplicate policy | Invalid relationship and unauthorized access tests pass |
+| P5 — Leads | Pipeline, assignment, stage history, conversion/loss reasons | Valid/invalid transition and ownership tests pass |
+| P6 — Activities | Consent UX, event contract, allowlist, IDs, deduplication and safe association | No event before consent; duplicates have no repeated effect |
+| P7 — Intent | Server-only scoring, history/reasons, thresholds and concurrency safety | Score fixtures, bounds, idempotency and transition tests pass |
+| P8 — Campaigns | Lifecycle, audience preview, membership and outcomes | Audience permissions and metric definitions verified |
+| P9 — Tasks | CRUD/assignment, due-state and reminders | Ownership, overdue and duplicate-reminder tests pass |
+| P10 — Notifications/realtime | Persisted notifications, unread operations and authenticated private socket rooms | REST works without sockets; unauthorized room access denied |
+| P11 — Analytics | Role-scoped aggregates, filters, date bounds and dashboards | KPIs reconcile to fixtures and permission scopes |
+| P12 — Hardening | Full workflows, regression, accessibility, performance and security | E2E passes; critical/high findings resolved or accepted |
+| P13 — Production | Production config, indexes/backups, deployment, smoke tests, monitoring and rollback | Production smoke tests and handover runbook verified |
+
+A phase may use multiple PRs when large. Each PR must be independently testable and must not leave main broken.
+
+## 21.7 Test strategy
+
+Choose test layers for every changed behavior:
+- **Unit:** lead transitions, intent scoring, role policies and task due-state.
+- **Integration:** route, middleware and database behavior, including denied access.
+- **Component:** form validation, table states, filters, dialogs and role-aware navigation.
+- **End-to-end:** complete workflows using isolated test databases and synthetic accounts.
+- **Security:** auth bypass, revoked sessions, privilege escalation, IDOR/ownership bypass, mass assignment, injection, rate limits, CORS and sensitive-data leakage.
+- **Reliability:** duplicate events, retries, concurrent updates, reconnects and dependency failures.
+- **Accessibility:** keyboard use, labels, focus and contrast.
+
+Tests must be deterministic and isolated. Never use production/customer personal data in tests. Add regression coverage for each bug fix.
+
+## 21.8 Branch and PR protocol
+
+For each phase:
+
+1. Sync latest main.
+2. Create a focused branch, for example feat/auth-session-security or feat/lead-pipeline.
+3. Keep changes scoped; exclude build output, local secrets and unrelated formatting.
+4. Use descriptive commits, for example feat(auth): add persisted session revocation.
+5. Run relevant tests locally and CI on the PR.
+6. Open one PR to main with problem, scope, design, API/schema changes, test commands/results, security impact, migration/rollback notes and known limitations.
+7. Review the full diff for accidental deletion, unrelated changes, secrets, dependency drift and missing tests.
+8. Resolve feedback and CI failures. Never bypass required checks.
+9. Merge only after approval and required checks pass under repository policy.
+10. Verify the merge on main, run post-merge smoke checks and update implementation status.
+
+If CI is unavailable, report a blocker; do not claim CI passed. A PR closed without merge is not part of main.
+
+## 21.9 Database and data safety
+
+- Prefer additive, backward-compatible schema changes.
+- Document migration order, expected duration, indexes and rollback/forward-fix strategy.
+- Inspect production usage before renames or destructive changes.
+- Back up data before production migrations and verify restore procedures.
+- Avoid destructive startup migrations or automatic collection/index drops.
+- Make scripts idempotent where practical; require explicit environment confirmation for destructive operations.
+- Use synthetic fixtures, never real customer records, in seed scripts.
+- Ensure duplicate event/task/notification processing is safe under retries.
+
+## 21.10 Security and privacy release gates
+
+Verify that:
+- Passwords use an appropriate password-hashing algorithm and safe parameters.
+- Session/token expiry, revocation and rotation are documented and tested.
+- Admin bootstrap is controlled; public registration cannot create privileged users.
+- Every protected API enforces role and record ownership on the server.
+- Inputs are validated and errors do not leak internals.
+- Rate limits protect authentication and public event ingestion.
+- CORS is an explicit allowlist; cookies, if used, have secure attributes.
+- Secrets are managed outside source control.
+- Tracking is consent-aware, data-minimized and does not capture form contents or sensitive data.
+- Socket connections are authenticated and private rooms are assigned by the server.
+- Dependencies and deployment configuration are reviewed for known risks.
+
+Unresolved critical security issues block release. High-severity issues require remediation or documented risk acceptance by the project owner.
+
+## 21.11 Production finish line
+
+The agent may recommend “production ready” only when evidence exists for all applicable checks:
+
+- [ ] Required product journeys work against real APIs and persistent storage.
+- [ ] All role/ownership rules are tested, including denied access.
+- [ ] Backend, client and demo site have reproducible production builds.
+- [ ] CI is green on the release commit.
+- [ ] Database indexes, backups and restore procedure are verified.
+- [ ] Production environment and CORS settings are verified without exposing values.
+- [ ] Deployment health checks and API smoke tests pass.
+- [ ] Logs/error monitoring work without logging secrets or sensitive payloads.
+- [ ] Performance and rate-limit checks are complete.
+- [ ] Accessibility and responsive checks cover primary screens.
+- [ ] Limitations, operational owner, support procedure and rollback plan are documented.
+- [ ] README, setup guide, API docs, architecture and implementation status match shipped behavior.
+- [ ] Release tag/version and changelog are recorded.
+
+After release, monitor errors, failed jobs, database health and feedback during stabilization. The final handover must include verified deployment URLs, release commit, completed scope, test evidence, known limitations, environment setup ownership and rollback instructions.
+
+## 21.12 Agent progress report template
+
+At the end of every session or PR, report:
+
+~~~text
+Project: MarketPulse
+Phase:
+Branch:
+PR:
+Status: not started | in progress | blocked | ready for review | merged | verified
+Implemented:
+Not implemented:
+Files changed:
+Commands/tests run:
+Results:
+Security/permission checks:
+Known risks or blockers:
+Next exact action:
+Evidence/links:
+~~~
+
+Use “implemented” only for behavior present in code, “tested” only for tests actually run, “merged” only after GitHub confirms merge, and “verified in production” only after a production smoke test succeeds.
+
+## 21.13 Definition of project completion
+
+MarketPulse is complete when all required modules and end-to-end journeys in Sections 11–18 are implemented, integrated, permission-tested, documented and deployed; all P13 release gates are satisfied; and the project owner receives the production handover report. A merged planning document, completed folder tree, dashboard mockup or open PRs do not constitute project completion.
