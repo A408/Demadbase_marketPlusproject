@@ -24,11 +24,19 @@ Sales representatives see their own accounts/leads; Sales Managers see own recor
 
 ## Website tracking and intent
 - POST /api/v1/tracking/events — public, rate-limited, consent-required event ingestion.
-- Create the sample company: set ADMIN_EMAIL to the Admin account, then run npm run demo:seed in the server workspace. The script prints the company's MongoDB ObjectId.
-- Copy that ObjectId to DEMO_COMPANY_ID in server/.env and restart the API. Until configured, tracking returns TRACKING_NOT_CONFIGURED.
-- The public demo stores a random visitor ID in localStorage and a session ID in sessionStorage only after consent. It does not send form contents, credentials or payment information.
-- Events are deduplicated by X-Idempotency-Key. Scoring: homepage +5, product +10, pricing +20, brochure +15, contact +30, repeat session +10. Score is capped at 100; bands are Low 0–39, Medium 40–69 and High 70–100.
-- Repeat-visit bonus is computed by the server from previous visitor sessions; the browser cannot award itself points.
+- Set up the sample company by setting ADMIN_EMAIL, then run npm run demo:seed in the server workspace. Copy the printed ObjectId to DEMO_COMPANY_ID in server/.env.
+- Visitor and session identifiers are created only after consent. Events are deduplicated by X-Idempotency-Key.
+- Scoring: homepage +5, product +10, pricing +20, brochure +15, contact +30, repeat session +10. Score is capped at 100; bands are Low 0–39, Medium 40–69 and High 70–100.
+
+## Campaigns
+Campaign routes are Admin/Marketing Manager only:
+- GET/POST /api/v1/campaigns
+- PATCH/DELETE /api/v1/campaigns/:id
+- GET /api/v1/campaigns/:id/summary
+- GET/POST /api/v1/campaigns/:id/accounts
+- PATCH /api/v1/campaigns/:id/accounts/:companyId
+
+Campaign audience rules can constrain industry, intent band and lifecycle. Adding target accounts validates those rules and avoids duplicate campaign membership. Engagement states: Targeted, Engaged, Responded, Converted and Suppressed. Campaign lifecycle transitions are validated.
 
 ## Not yet implemented
-Campaigns, tasks, notifications, analytics and authenticated realtime events remain upcoming modules.
+Tasks, notifications, analytics and authenticated realtime events remain upcoming modules.
