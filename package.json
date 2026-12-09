@@ -2,14 +2,21 @@
   "name": "marketpulse",
   "version": "1.0.0",
   "private": true,
-  "workspaces": ["backend", "client", "demo-site"],
+  "workspaces": [
+    "backend",
+    "client",
+    "demo-site"
+  ],
   "scripts": {
     "dev": "concurrently \"npm:dev:backend\" \"npm:dev:client\" \"npm:dev:demo\"",
     "dev:backend": "npm --workspace backend run dev",
     "dev:client": "npm --workspace client run dev",
     "dev:demo": "npm --workspace demo-site run dev",
     "test": "npm --workspace backend test && npm --workspace client test",
-    "build": "npm --workspace client run build && npm --workspace demo-site run build"
+    "build": "npm --workspace client run build && npm --workspace demo-site run build",
+    "test:integration": "npm --workspace backend run test:integration"
   },
-  "devDependencies": { "concurrently": "^9.1.2" }
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
 }

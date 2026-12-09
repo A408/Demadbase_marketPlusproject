@@ -8,7 +8,8 @@
     "start": "node src/index.js",
     "test": "node --test",
     "admin:create": "node scripts/create-admin.js",
-    "demo:seed": "node scripts/seed-demo-company.js"
+    "demo:seed": "node scripts/seed-demo-company.js",
+    "test:integration": "node --test tests/integration/*.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
