@@ -1,5 +1,7 @@
 import { Company } from './company.model.js';
 import { User } from '../users/user.model.js';
+import { Contact } from '../contacts/contact.model.js';
+import { Lead } from '../leads/lead.model.js';
 import { createCompanySchema, updateCompanySchema } from './company.validation.js';
 
 async function ownerScope(user) {
@@ -9,6 +11,16 @@ async function ownerScope(user) {
     return [user._id, ...reports];
   }
   return [user._id];
+}
+
+async function resolveOwner(user, requestedOwnerId) {
+  const targetId=requestedOwnerId||user._id;
+  const target=await User.findOne({_id:targetId,active:true});
+  if(!target)return {error:'OWNER_NOT_FOUND'};
+  if(!['Admin','Sales Manager','Sales Representative'].includes(target.role))return {error:'INVALID_OWNER_ROLE'};
+  const scope=await ownerScope(user);
+  if(scope&&!scope.some(id=>id.toString()===target._id.toString()))return {error:'OWNER_OUT_OF_SCOPE'};
+  return {ownerId:target._id};
 }
 
 export async function listCompanies(req, res, next) {
@@ -42,7 +54,10 @@ export async function createCompany(req, res, next) {
   try {
     const parsed = createCompanySchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error:{code:'VALIDATION_ERROR',message:'Company details are invalid',details:parsed.error.issues} });
-    const company = await Company.create({ ...parsed.data, ownerId: req.user._id });
+    const owner=await resolveOwner(req.user,parsed.data.ownerId);
+    if(owner.error)return res.status(owner.error==='OWNER_OUT_OF_SCOPE'?403:400).json({error:{code:owner.error,message:'The selected account owner is not available to you'}});
+    const {ownerId:ignored,...data}=parsed.data;
+    const company = await Company.create({ ...data, ownerId: owner.ownerId });
     return res.status(201).json({ data: company });
   } catch (error) { return next(error); }
 }
@@ -52,19 +67,28 @@ export async function updateCompany(req, res, next) {
     const parsed = updateCompanySchema.safeParse(req.body);
     if (!parsed.success || Object.keys(parsed.data || {}).length === 0) return res.status(400).json({ error:{code:'VALIDATION_ERROR',message:'Provide valid company fields',details:parsed.error?.issues || []} });
     const owners = await ownerScope(req.user);
-    const company = await Company.findOneAndUpdate(
-      { _id:req.params.id, ...(owners ? { ownerId:{ $in:owners } } : {}) },
-      { $set:parsed.data }, { new:true, runValidators:true }
-    );
-    if (!company) return res.status(404).json({ error:{code:'COMPANY_NOT_FOUND',message:'Company not found'} });
-    return res.json({ data:company });
+    const filter={_id:req.params.id,...(owners?{ownerId:{$in:owners}}:{})};
+    const company=await Company.findOne(filter);
+    if(!company)return res.status(404).json({error:{code:'COMPANY_NOT_FOUND',message:'Company not found'}});
+    const updates={...parsed.data};
+    if(updates.ownerId){
+      const owner=await resolveOwner(req.user,updates.ownerId);
+      if(owner.error)return res.status(owner.error==='OWNER_OUT_OF_SCOPE'?403:400).json({error:{code:owner.error,message:'The selected account owner is not available to you'}});
+      updates.ownerId=owner.ownerId;
+    }
+    Object.assign(company,updates);
+    await company.save();
+    return res.json({data:company});
   } catch (error) { return next(error); }
 }
 
 export async function deleteCompany(req, res, next) {
   try {
-    const company = await Company.findByIdAndDelete(req.params.id);
-    if (!company) return res.status(404).json({ error:{code:'COMPANY_NOT_FOUND',message:'Company not found'} });
+    const company=await Company.findById(req.params.id);
+    if(!company)return res.status(404).json({error:{code:'COMPANY_NOT_FOUND',message:'Company not found'}});
+    const [hasContacts,hasLeads]=await Promise.all([Contact.exists({companyId:company._id}),Lead.exists({companyId:company._id})]);
+    if(hasContacts||hasLeads)return res.status(409).json({error:{code:'COMPANY_HAS_DEPENDENCIES',message:'This company has contacts or leads. Mark it Inactive instead of deleting it.'}});
+    await company.deleteOne();
     return res.status(204).send();
   } catch (error) { return next(error); }
 }

@@ -8,6 +8,7 @@ export const createCompanySchema = z.object({
   employeeRange: z.enum(['1-10','11-50','51-200','201-500','501-1000','1000+','Unknown']).optional(),
   website: optionalText(300),
   location: optionalText(160),
-  lifecycle: z.enum(['Prospect','Customer','Partner','Inactive']).optional()
+  lifecycle: z.enum(['Prospect','Customer','Partner','Inactive']).optional(),
+  ownerId: z.string().regex(/^[a-f\d]{24}$/i).optional()
 });
 export const updateCompanySchema = createCompanySchema.partial();

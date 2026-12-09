@@ -5,7 +5,7 @@ import { User } from '../users/user.model.js';
 import { createUserSchema, loginSchema } from './auth.validation.js';
 
 function safeUser(user) {
-  return { id: user._id, name: user.name, email: user.email, role: user.role, active: user.active };
+  return { id: user._id, name: user.name, email: user.email, role: user.role, active: user.active, managerId:user.managerId||null };
 }
 
 export async function login(req, res, next) {
@@ -29,8 +29,16 @@ export async function createUser(req, res, next) {
     if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'User details are invalid', details: parsed.error.issues } });
     const exists = await User.exists({ email: parsed.data.email });
     if (exists) return res.status(409).json({ error: { code: 'EMAIL_IN_USE', message: 'A user with this email already exists' } });
+    let managerId=null;
+    if(parsed.data.managerId){
+      if(parsed.data.role!=='Sales Representative')return res.status(400).json({error:{code:'INVALID_MANAGER',message:'Only Sales Representatives can be assigned to a Sales Manager'}});
+      const manager=await User.findOne({_id:parsed.data.managerId,role:'Sales Manager',active:true});
+      if(!manager)return res.status(400).json({error:{code:'INVALID_MANAGER',message:'Selected manager must be an active Sales Manager'}});
+      managerId=manager._id;
+    }
     const passwordHash = await bcrypt.hash(parsed.data.password, 12);
-    const user = await User.create({ ...parsed.data, passwordHash });
+    const {managerId:ignored,...userData}=parsed.data;
+    const user = await User.create({ ...userData, managerId, passwordHash });
     return res.status(201).json({ data: { user: safeUser(user) } });
   } catch (error) { return next(error); }
 }

@@ -3,6 +3,7 @@ import { Company } from '../companies/company.model.js';
 import { Activity } from './activity.model.js';
 import { trackingEventSchema } from './activity.validation.js';
 import { INTENT_POINTS } from '../intent/intent.service.js';
+import { createNotification } from '../notifications/notification.service.js';
 
 async function ensureRepeatBonus(companyId, visitorId, sessionId, pagePath) {
   const previousVisit=await Activity.exists({companyId,visitorId,sessionId:{$ne:sessionId}});
@@ -46,18 +47,30 @@ export async function receiveTrackingEvent(req,res,next) {
 
     let duplicate=false;
     let pointsAdded=0;
-    try {
-      const points=INTENT_POINTS[eventType];
-      await Activity.create({companyId:company._id,visitorId,sessionId,eventType,pagePath,points,idempotencyKey});
-      pointsAdded=points;
-    } catch(error) {
-      if(error.code===11000)duplicate=true;
-      else throw error;
+    const existing=await Activity.findOne({idempotencyKey});
+    if(existing){
+      if(existing.visitorId!==visitorId||existing.sessionId!==sessionId||existing.eventType!==eventType)
+        return res.status(409).json({error:{code:'IDEMPOTENCY_KEY_REUSED',message:'This idempotency key belongs to a different tracking event'}});
+      duplicate=true;
+    }else{
+      try {
+        const points=INTENT_POINTS[eventType];
+        await Activity.create({companyId:company._id,visitorId,sessionId,eventType,pagePath,points,idempotencyKey});
+        pointsAdded=points;
+      } catch(error) {
+        if(error.code===11000){
+          const raced=await Activity.findOne({idempotencyKey});
+          if(!raced||raced.visitorId!==visitorId||raced.sessionId!==sessionId||raced.eventType!==eventType)
+            return res.status(409).json({error:{code:'IDEMPOTENCY_KEY_REUSED',message:'This idempotency key belongs to a different tracking event'}});
+          duplicate=true;
+        }else throw error;
+      }
     }
 
     const repeatBonus=await ensureRepeatBonus(company._id,visitorId,sessionId,pagePath);
     pointsAdded+=repeatBonus;
     const updated=await syncIntentScore(company._id);
+    if(company.intentBand!=='High'&&updated.intentBand==='High')await createNotification({userId:company.ownerId,type:'high_intent',title:'High-intent account detected',message:`${company.name} reached an intent score of ${updated.intentScore}.`,resourceType:'Company',resourceId:company._id,dedupeKey:`high-intent:${company._id}`});
     return res.status(202).json({data:{accepted:true,duplicate,pointsAdded:duplicate?0:pointsAdded,intentScore:updated.intentScore,intentBand:updated.intentBand}});
   } catch(error){return next(error);}
 }
