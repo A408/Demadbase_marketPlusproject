@@ -5,6 +5,7 @@ on:
     branches:
       - automation/npm-lockfile
       - automation/npm-audit-fix
+      - 'deps/**'
 
 permissions:
   contents: write
