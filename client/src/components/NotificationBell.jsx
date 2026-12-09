@@ -1,6 +1,6 @@
 import { useCallback,useEffect,useState } from 'react';
 import { Bell,CheckCheck } from 'lucide-react';
-import { apiRequest } from '../lib/api.js';
+import { apiRequest } from '../services/api.js';
 
 export default function NotificationBell({token}){
  const [open,setOpen]=useState(false),[items,setItems]=useState([]),[unread,setUnread]=useState(0),[error,setError]=useState('');
