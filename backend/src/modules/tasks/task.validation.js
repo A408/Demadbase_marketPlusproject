@@ -8,6 +8,7 @@ export const createTaskSchema=z.object({
   dueAt:z.string().datetime()
 });
 export const updateTaskSchema=z.object({
+  assignedTo:z.string().regex(/^[a-f\\d]{24}$/i).optional(),
   title:z.string().trim().min(2).max(160).optional(),
   description:z.string().trim().max(3000).optional(),
   dueAt:z.string().datetime().optional(),
