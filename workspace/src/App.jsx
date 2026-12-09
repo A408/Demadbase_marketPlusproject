@@ -6,6 +6,7 @@ import AccountsPage from './pages/AccountsPage.jsx';
 import ContactsPage from './pages/ContactsPage.jsx';
 import LeadsPage from './pages/LeadsPage.jsx';
 import IntentSignalsPage from './pages/IntentSignalsPage.jsx';
+import CampaignsPage from './pages/CampaignsPage.jsx';
 
 const navigation = [
   { label:'Overview', icon:LayoutDashboard, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
@@ -43,7 +44,7 @@ function Dashboard(){
  else if(activePage==='Contacts')content=<ContactsPage token={token}/>;
  else if(activePage==='Leads')content=<LeadsPage token={token}/>;
  else if(activePage==='Intent Signals')content=<IntentSignalsPage token={token}/>;
- else if(activePage==='Campaigns')content=<PlaceholderPage title="Campaigns" description="Build and measure account-based marketing campaigns."/>;
+ else if(activePage==='Campaigns')content=<CampaignsPage token={token}/>;
  else if(activePage==='Analytics')content=<PlaceholderPage title="Analytics" description="Understand account growth, pipeline health and campaign performance."/>;
  else content=<PlaceholderPage title="Tasks" description="Coordinate follow-ups and keep sales activities moving."/>;
  return <div className="app-shell"><aside className="sidebar"><div className="brand-mark">M</div><div className="brand-name">MarketPulse<span>REVENUE INTELLIGENCE</span></div><div className="workspace-label">WORKSPACE</div><nav>{items.map(({label,icon:Icon})=><button type="button" className={activePage===label?'nav-link active':'nav-link'} onClick={()=>setActivePage(label)} key={label}><Icon size={18}/>{label}</button>)}</nav><div className="sidebar-bottom"><a className="nav-link" href="#"><Settings size={18}/>Settings</a><a className="nav-link" href="#"><CircleHelp size={18}/>Help center</a></div></aside>
