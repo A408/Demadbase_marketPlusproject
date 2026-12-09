@@ -25,7 +25,7 @@ Initial demonstration scenario: a jewellery ERP software provider. MarketPulse i
 - **docs/** — architecture, requirements, data model, API and delivery documentation.
 - **.github/** — CI workflows and repository automation.
 
-The root npm workspaces are `backend`, `client`, and `demo-site`. These are the only active application workspaces; the legacy `server/` and `workspace/` trees are being removed after the repository, CI, deployment and documentation audit.
+The root npm workspaces are `backend`, `client`, and `demo-site`. These are the only application workspaces; the obsolete `server/` and `workspace/` trees were removed after the repository, CI, deployment and documentation audit. Their Git history is preserved.
 
 ## Modules and roles
 
