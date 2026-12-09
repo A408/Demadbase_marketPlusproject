@@ -12,6 +12,8 @@
     "dev:backend": "npm --workspace backend run dev",
     "dev:client": "npm --workspace client run dev",
     "dev:demo": "npm --workspace demo-site run dev",
+    "db:up": "docker compose up -d mongodb",
+    "db:down": "docker compose stop mongodb",
     "test": "npm --workspace backend test && npm --workspace client test",
     "build": "npm --workspace client run build && npm --workspace demo-site run build",
     "test:integration": "npm --workspace backend run test:integration",
