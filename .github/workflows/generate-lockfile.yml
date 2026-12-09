@@ -22,6 +22,9 @@ jobs:
           node-version: 22
       - name: Generate workspace lockfile with npm
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Refresh patched ws dependency on the security branch
+        if: github.ref_name == 'deps/ws-security-override'
+        run: npm update ws --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Apply compatible npm security fixes on the audit branch
         if: github.ref_name == 'automation/npm-audit-fix'
         continue-on-error: true
