@@ -67,3 +67,17 @@ The platform is **not yet production-ready**. Live MongoDB integration tests, de
 ## Security and privacy
 
 Use strong production secrets, strict CORS origins, server-side role/team/record ownership checks, request validation and rate limits. Keep visitor tracking consent-aware and data-minimal. Do not send form contents, credentials, payment information or sensitive data to the tracking endpoint. Never commit real credentials, environment files or production data.
+
+## End-to-end browser tests
+
+The Playwright suite verifies the real login, protected workspace navigation and logout journey against the backend and MongoDB.
+
+Requirements: Node.js 22, MongoDB 7+ running locally, and the repository dependencies installed with `npm ci`.
+
+Run:
+
+```bash
+npm run test:e2e
+```
+
+The runner creates a disposable E2E administrator using the local-only defaults in `scripts/run-e2e.mjs`, starts the API and Vite client, installs Chromium if needed, and executes the browser suite. Override `MONGODB_URI`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `JWT_ACCESS_SECRET` when running in a dedicated test environment. Never reuse production credentials or a production database.
