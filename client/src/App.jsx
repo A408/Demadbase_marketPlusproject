@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog } from 'lucide-react';
+import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog, Sparkles } from 'lucide-react';
 import { useAuth } from './auth/AuthContext.jsx';
 import Login from './auth/Login.jsx';
 import AccountsPage from './features/AccountsPage.jsx';
@@ -12,6 +12,7 @@ import NotificationBell from './components/NotificationBell.jsx';
 import UsersPage from './features/UsersPage.jsx';
 import OverviewPage from './features/OverviewPage.jsx';
 import AnalyticsPage from './features/AnalyticsPage.jsx';
+import AICopilotPage from './features/AICopilotPage.jsx';
 
 const navigation = [
   { label:'Overview', icon:LayoutDashboard, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
@@ -21,13 +22,10 @@ const navigation = [
   { label:'Intent Signals', icon:Activity, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Campaigns', icon:Megaphone, roles:['Admin','Marketing Manager'] },
   { label:'Analytics', icon:ChartNoAxesCombined, roles:['Admin','Sales Manager','Marketing Manager'] },
+  { label:'AI Copilot', icon:Sparkles, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Tasks', icon:CheckSquare, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Users', icon:UserCog, roles:['Admin'] }
 ];
-
-function PlaceholderPage({title,description}) {
- return <section className="data-page"><div className="page-heading"><div><span className="page-kicker">MARKETPULSE MODULE</span><h2>{title}</h2><p>{description}</p></div></div><div className="module-placeholder"><Activity size={25}/><strong>This module is scheduled for implementation.</strong><span>The architecture and API contract are documented. The working screens will be added in the next delivery phases.</span></div></section>;
-}
 
 function Dashboard(){
  const {user,token,logout}=useAuth();
@@ -43,6 +41,7 @@ function Dashboard(){
  else if(activePage==='Intent Signals')content=<IntentSignalsPage token={token}/>;
  else if(activePage==='Campaigns')content=<CampaignsPage token={token}/>;
  else if(activePage==='Analytics')content=<AnalyticsPage token={token}/>;
+ else if(activePage==='AI Copilot')content=<AICopilotPage token={token}/>;
  else if(activePage==='Users')content=<UsersPage token={token} currentUserId={user.id}/>;
  else content=<TasksPage token={token}/>;
  return <div className="app-shell"><aside className="sidebar"><div className="brand-mark">M</div><div className="brand-name">MarketPulse<span>REVENUE INTELLIGENCE</span></div><div className="workspace-label">WORKSPACE</div><nav>{items.map(({label,icon:Icon})=><button type="button" className={activePage===label?'nav-link active':'nav-link'} onClick={()=>setActivePage(label)} key={label}><Icon size={18}/>{label}</button>)}</nav><div className="sidebar-bottom"><a className="nav-link" href="#"><Settings size={18}/>Settings</a><a className="nav-link" href="#"><CircleHelp size={18}/>Help center</a></div></aside>
