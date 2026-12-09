@@ -22,6 +22,6 @@ function run(command, args) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-run(npm, ['--workspace', 'backend', 'run', 'admin:create']);
+run(process.execPath, ['scripts/e2e-bootstrap.mjs']);
 run(npx, ['playwright', 'install', ...(process.env.CI ? ['--with-deps'] : []), 'chromium']);
 run(npx, ['playwright', 'test']);
