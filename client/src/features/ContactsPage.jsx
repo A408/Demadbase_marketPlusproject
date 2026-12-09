@@ -1,15 +1,186 @@
-import { useCallback,useEffect,useState } from 'react';
-import { Users,Plus } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Users, Plus, Search, Eye, Pencil, Trash2, X } from 'lucide-react';
 import { apiRequest } from '../services/api.js';
 
-export default function ContactsPage({token}){
-  const [contacts,setContacts]=useState([]),[companies,setCompanies]=useState([]);
-  const [form,setForm]=useState({companyId:'',firstName:'',lastName:'',title:'',email:'',phone:'',consent:false});
-  const [showForm,setShowForm]=useState(false),[error,setError]=useState(''),[saving,setSaving]=useState(false);
-  const load=useCallback(async()=>{try{const [c,p]=await Promise.all([apiRequest('/contacts?limit=100',{token}),apiRequest('/companies?limit=100',{token})]);setContacts(c.data||[]);setCompanies(p.data||[]);if(!form.companyId&&p.data?.[0])setForm(v=>({...v,companyId:p.data[0]._id}));}catch(e){setError(e.message);}},[token]);
-  useEffect(()=>{load();},[load]);
-  async function submit(e){e.preventDefault();setSaving(true);setError('');try{await apiRequest('/contacts',{token,method:'POST',body:JSON.stringify(form)});setForm(v=>({...v,firstName:'',lastName:'',title:'',email:'',phone:'',consent:false}));setShowForm(false);await load();}catch(e){setError(e.message);}finally{setSaving(false);}}
-  return <section className="data-page"><div className="page-heading"><div><span className="page-kicker">RELATIONSHIP MANAGEMENT</span><h2>Contacts</h2><p>People and decision-makers connected to your accounts.</p></div><button className="primary-action" onClick={()=>setShowForm(v=>!v)}><Plus size={16}/>Add contact</button></div>
-  {showForm&&<form className="data-form" onSubmit={submit}><div className="form-title">Add a contact</div><div className="form-grid"><label>Company<select required value={form.companyId} onChange={e=>setForm({...form,companyId:e.target.value})}><option value="">Select company</option>{companies.map(c=><option value={c._id} key={c._id}>{c.name}</option>)}</select></label><label>First name<input required value={form.firstName} onChange={e=>setForm({...form,firstName:e.target.value})}/></label><label>Last name<input value={form.lastName} onChange={e=>setForm({...form,lastName:e.target.value})}/></label><label>Job title<input value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label><label>Work email<input type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label><label>Phone<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label></div><label className="consent-field"><input type="checkbox" checked={form.consent} onChange={e=>setForm({...form,consent:e.target.checked})}/> Contact has consented to relevant business communication.</label><div className="form-actions"><button type="button" className="secondary-action" onClick={()=>setShowForm(false)}>Cancel</button><button className="primary-action" disabled={saving||!companies.length}>{saving?'Saving…':'Save contact'}</button></div></form>}
-  {error&&<div className="inline-error">{error}</div>}<div className="data-table-wrap"><table className="data-table"><thead><tr><th>Contact</th><th>Company</th><th>Job title</th><th>Email</th><th>Consent</th></tr></thead><tbody>{contacts.length===0?<tr><td colSpan="5" className="table-empty"><Users size={22}/><strong>No contacts found</strong><span>Add a contact to an account you can access.</span></td></tr>:contacts.map(c=><tr key={c._id}><td><strong>{c.firstName} {c.lastName}</strong></td><td>{c.companyId?.name||'—'}</td><td>{c.title||'—'}</td><td>{c.email||'—'}</td><td><span className={c.consent?'consent-yes':'consent-no'}>{c.consent?'Consented':'Not recorded'}</span></td></tr>)}</tbody></table></div></section>;
+const emptyForm = { companyId: '', firstName: '', lastName: '', title: '', email: '', phone: '', consent: false, source: 'Manual' };
+
+export default function ContactsPage({ token }) {
+  const [contacts, setContacts] = useState([]);
+  const [companies, setCompanies] = useState([]);
+  const [form, setForm] = useState(emptyForm);
+  const [query, setQuery] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const params = new URLSearchParams({ limit: '100' });
+      if (query.trim()) params.set('q', query.trim());
+      const [contactResult, companyResult] = await Promise.all([
+        apiRequest('/contacts?' + params.toString(), { token }),
+        apiRequest('/companies?limit=100', { token })
+      ]);
+      setContacts(contactResult.data || []);
+      setCompanies(companyResult.data || []);
+      setForm((current) => current.companyId || !companyResult.data?.[0]
+        ? current
+        : { ...current, companyId: companyResult.data[0]._id });
+      setError('');
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }, [token, query]);
+
+  useEffect(() => { load(); }, [load]);
+
+  function resetForm() {
+    setEditing(null);
+    setForm({ ...emptyForm, companyId: companies[0]?._id || '' });
+    setShowForm(false);
+  }
+
+  function startCreate() {
+    setEditing(null);
+    setForm({ ...emptyForm, companyId: companies[0]?._id || '' });
+    setShowForm(true);
+  }
+
+  function startEdit(contact) {
+    setEditing(contact);
+    setForm({
+      companyId: contact.companyId?._id || '',
+      firstName: contact.firstName || '',
+      lastName: contact.lastName || '',
+      title: contact.title || '',
+      email: contact.email || '',
+      phone: contact.phone || '',
+      consent: Boolean(contact.consent),
+      source: contact.source || 'Manual'
+    });
+    setShowForm(true);
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      const payload = { ...form };
+      delete payload.companyId;
+      if (editing) {
+        await apiRequest('/contacts/' + editing._id, { token, method: 'PATCH', body: JSON.stringify(payload) });
+      } else {
+        await apiRequest('/contacts', { token, method: 'POST', body: JSON.stringify(form) });
+      }
+      resetForm();
+      await load();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function view(contactId) {
+    setError('');
+    try {
+      const result = await apiRequest('/contacts/' + contactId, { token });
+      setSelected(result.data);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  async function remove(contact) {
+    if (!window.confirm('Delete ' + contact.firstName + ' ' + (contact.lastName || '') + '?')) return;
+    setError('');
+    try {
+      await apiRequest('/contacts/' + contact._id, { token, method: 'DELETE' });
+      if (selected?.contact?._id === contact._id) setSelected(null);
+      await load();
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  return (
+    <section className="data-page">
+      <div className="page-heading">
+        <div><span className="page-kicker">RELATIONSHIP MANAGEMENT</span><h2>Contacts</h2><p>People and decision-makers connected to your accounts.</p></div>
+        <button className="primary-action" onClick={startCreate}><Plus size={16} />Add contact</button>
+      </div>
+
+      {showForm && (
+        <form className="data-form" onSubmit={submit}>
+          <div className="form-title">{editing ? 'Edit contact' : 'Add a contact'}</div>
+          <div className="form-grid">
+            <label>Company<select required disabled={Boolean(editing)} value={form.companyId} onChange={(event) => setForm({ ...form, companyId: event.target.value })}><option value="">Select company</option>{companies.map((company) => <option value={company._id} key={company._id}>{company.name}</option>)}</select></label>
+            <label>First name<input required value={form.firstName} onChange={(event) => setForm({ ...form, firstName: event.target.value })} /></label>
+            <label>Last name<input value={form.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} /></label>
+            <label>Job title<input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} /></label>
+            <label>Work email<input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
+            <label>Phone<input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></label>
+            <label>Source<select value={form.source} onChange={(event) => setForm({ ...form, source: event.target.value })}>{['Website', 'Referral', 'Event', 'Manual', 'Other'].map((source) => <option key={source}>{source}</option>)}</select></label>
+          </div>
+          <label className="consent-field"><input type="checkbox" checked={form.consent} onChange={(event) => setForm({ ...form, consent: event.target.checked })} /> Contact has consented to relevant business communication.</label>
+          <div className="form-actions">
+            <button type="button" className="secondary-action" onClick={resetForm}>Cancel</button>
+            <button className="primary-action" disabled={saving || (!editing && !companies.length)}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Save contact'}</button>
+          </div>
+        </form>
+      )}
+
+      {error && <div className="inline-error">{error}</div>}
+
+      {selected && (
+        <section className="panel account-detail">
+          <div className="panel-title">
+            <div><span className="page-kicker">CONTACT DETAILS</span><h3>{selected.contact.firstName} {selected.contact.lastName}</h3><p>{selected.contact.title || 'Contact'} · {selected.contact.companyId?.name || 'Company'}</p></div>
+            <button className="icon-action" onClick={() => setSelected(null)} aria-label="Close contact details"><X size={18} /></button>
+          </div>
+          <div className="account-detail-meta">
+            <div><small>Email</small><strong>{selected.contact.email || '—'}</strong></div>
+            <div><small>Phone</small><strong>{selected.contact.phone || '—'}</strong></div>
+            <div><small>Source</small><strong>{selected.contact.source || 'Manual'}</strong></div>
+            <div><small>Consent</small><strong>{selected.contact.consent ? 'Recorded' : 'Not recorded'}</strong></div>
+          </div>
+          <div className="account-related-grid">
+            <div><h4>Linked leads ({selected.summary?.leads ?? selected.leads?.length ?? 0})</h4>{selected.leads?.length ? selected.leads.map((lead) => <article className="related-record" key={lead._id}><strong>{lead.status}</strong><small>{lead.companyId?.name || 'Company'} · {lead.ownerId?.name || 'Unassigned'}</small></article>) : <p className="empty-copy">No leads linked to this contact.</p>}</div>
+          </div>
+        </section>
+      )}
+
+      <div className="table-toolbar">
+        <div className="search-field"><Search size={16} /><input aria-label="Search contacts" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, email or title" /></div>
+        <span className="record-count">{contacts.length} contacts</span>
+      </div>
+
+      <div className="data-table-wrap">
+        <table className="data-table">
+          <thead><tr><th>Contact</th><th>Company</th><th>Job title</th><th>Email</th><th>Consent</th><th>Actions</th></tr></thead>
+          <tbody>
+            {contacts.length === 0 ? <tr><td colSpan="6" className="table-empty"><Users size={22} /><strong>No contacts found</strong><span>Add a contact to an account you can access.</span></td></tr> :
+              contacts.map((contact) => (
+                <tr key={contact._id}>
+                  <td><strong>{contact.firstName} {contact.lastName}</strong></td>
+                  <td>{contact.companyId?.name || '—'}</td>
+                  <td>{contact.title || '—'}</td>
+                  <td>{contact.email || '—'}</td>
+                  <td><span className={contact.consent ? 'consent-yes' : 'consent-no'}>{contact.consent ? 'Consented' : 'Not recorded'}</span></td>
+                  <td className="row-actions">
+                    <button className="secondary-action" onClick={() => view(contact._id)} title="View"><Eye size={14} /></button>
+                    <button className="secondary-action" onClick={() => startEdit(contact)} title="Edit"><Pencil size={14} /></button>
+                    <button className="secondary-action" onClick={() => remove(contact)} title="Delete"><Trash2 size={14} /></button>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
 }
