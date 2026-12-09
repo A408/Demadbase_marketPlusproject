@@ -8,7 +8,7 @@ test('Admin can sign in, access protected workspace navigation and sign out', as
 
   await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
   await page.getByLabel('Work email').fill(adminEmail);
-  await page.getByLabel('Password').fill(adminPassword);
+  await page.getByLabel('Password', { exact: true }).fill(adminPassword);
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
@@ -24,7 +24,7 @@ test('invalid credentials do not open the protected workspace', async ({ page })
   await page.goto('/');
 
   await page.getByLabel('Work email').fill('missing-user@marketpulse.test');
-  await page.getByLabel('Password').fill('Wrong-Password-123!');
+  await page.getByLabel('Password', { exact: true }).fill('Wrong-Password-123!');
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page.getByRole('alert')).toBeVisible();
