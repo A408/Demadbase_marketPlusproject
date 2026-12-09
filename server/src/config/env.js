@@ -14,6 +14,10 @@ if (!parsed.success) {
   console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
   process.exit(1);
 }
+if (parsed.data.NODE_ENV === 'production' && !process.env.JWT_ACCESS_SECRET) {
+  console.error('JWT_ACCESS_SECRET must be explicitly configured in production.');
+  process.exit(1);
+}
 
 export const env = {
   ...parsed.data,
