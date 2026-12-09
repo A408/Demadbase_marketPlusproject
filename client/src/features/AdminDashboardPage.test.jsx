@@ -46,7 +46,7 @@ describe('AdminDashboardPage', () => {
     expect(await screen.findByText('Admin dashboard')).toBeInTheDocument();
     expect(screen.getByText('24')).toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();
-    expect(screen.getByText('₹1,25,000')).toBeInTheDocument();
+    expect(screen.getAllByText('₹1,25,000')).toHaveLength(2);
     expect(screen.getByText('₹4,50,000')).toBeInTheDocument();
     expect(screen.getByText('Asha Patel')).toBeInTheDocument();
     expect(screen.getByText('Dev Shah')).toBeInTheDocument();
