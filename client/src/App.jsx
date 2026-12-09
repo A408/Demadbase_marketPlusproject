@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog } from 'lucide-react';
 import { useAuth } from './auth/AuthContext.jsx';
 import Login from './auth/Login.jsx';
-import AccountsPage from './pages/AccountsPage.jsx';
-import ContactsPage from './pages/ContactsPage.jsx';
-import LeadsPage from './pages/LeadsPage.jsx';
-import IntentSignalsPage from './pages/IntentSignalsPage.jsx';
-import CampaignsPage from './pages/CampaignsPage.jsx';
-import TasksPage from './pages/TasksPage.jsx';
+import AccountsPage from './features/AccountsPage.jsx';
+import ContactsPage from './features/ContactsPage.jsx';
+import LeadsPage from './features/LeadsPage.jsx';
+import IntentSignalsPage from './features/IntentSignalsPage.jsx';
+import CampaignsPage from './features/CampaignsPage.jsx';
+import TasksPage from './features/TasksPage.jsx';
 import NotificationBell from './components/NotificationBell.jsx';
-import UsersPage from './pages/UsersPage.jsx';
+import UsersPage from './features/UsersPage.jsx';
 
 const navigation = [
   { label:'Overview', icon:LayoutDashboard, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
