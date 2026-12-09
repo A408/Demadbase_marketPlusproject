@@ -1,7 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { Session } from './session.model.js';
 import { ACCESS_TOKEN_TTL_SECONDS, createAccessToken } from './auth.tokens.js';
-import { env } from '../../config/env.js';
 import { User } from '../users/user.model.js';
 import { createUserSchema, loginSchema } from './auth.validation.js';
 
