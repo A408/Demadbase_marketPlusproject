@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { Session } from './session.model.js';
 import { ACCESS_TOKEN_TTL_SECONDS, createAccessToken } from './auth.tokens.js';
 import { User } from '../users/user.model.js';
-import { createUserSchema, loginSchema } from './auth.validation.js';
+import { changePasswordSchema, createUserSchema, loginSchema } from './auth.validation.js';
 
 function safeUser(user) {
   return { id: user._id, name: user.name, email: user.email, role: user.role, active: user.active, managerId:user.managerId||null };
@@ -41,6 +41,36 @@ export async function createUser(req, res, next) {
     const user = await User.create({ ...userData, managerId, passwordHash });
     return res.status(201).json({ data: { user: safeUser(user) } });
   } catch (error) { return next(error); }
+}
+
+export async function changePassword(req, res, next) {
+  try {
+    const parsed = changePasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Password details are invalid', details: parsed.error.issues } });
+    }
+    const user = await User.findById(req.user._id).select('+passwordHash');
+    if (!user || !user.active) {
+      return res.status(401).json({ error: { code: 'INVALID_SESSION', message: 'This account is unavailable' } });
+    }
+    const currentPasswordMatches = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
+    if (!currentPasswordMatches) {
+      return res.status(400).json({ error: { code: 'CURRENT_PASSWORD_INCORRECT', message: 'Current password is incorrect' } });
+    }
+
+    // Revoke sessions before changing the hash: if the password save fails,
+    // users can sign in again, but previously issued tokens cannot remain active.
+    await Session.updateMany(
+      { userId: user._id, revokedAt: null },
+      { $set: { revokedAt: new Date() } }
+    );
+    user.passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
+    await user.save();
+
+    return res.json({ data: { message: 'Password changed. Please sign in again on your devices.' } });
+  } catch (error) {
+    return next(error);
+  }
 }
 
 export function getCurrentUser(req, res) {
