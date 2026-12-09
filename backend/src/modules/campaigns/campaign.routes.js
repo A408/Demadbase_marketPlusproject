@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
-import { addCampaignAccounts,campaignSummary,createCampaign,deleteCampaign,listCampaignAccounts,listCampaigns,updateCampaign,updateCampaignAccount } from './campaign.controller.js';
+import { addCampaignAccounts,campaignSummary,previewCampaignAudience,createCampaign,deleteCampaign,listCampaignAccounts,listCampaigns,updateCampaign,updateCampaignAccount } from './campaign.controller.js';
 const router=Router();
 router.use(authenticate);
 router.use(authorize('Admin','Marketing Manager'));
@@ -10,6 +10,7 @@ router.post('/',createCampaign);
 router.patch('/:id',updateCampaign);
 router.delete('/:id',deleteCampaign);
 router.get('/:id/summary',campaignSummary);
+router.get('/:id/audience-preview',previewCampaignAudience);
 router.get('/:id/accounts',listCampaignAccounts);
 router.post('/:id/accounts',addCampaignAccounts);
 router.patch('/:id/accounts/:companyId',updateCampaignAccount);
