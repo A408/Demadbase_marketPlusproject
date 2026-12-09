@@ -12,6 +12,22 @@ export async function listCampaigns(req,res,next){
  try{const data=await Campaign.find().sort({updatedAt:-1}).populate('createdBy','name email');return res.json({data});}
  catch(error){return next(error);}
 }
+export async function previewCampaignAudience(req, res, next) {
+ try {
+  const campaign = await Campaign.findById(req.params.id);
+  if (!campaign) return res.status(404).json({ error: { code: 'CAMPAIGN_NOT_FOUND', message: 'Campaign not found' } });
+  const rules = campaign.audienceRules || {};
+  const filter = {};
+  if (rules.industry) filter.industry = rules.industry;
+  if (rules.lifecycle) filter.lifecycle = rules.lifecycle;
+  if (rules.intentBand) filter.intentBand = rules.intentBand;
+  const [eligibleCount, sample] = await Promise.all([
+   Company.countDocuments(filter),
+   Company.find(filter).sort({ intentScore: -1, name: 1 }).limit(20).select('name domain industry lifecycle intentScore intentBand')
+  ]);
+  return res.json({ data: { campaignId: campaign._id, audienceRules: rules, eligibleCount, sample } });
+ } catch(error) { return next(error); }
+}
 export async function createCampaign(req,res,next){
  try{
   const parsed=campaignSchema.safeParse(req.body);
@@ -83,17 +99,40 @@ export async function updateCampaignAccount(req,res,next){
   if(!parsed.success)return res.status(400).json({error:{code:'VALIDATION_ERROR',message:'Campaign account update is invalid',details:parsed.error.issues}});
   const update={...parsed.data};
   if(['Responded','Engaged'].includes(parsed.data.status))update.lastActivityAt=new Date();
+  if(parsed.data.status==='Converted')update.convertedAt=new Date();
   const item=await CampaignAccount.findOneAndUpdate({campaignId:req.params.id,companyId:req.params.companyId},{$set:update},{new:true,runValidators:true});
   if(!item)return res.status(404).json({error:{code:'CAMPAIGN_ACCOUNT_NOT_FOUND',message:'Campaign account not found'}});
   return res.json({data:item});
  }catch(error){return next(error);}
 }
-export async function campaignSummary(req,res,next){
- try{
-  const campaign=await Campaign.findById(req.params.id);
-  if(!campaign)return res.status(404).json({error:{code:'CAMPAIGN_NOT_FOUND',message:'Campaign not found'}});
-  const counts=await CampaignAccount.aggregate([{$match:{campaignId:campaign._id}},{$group:{_id:'$status',count:{$sum:1}}}]);
-  const byStatus=Object.fromEntries(counts.map(item=>[item._id,item.count]));
-  return res.json({data:{campaignId:campaign._id,totalAccounts:counts.reduce((sum,item)=>sum+item.count,0),byStatus,budget:campaign.budget,status:campaign.status}});
- }catch(error){return next(error);}
+export async function campaignSummary(req, res, next) {
+ try {
+  const campaign = await Campaign.findById(req.params.id);
+  if (!campaign) return res.status(404).json({ error: { code: 'CAMPAIGN_NOT_FOUND', message: 'Campaign not found' } });
+  const [summary] = await CampaignAccount.aggregate([
+   { $match: { campaignId: campaign._id } },
+   { $group: {
+    _id: null,
+    totalAccounts: { $sum: 1 },
+    targeted: { $sum: { $cond: [{ $eq: ['$status', 'Targeted'] }, 1, 0] } },
+    engaged: { $sum: { $cond: [{ $eq: ['$status', 'Engaged'] }, 1, 0] } },
+    responded: { $sum: { $cond: [{ $eq: ['$status', 'Responded'] }, 1, 0] } },
+    converted: { $sum: { $cond: [{ $eq: ['$status', 'Converted'] }, 1, 0] } },
+    suppressed: { $sum: { $cond: [{ $eq: ['$status', 'Suppressed'] }, 1, 0] } },
+    attributedRevenue: { $sum: '$attributedRevenue' }
+   } }
+  ]);
+  const totals = summary || { totalAccounts: 0, targeted: 0, engaged: 0, responded: 0, converted: 0, suppressed: 0, attributedRevenue: 0 };
+  const responseCount = totals.responded + totals.converted;
+  return res.json({ data: {
+   campaignId: campaign._id,
+   totalAccounts: totals.totalAccounts,
+   byStatus: { Targeted: totals.targeted, Engaged: totals.engaged, Responded: totals.responded, Converted: totals.converted, Suppressed: totals.suppressed },
+   responseRate: totals.totalAccounts ? Number((responseCount / totals.totalAccounts * 100).toFixed(1)) : 0,
+   conversionRate: totals.totalAccounts ? Number((totals.converted / totals.totalAccounts * 100).toFixed(1)) : 0,
+   attributedRevenue: totals.attributedRevenue,
+   budget: campaign.budget,
+   status: campaign.status
+  } });
+ } catch(error) { return next(error); }
 }
