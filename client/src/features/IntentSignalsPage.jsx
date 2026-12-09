@@ -12,6 +12,7 @@ export default function IntentSignalsPage({ token }) {
   const [events, setEvents] = useState([]);
   const [eventType, setEventType] = useState('');
   const [activityLoading, setActivityLoading] = useState(false);
+  const [intentDetail, setIntentDetail] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -35,11 +36,16 @@ export default function IntentSignalsPage({ token }) {
     try {
       const params = new URLSearchParams({ limit: '50' });
       if (filter) params.set('eventType', filter);
-      const result = await apiRequest('/tracking/companies/' + company._id + '?' + params.toString(), { token });
-      setEvents(result.data || []);
+      const [activityResult, intentResult] = await Promise.all([
+        apiRequest('/tracking/companies/' + company._id + '?' + params.toString(), { token }),
+        apiRequest('/intent/companies/' + company._id, { token })
+      ]);
+      setEvents(activityResult.data || []);
+      setIntentDetail(intentResult.data || null);
     } catch (requestError) {
       setError(requestError.message);
       setEvents([]);
+      setIntentDetail(null);
     } finally {
       setActivityLoading(false);
     }
@@ -69,7 +75,15 @@ export default function IntentSignalsPage({ token }) {
         <section className="panel account-detail">
           <div className="panel-title">
             <div><span className="page-kicker">WEBSITE ACTIVITY</span><h3>{selected.name}</h3><p>Consented visitor events retained for up to 365 days.</p></div>
-            <button className="icon-action" onClick={() => { setSelected(null); setEvents([]); }} aria-label="Close activity timeline"><X size={18} /></button>
+            <button className="icon-action" onClick={() => { setSelected(null); setEvents([]); setIntentDetail(null); }} aria-label="Close activity timeline"><X size={18} /></button>
+          </div>
+          <div className="intent-breakdown">
+            <div className="intent-breakdown-heading"><h4>Score breakdown</h4><strong>{intentDetail?.score ?? selected.intentScore ?? 0}/100 · {intentDetail?.band || selected.intentBand || 'Low'}</strong></div>
+            <div className="intent-breakdown-grid">
+              {Object.entries(intentDetail?.breakdown || {}).map(([type, value]) => <div key={type}><span>{type.replace('_', ' ')}</span><strong>{value.count} events</strong><small>{value.points} points</small></div>)}
+            </div>
+            <h4>Score history</h4>
+            {intentDetail?.history?.length ? intentDetail.history.slice(0, 8).map((snapshot) => <div className="intent-history-row" key={snapshot._id}><span>{snapshot.band} · {snapshot.score}/100</span><small>{new Date(snapshot.createdAt).toLocaleString('en-IN')}</small></div>) : <p className="empty-copy">No score snapshots recorded yet.</p>}
           </div>
           <div className="table-toolbar">
             <select aria-label="Filter activity event type" value={eventType} onChange={(event) => changeEventType(event.target.value)}>
