@@ -2,7 +2,7 @@
 
 ## Current result
 
-<badge>CI verified</badge>
+**CI verified**
 
 The latest full pull-request CI audit after PR #56 reported:
 
