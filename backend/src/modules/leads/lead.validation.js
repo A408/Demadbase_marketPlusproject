@@ -1,15 +1,18 @@
 import { z } from 'zod';
 
+const objectId = z.string().regex(/^[a-f\d]{24}$/i);
+
 export const createLeadSchema = z.object({
-  companyId: z.string().regex(/^[a-f\d]{24}$/i),
-  contactId: z.string().regex(/^[a-f\d]{24}$/i).optional(),
+  companyId: objectId,
+  contactId: objectId.optional(),
+  ownerId: objectId.optional(),
   source: z.enum(['Website','Referral','Event','Outbound','Manual','Other']).optional(),
   estimatedValue: z.number().min(0).max(100000000000).optional(),
   notes: z.string().max(5000).optional()
 });
 export const updateLeadSchema = z.object({
-  ownerId: z.string().regex(/^[a-f\\d]{24}$/i).optional(),
-  contactId: z.string().regex(/^[a-f\d]{24}$/i).nullable().optional(),
+  ownerId: objectId.optional(),
+  contactId: objectId.nullable().optional(),
   estimatedValue: z.number().min(0).max(100000000000).optional(),
   notes: z.string().max(5000).optional(),
   lostReason: z.string().max(500).optional()
