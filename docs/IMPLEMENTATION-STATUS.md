@@ -29,6 +29,10 @@ This deployment-hardening change adds a backend production Dockerfile, CI image-
 | Notifications/realtime | Persisted notifications, read operations, authenticated Socket.IO rooms, live notification bell and graceful socket shutdown | Production reconnect/offline-delivery smoke tests |
 | Analytics | Database-backed overview and role-scoped account, intent, activity and campaign metrics | Performance benchmarks and KPI reconciliation at scale |
 
+## Admin Control Center
+
+The authenticated Admin role opens a dedicated workspace control center by default. It reads the role-protected analytics overview and Admin-only user directory to display workspace user totals, accounts, leads, task workload, active campaigns, campaign-attributed revenue, estimated open pipeline value and lead stages. It also provides direct navigation to user management, accounts, leads, campaigns and analytics. The dashboard does not create sample metrics; API errors are shown instead of fabricated values. User status counts are explicitly limited to the latest 100 users returned by the user list endpoint.
+
 ## Automated validation
 
 The latest main CI run [48364211980](https://github.com/A408/Demadbase_marketPlusproject/actions/runs/48364211980) passed every step:
