@@ -151,3 +151,40 @@ test('Sales Manager company listing is restricted to the manager and active dire
     Company.countDocuments = originalCompanyCount;
   }
 });
+
+test('Marketing Manager account detail does not expose lead records or lead counts', async () => {
+  const originals = {
+    companyFindOne: Company.findOne,
+    contactFind: Contact.find,
+    leadFind: Lead.find,
+    contactCount: Contact.countDocuments,
+    leadCount: Lead.countDocuments
+  };
+  const company = { _id: '507f1f77bcf86cd799439011', name: 'Acme' };
+  try {
+    Company.findOne = () => ({ populate: async () => company });
+    Contact.find = () => ({
+      sort() { return this; },
+      limit() { return this; },
+      select: async () => []
+    });
+    Contact.countDocuments = async () => 0;
+    Lead.find = async () => { throw new Error('Marketing Manager must not query lead records'); };
+    Lead.countDocuments = async () => { throw new Error('Marketing Manager must not count lead records'); };
+
+    const res = response();
+    await getCompany({
+      params: { id: company._id },
+      user: { _id: '507f1f77bcf86cd799439022', role: 'Marketing Manager' }
+    }, res, (error) => { throw error; });
+
+    assert.deepEqual(res.body.data.leads, []);
+    assert.equal(res.body.data.summary.leads, 0);
+  } finally {
+    Company.findOne = originals.companyFindOne;
+    Contact.find = originals.contactFind;
+    Lead.find = originals.leadFind;
+    Contact.countDocuments = originals.contactCount;
+    Lead.countDocuments = originals.leadCount;
+  }
+});

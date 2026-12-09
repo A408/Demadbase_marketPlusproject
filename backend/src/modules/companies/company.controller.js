@@ -56,18 +56,23 @@ export async function getCompany(req, res, next) {
     const company = await Company.findOne(filter).populate('ownerId','name email');
     if (!company) return res.status(404).json({ error: { code:'COMPANY_NOT_FOUND', message:'Company not found' } });
 
+    const leadFilter = req.user.role === 'Marketing Manager'
+      ? null
+      : { companyId: company._id, ...(owners ? { ownerId: { $in: owners } } : {}) };
     const [contacts, leads, contactCount, leadCount] = await Promise.all([
       Contact.find({ companyId: company._id })
         .sort({ updatedAt: -1 })
         .limit(50)
         .select('firstName lastName title email phone consent source createdAt updatedAt'),
-      Lead.find({ companyId: company._id })
-        .sort({ updatedAt: -1 })
-        .limit(50)
-        .populate('contactId', 'firstName lastName email')
-        .populate('ownerId', 'name email'),
+      leadFilter
+        ? Lead.find(leadFilter)
+          .sort({ updatedAt: -1 })
+          .limit(50)
+          .populate('contactId', 'firstName lastName email')
+          .populate('ownerId', 'name email')
+        : Promise.resolve([]),
       Contact.countDocuments({ companyId: company._id }),
-      Lead.countDocuments({ companyId: company._id })
+      leadFilter ? Lead.countDocuments(leadFilter) : Promise.resolve(0)
     ]);
 
     return res.json({
