@@ -263,6 +263,14 @@ if (!sourceUri) {
     assert.equal(blocked.response.status, 409);
     assert.equal(blocked.data.error.code, 'MANAGER_HAS_ACTIVE_REPRESENTATIVES');
 
+    const roleChangeBlocked = await request(`/api/v1/users/${manager.user._id}`, {
+      method: 'PATCH',
+      token: admin.token,
+      body: { role: 'Admin' }
+    });
+    assert.equal(roleChangeBlocked.response.status, 409);
+    assert.equal(roleChangeBlocked.data.error.code, 'MANAGER_HAS_ACTIVE_REPRESENTATIVES');
+
     const reassigned = await request(`/api/v1/users/${representative._id}`, {
       method: 'PATCH',
       token: admin.token,
