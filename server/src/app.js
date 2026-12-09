@@ -8,6 +8,7 @@ import authRoutes from './modules/auth/auth.routes.js';
 import companyRoutes from './modules/companies/company.routes.js';
 import contactRoutes from './modules/contacts/contact.routes.js';
 import leadRoutes from './modules/leads/lead.routes.js';
+import trackingRoutes from './modules/activities/activity.routes.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -34,5 +35,6 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/companies', companyRoutes);
 app.use('/api/v1/contacts', contactRoutes);
 app.use('/api/v1/leads', leadRoutes);
+app.use('/api/v1/tracking', trackingRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);

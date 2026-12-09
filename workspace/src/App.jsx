@@ -5,6 +5,7 @@ import Login from './auth/Login.jsx';
 import AccountsPage from './pages/AccountsPage.jsx';
 import ContactsPage from './pages/ContactsPage.jsx';
 import LeadsPage from './pages/LeadsPage.jsx';
+import IntentSignalsPage from './pages/IntentSignalsPage.jsx';
 
 const navigation = [
   { label:'Overview', icon:LayoutDashboard, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
@@ -41,7 +42,7 @@ function Dashboard(){
  else if(activePage==='Accounts')content=<AccountsPage token={token}/>;
  else if(activePage==='Contacts')content=<ContactsPage token={token}/>;
  else if(activePage==='Leads')content=<LeadsPage token={token}/>;
- else if(activePage==='Intent Signals')content=<PlaceholderPage title="Intent signals" description="See which target accounts are showing buying interest."/>;
+ else if(activePage==='Intent Signals')content=<IntentSignalsPage token={token}/>;
  else if(activePage==='Campaigns')content=<PlaceholderPage title="Campaigns" description="Build and measure account-based marketing campaigns."/>;
  else if(activePage==='Analytics')content=<PlaceholderPage title="Analytics" description="Understand account growth, pipeline health and campaign performance."/>;
  else content=<PlaceholderPage title="Tasks" description="Coordinate follow-ups and keep sales activities moving."/>;
