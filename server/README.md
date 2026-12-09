@@ -1,28 +1,33 @@
 # MarketPulse API
 
 ## Setup
-From the repository root, copy server/.env.example to server/.env. Set MONGODB_URI and a random JWT_ACCESS_SECRET with at least 32 characters. Production requires an explicitly configured secret.
+Copy server/.env.example to server/.env from the repository root. Configure MONGODB_URI and a random JWT_ACCESS_SECRET of at least 32 characters. Production requires an explicitly configured secret.
 
-Install dependencies with npm install, then run npm run dev:server.
+Run npm install at the repository root, then npm run dev:server.
 
-## Health endpoints
+## Health
 - GET /api/v1/health — process health
 - GET /api/v1/ready — MongoDB readiness
 
-## Authentication (Phase 1)
-- POST /api/v1/auth/login — email/password; returns a 15-minute JWT access token.
-- GET /api/v1/auth/me — requires Authorization: Bearer <token>.
-- POST /api/v1/auth/logout — client must discard the stateless access token. Server-side revocation is not implemented in this phase.
-- POST /api/v1/auth/register — Admin-only user creation. The public cannot self-register or select a role.
+## Authentication
+- POST /api/v1/auth/login — returns a 15-minute JWT access token; rate limited.
+- GET /api/v1/auth/me — Authorization: Bearer token required.
+- POST /api/v1/auth/logout — client discards its stateless access token.
+- POST /api/v1/auth/register — Admin-only account creation; no public self-registration.
 
-Login is rate-limited. Passwords are hashed with bcryptjs. Roles are Admin, Sales Manager, Sales Representative and Marketing Manager. Every protected route must use authenticate and the relevant authorize middleware.
+Create the first administrator by setting ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD (minimum 12 characters), then running npm run admin:create in the server workspace. Remove bootstrap variables after use.
 
-## Create the first administrator
-Set ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD (minimum 12 characters) in the environment, then run from the server workspace:
+## CRM APIs
+All CRM endpoints require authentication.
+- GET/POST /api/v1/companies
+- GET/PATCH/DELETE /api/v1/companies/:id (delete is Admin-only)
+- GET/POST /api/v1/contacts
+- PATCH/DELETE /api/v1/contacts/:id
+- GET/POST /api/v1/leads
+- PATCH /api/v1/leads/:id
+- PATCH /api/v1/leads/:id/status
 
-npm run admin:create
+Sales representatives see only their assigned accounts/leads. Sales managers see their own records and direct reports. Admin and Marketing Manager can view company accounts. Lead routes are limited to Admin and Sales roles. Leads enforce ordered pipeline transitions and require a loss reason when marked Lost.
 
-The script creates exactly one initial Admin account and refuses to overwrite an existing email. Remove the bootstrap variables from the environment after use.
-
-## Current limitation
-Companies, contacts, leads, activity tracking, intent, campaigns, tasks, notifications and analytics are planned modules and are not yet exposed as complete APIs.
+## Not yet implemented
+Website tracking, buying intent scoring, campaigns, tasks, notifications, analytics and authenticated realtime events remain upcoming modules.
