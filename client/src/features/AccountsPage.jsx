@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Building2, Plus, Search, RefreshCw } from 'lucide-react';
-import { apiRequest } from '../lib/api.js';
+import { apiRequest } from '../services/api.js';
 
 export default function AccountsPage({token}) {
   const [items,setItems]=useState([]);
