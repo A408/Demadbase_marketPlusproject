@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { databaseReady } from './config/database.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import authRoutes from './modules/auth/auth.routes.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -26,5 +27,6 @@ app.get('/api/v1/ready', (req, res) => {
   res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'not_ready', database: ready ? 'connected' : 'disconnected' });
 });
 
+app.use('/api/v1/auth', authRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
