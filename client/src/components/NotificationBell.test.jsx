@@ -75,6 +75,8 @@ describe('NotificationBell', () => {
   it('increments unread count only once for a repeated realtime notification', async () => {
     render(<NotificationBell token="access-token" />);
     await waitFor(() => expect(mocks.handlers.notification).toBeTypeOf('function'));
+    await userEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+    await screen.findByText('New high-intent account');
 
     const incoming = {
       _id: 'notification-2',
@@ -89,7 +91,6 @@ describe('NotificationBell', () => {
       mocks.handlers.notification(incoming);
     });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Notifications' }));
     expect(await screen.findByText('2 unread · live updates')).toBeInTheDocument();
     expect(screen.getByText('Lead assigned')).toBeInTheDocument();
   });
