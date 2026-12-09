@@ -15,8 +15,9 @@ Initial demonstration scenario: a jewellery ERP software provider. MarketPulse i
 - [ER diagram](docs/ER-Diagram.md)
 - [API documentation](docs/API-Documentation.md)
 - [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md)
+- [Implementation status](docs/IMPLEMENTATION-STATUS.md)
+- [Local MongoDB setup and troubleshooting](docs/LOCAL-MONGODB-SETUP.md)
 - [Production deployment runbook](docs/PRODUCTION-DEPLOYMENT.md)
-- [Audited implementation status](docs/IMPLEMENTATION-STATUS.md)
 
 ## Repository structure
 
@@ -26,7 +27,7 @@ Initial demonstration scenario: a jewellery ERP software provider. MarketPulse i
 - **docs/** — architecture, requirements, data model, API and delivery documentation.
 - **.github/** — CI workflows and repository automation.
 
-The root npm workspaces are `backend`, `client`, and `demo-site`. These are the only application workspaces; the obsolete `server/` and `workspace/` trees were removed after the repository, CI, deployment and documentation audit. Their Git history is preserved.
+The root npm workspaces are `backend`, `client`, and `demo-site`. These are the only application workspaces.
 
 ## Modules and roles
 
@@ -40,18 +41,20 @@ MongoDB, Node.js, Express, React, Vite, Mongoose, JWT authentication, bcrypt pas
 
 ## Local development
 
-Requirements: Node.js 22 and MongoDB 7+ (local or Atlas).
+Requirements: Node.js 22 and either Docker Desktop or MongoDB 7+ (local or Atlas).
 
 1. Copy `backend/.env.example` to `backend/.env` and configure values.
-2. Install the exact dependency tree from the repository root: `npm ci`.
-3. Run all three applications: `npm run dev`.
-4. Create the first administrator with `npm --workspace backend run admin:create` after setting `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `MONGODB_URI`.
+2. Start MongoDB. With Docker Desktop running, use `npm run db:up` from the repository root. Alternatively, start your local MongoDB service or configure an Atlas URI. See [Local MongoDB setup](docs/LOCAL-MONGODB-SETUP.md).
+3. Install the exact dependency tree from the repository root: `npm ci`.
+4. Run all three applications: `npm run dev`.
+5. Create the first administrator with `npm --workspace backend run admin:create` after setting `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `MONGODB_URI`.
 
 Useful root scripts:
 
 - `npm run dev:backend`
 - `npm run dev:client`
 - `npm run dev:demo`
+- `npm run db:up` / `npm run db:down`
 - `npm test`
 - `npm run build`
 
