@@ -15,7 +15,7 @@
     "test": "npm --workspace backend test && npm --workspace client test",
     "build": "npm --workspace client run build && npm --workspace demo-site run build",
     "test:integration": "npm --workspace backend run test:integration",
-    "test:e2e": "npm --workspace backend run admin:create && playwright test"
+    "test:e2e": "node scripts/run-e2e.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
