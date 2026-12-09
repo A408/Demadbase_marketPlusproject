@@ -1,10 +1,19 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
 import { createUser, getCurrentUser, login, logout } from './auth.controller.js';
 
 const router = Router();
-router.post('/login', login);
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: { code: 'LOGIN_RATE_LIMIT', message: 'Too many login attempts. Try again later.' } }
+});
+
+router.post('/login', loginLimiter, login);
 router.post('/logout', authenticate, logout);
 router.get('/me', authenticate, getCurrentUser);
 router.post('/register', authenticate, authorize('Admin'), createUser);
