@@ -1,5 +1,6 @@
 import test, { after, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import bcrypt from 'bcryptjs';
 import { once } from 'node:events';
 
 const mongoUri = process.env.TEST_MONGODB_URI;
@@ -64,7 +65,7 @@ if (!mongoUri) {
       email,
       role,
       active,
-      passwordHash: '$2a$04$y9Jj3nK6X4wGQ7rY0fR8eO6m1j3HjY0o7P5cYxQmY4z4a9VQxw2eK'
+      passwordHash: await bcrypt.hash('integration-password', 4)
     });
     return user;
   }
@@ -109,8 +110,6 @@ if (!mongoUri) {
     assert.equal(logout.response.status, 200);
     assert.match(logout.data.data.message, /revoked/i);
 
-    const session = await Session.findById(login.data.data.user.id).catch(() => null);
-    assert.equal(session, null);
     const storedSession = await Session.findOne({ userId: login.data.data.user.id });
     assert.ok(storedSession);
     assert.ok(storedSession.revokedAt instanceof Date);
