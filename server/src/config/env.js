@@ -6,7 +6,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5000),
   MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/marketpulse'),
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must contain at least 32 characters').default('development-only-secret-change-before-production-123'),
-  CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:5174')
+  CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:5174'),
+  DEMO_COMPANY_ID: z.string().optional()
 });
 
 const parsed = envSchema.safeParse(process.env);
