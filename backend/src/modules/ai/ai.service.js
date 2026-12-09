@@ -4,7 +4,7 @@ import { Task } from '../tasks/task.model.js';
 import { User } from '../users/user.model.js';
 
 async function getVisibleUserIds(user) {
-  if (user.role === 'Admin' || user.role === 'Marketing Manager') return null;
+  if (user.role === 'Admin') return null;
   if (user.role === 'Sales Manager') {
     return [user._id, ...await User.find({ managerId: user._id, active: true }).distinct('_id')];
   }
@@ -14,8 +14,12 @@ async function getVisibleUserIds(user) {
 export async function buildBusinessContext(user, periodDays = 30) {
   const since = new Date(Date.now() - periodDays * 24 * 60 * 60 * 1000);
   const visibleUsers = await getVisibleUserIds(user);
-  const companyFilter = visibleUsers ? { ownerId: { $in: visibleUsers } } : {};
-  const leadFilter = visibleUsers ? { ownerId: { $in: visibleUsers } } : {};
+  const companyFilter = user.role === 'Marketing Manager'
+    ? {}
+    : visibleUsers ? { ownerId: { $in: visibleUsers } } : {};
+  const leadFilter = user.role === 'Marketing Manager'
+    ? { _id: null }
+    : visibleUsers ? { ownerId: { $in: visibleUsers } } : {};
   const taskFilter = visibleUsers
     ? { $or: [{ assignedTo: { $in: visibleUsers } }, { createdBy: { $in: visibleUsers } }] }
     : {};
@@ -60,7 +64,11 @@ export async function buildBusinessContext(user, periodDays = 30) {
   const totals = leadTotals[0] || { total: 0, converted: 0, pipelineValue: 0 };
   return {
     reportingPeriodDays: periodDays,
-    scope: user.role === 'Admin' ? 'all accounts' : user.role === 'Marketing Manager' ? 'all marketing accounts' : 'assigned team accounts',
+    scope: user.role === 'Admin'
+      ? 'all accounts and leads'
+      : user.role === 'Marketing Manager'
+        ? 'all accounts and intent signals; no lead records'
+        : 'accounts, leads and tasks assigned to the authenticated user or team',
     accounts: { total: companies, highIntent: highIntentAccounts },
     leads: {
       total: totals.total,
