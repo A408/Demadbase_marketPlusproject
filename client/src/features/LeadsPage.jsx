@@ -1,6 +1,6 @@
 import { useCallback,useEffect,useState } from 'react';
 import { Target,Plus } from 'lucide-react';
-import { apiRequest } from '../lib/api.js';
+import { apiRequest } from '../services/api.js';
 
 const stages=['New','Contacted','Qualified','Proposal','Negotiation','Converted','Lost'];
 export default function LeadsPage({token}){
