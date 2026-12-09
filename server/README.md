@@ -44,5 +44,12 @@ Audience rules can constrain industry, intent band and lifecycle. Engagement sta
 - GET /api/v1/notifications; PATCH /api/v1/notifications/:id/read; PATCH /api/v1/notifications/read-all.
 Task status is Pending, In Progress or Completed. Overdue is derived from dueAt and incomplete status. Tasks can be assigned within a Sales Manager's reporting team. The server runs a reminder sweep every 10 minutes and creates deduplicated due-soon/overdue notifications.
 
-## Not yet implemented
-Analytics dashboards and authenticated realtime Socket.IO events remain upcoming modules.
+## Analytics and realtime
+- GET /api/v1/analytics/overview — role-scoped account, lead, pipeline, task and activity metrics.
+- GET /api/v1/analytics/pipeline — Admin and Sales roles.
+- GET /api/v1/analytics/campaigns — Admin and Marketing Manager.
+- Socket.IO uses the same 15-minute JWT access token at handshake. Clients join only their own user room and permitted role/team rooms; arbitrary room joins are not exposed.
+- Notification events are emitted as notification:new to the authenticated user's private room.
+
+## Current limitations
+There is no refresh-token flow yet; users must sign in again when the 15-minute access token expires. Campaign sending/email delivery and external marketing platform integrations are not connected. The demo tracker maps to one configured DEMO_COMPANY_ID.
