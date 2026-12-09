@@ -1,0 +1,15 @@
+{
+  "name": "marketpulse",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["server", "workspace", "demo-site"],
+  "scripts": {
+    "dev": "concurrently \"npm:dev:server\" \"npm:dev:workspace\" \"npm:dev:demo\"",
+    "dev:server": "npm --workspace server run dev",
+    "dev:workspace": "npm --workspace workspace run dev",
+    "dev:demo": "npm --workspace demo-site run dev",
+    "test": "npm --workspace server test",
+    "build": "npm --workspace workspace run build && npm --workspace demo-site run build"
+  },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}
