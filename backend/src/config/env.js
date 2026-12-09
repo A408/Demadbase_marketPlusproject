@@ -26,7 +26,7 @@ export function productionConfigErrors(parsed, source = process.env) {
     errors.push('JWT_ACCESS_SECRET must not use the development fallback in production.');
   }
 
-  if (/localhost|127\\.0\\.0\\.1/.test(parsed.MONGODB_URI)) {
+  if (/localhost|127\.0\.0\.1/.test(parsed.MONGODB_URI)) {
     errors.push('MONGODB_URI must point to a managed or network-reachable production database, not loopback.');
   }
 
