@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import { once } from 'node:events';
 
 const mongoUri = process.env.TEST_MONGODB_URI;
-const testDatabaseName = mongoUri ? new URL(mongoUri).pathname.replace(/^\\//, '') : '';
+const testDatabaseName = mongoUri ? new URL(mongoUri).pathname.replace(/^\//, '') : '';
 
 if (!mongoUri) {
   test('authentication integration suite requires TEST_MONGODB_URI', {
