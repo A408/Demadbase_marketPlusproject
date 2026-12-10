@@ -14,7 +14,8 @@ const capabilities = [
 const tourSteps = [
   { label: 'Accounts', title: 'See every account in context', copy: 'Bring ownership, account status and recent activity into one clear view.', metric: '128', metricLabel: 'Accounts tracked', bars: [34, 48, 40, 66, 52, 78, 60, 88, 72, 96, 78, 100] },
   { label: 'Lead pipeline', title: 'Focus on the right opportunities', copy: 'Review lead stages and identify where your team should take action next.', metric: '42', metricLabel: 'Qualified leads', bars: [26, 38, 34, 52, 47, 68, 56, 76, 68, 88, 78, 96] },
-  { label: 'Performance', title: 'Understand what moves forward', copy: 'Explore activity trends and campaign outcomes using your workspace data.', metric: '76%', metricLabel: 'Engagement rate*', bars: [22, 34, 30, 45, 42, 59, 54, 70, 65, 82, 78, 94] }
+  { label: 'Performance', title: 'Understand what moves forward', copy: 'Explore activity trends and campaign outcomes using your workspace data.', metric: '76%', metricLabel: 'Engagement rate*', bars: [22, 34, 30, 45, 42, 59, 54, 70, 65, 82, 78, 94] },
+  { label: 'Sign in', title: 'Start with the right access', copy: 'Team members use the team portal. Administrators use the restricted admin portal.', metric: 'Secure', metricLabel: 'Role-based sign in', bars: [22, 34, 30, 45, 42, 59, 54, 70, 65, 82, 78, 94] }
 ];
 
 function ProductTour() {
@@ -48,7 +49,11 @@ function ProductTour() {
     </div>
     <div className={`tour-screen ${playing ? 'is-playing' : ''}`} aria-live="polite">
       <div className="tour-window-bar"><div><i/><i/><i/></div><span>MARKETPULSE / WORKSPACE</span><span className="tour-window-live">PRODUCT TOUR</span></div>
-      <div className="tour-app">
+      {active.label === 'Sign in' ? <div className="tour-login-screen">
+        <div className="tour-login-browser"><span>● ● ●</span><strong>marketpulse-client.vercel.app/login</strong><small>SECURE TEAM PORTAL</small></div>
+        <div className="tour-login-card"><div className="tour-login-brand"><span>M</span><b>MarketPulse</b></div><small>WELCOME BACK</small><h3>Sign in to your workspace</h3><label>WORK EMAIL / USER ID</label><div className="tour-login-field">team.member@example.test</div><label>PASSWORD</label><div className="tour-login-field">•••••••••••• <span>SHOW</span></div><div className="tour-login-submit">Sign in <ArrowRight size={12}/></div><p>Illustrative walkthrough only · use your issued credentials</p></div>
+        <div className="tour-login-admin-note"><ShieldCheck size={13}/> Admins sign in separately at <b>/admin</b></div>
+      </div> : <div className="tour-app">
         <aside className="tour-sidebar" aria-hidden="true"><div className="tour-mini-brand">M</div><span className="tour-side-active"><Layers3 size={14}/></span><span><Users size={14}/></span><span><Target size={14}/></span><span><ChartNoAxesCombined size={14}/></span></aside>
         <div className="tour-content">
           <div className="tour-content-head"><div><small>REVENUE WORKSPACE</small><strong>{active.title}</strong></div><span className="tour-date">Last 30 days⌄</span></div>
@@ -56,7 +61,7 @@ function ProductTour() {
           <div className="tour-chart-card"><div className="tour-chart-title"><span>Activity overview</span><small>Illustrative data</small></div><div className="tour-chart">{active.bars.map((height, index) => <i key={index} style={{'--bar-height': height + '%', '--bar-index': index}}/>)}</div><div className="tour-chart-labels"><span>WEEK 01</span><span>WEEK 02</span><span>WEEK 03</span><span>WEEK 04</span></div></div>
           <div className="tour-foot"><span><MousePointer2 size={12}/> {active.copy}</span><span>DEMO DATA</span></div>
         </div>
-      </div>
+      </div>}
       <div className="tour-screen-caption"><span className="tour-caption-dot"/>{active.copy}</div>
     </div>
     <p className="tour-disclaimer">*All figures and records shown are illustrative interface examples, not customer results or live account data.</p>
