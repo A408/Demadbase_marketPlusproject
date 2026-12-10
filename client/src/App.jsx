@@ -13,6 +13,7 @@ import UsersPage from './features/UsersPage.jsx';
 import OverviewPage from './features/OverviewPage.jsx';
 import AnalyticsPage from './features/AnalyticsPage.jsx';
 import AICopilotPage from './features/AICopilotPage.jsx';
+import LandingPage from './features/LandingPage.jsx';
 
 const navigation = [
   { label:'Overview', icon:LayoutDashboard, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
@@ -48,4 +49,4 @@ function Dashboard(){
  <main className="main-area"><header className="topbar"><div><span className="eyebrow">{date.toUpperCase()}</span><h1>{activePage==='Overview'?'Good morning, '+user.name.split(' ')[0]:activePage}</h1></div><div className="topbar-actions"><NotificationBell token={token}/><div className="user-chip"><div className="avatar">{initials}</div><div>{user.name}<small>{user.role}</small></div></div><button className="logout-button" onClick={logout} title="Sign out"><LogOut size={17}/></button></div></header>{content}<footer>MarketPulse <span>Built for smarter B2B growth.</span></footer></main></div>;
 }
 
-export default function App(){const {user,loading}=useAuth();if(loading)return <div className="auth-loading"><LoaderCircle className="spin" size={25}/>Checking your session…</div>;return user?<Dashboard/>:<Login/>;}
+export default function App(){const {user,loading}=useAuth();const [showLogin,setShowLogin]=useState(false);if(loading)return <div className="auth-loading"><LoaderCircle className="spin" size={25}/>Checking your session…</div>;if(user)return <Dashboard/>;return showLogin?<Login onBack={()=>setShowLogin(false)}/>:<LandingPage onSignIn={()=>setShowLogin(true)}/>;}

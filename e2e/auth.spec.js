@@ -6,6 +6,7 @@ const adminPassword = process.env.ADMIN_PASSWORD || 'E2E-Admin-Password-2026!';
 test('Admin can sign in, access protected workspace navigation and sign out', async ({ page }) => {
   await page.goto('/');
 
+  await page.getByRole('button', { name: 'Sign in' }).first().click();
   await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
   await page.getByLabel('Work email').fill(adminEmail);
   await page.getByLabel('Password', { exact: true }).fill(adminPassword);
@@ -22,6 +23,7 @@ test('Admin can sign in, access protected workspace navigation and sign out', as
 
 test('invalid credentials do not open the protected workspace', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Sign in' }).first().click();
 
   await page.getByLabel('Work email').fill('missing-user@marketpulse.test');
   await page.getByLabel('Password', { exact: true }).fill('Wrong-Password-123!');
