@@ -31,3 +31,19 @@ test('invalid credentials do not open the protected workspace', async ({ page })
   await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Users' })).toHaveCount(0);
 });
+
+test('Admin login through the team portal revokes the rejected server session', async ({ page }) => {
+  await page.goto('/login');
+
+  await page.getByLabel('Work email').fill(adminEmail);
+  await page.getByLabel('Password', { exact: true }).fill(adminPassword);
+  const logoutResponsePromise = page.waitForResponse((response) =>
+    response.url().endsWith('/auth/logout') && response.request().method() === 'POST'
+  );
+  await page.getByRole('button', { name: 'Sign in' }).click();
+
+  const logoutResponse = await logoutResponsePromise;
+  expect(logoutResponse.status()).toBe(200);
+  await expect(page.getByRole('alert')).toContainText('Administrator accounts must use the admin portal.');
+  expect(await page.evaluate(() => sessionStorage.getItem('mp_access_token'))).toBeNull();
+});
