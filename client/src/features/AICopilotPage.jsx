@@ -60,7 +60,7 @@ export default function AICopilotPage({ token }) {
       <div className="ai-assurance"><ShieldCheck size={16}/><span>Read-only assistant · Role-scoped data · No CRM records are changed</span></div>
 
       <div className="ai-chat-panel">
-        <div className="ai-chat-header"><div className="ai-avatar"><Bot size={19}/></div><div><strong>MarketPulse Copilot</strong><small>Business intelligence assistant</small></div><span className="ai-online"><i/>Ready</span></div>
+        <div className="ai-chat-header"><div className="ai-avatar"><Bot size={19}/></div><div><strong>MarketPulse Copilot</strong><small>Business intelligence assistant</small></div><span className="ai-online">Secure · read-only</span></div>
         <div className="ai-chat-body" aria-live="polite">
           {messages.length === 0 && <div className="ai-welcome"><div className="ai-welcome-icon"><Sparkles size={24}/></div><h3>Your business, understood.</h3><p>Ask about accounts, intent signals, lead pipeline and follow-up workload. Answers are grounded in the data visible to your role.</p><div className="ai-suggestions">{suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => sendQuestion(suggestion)} disabled={loading}>{suggestion}</button>)}</div></div>}
           {messages.map((message, index) => <div className={'ai-message-row ' + message.role} key={index}><div className="ai-message-avatar">{message.role === 'assistant' ? <Bot size={16}/> : <UserRound size={16}/>}</div><div className="ai-message-content"><span>{message.role === 'assistant' ? 'COPILOT' : 'YOU'}</span><p>{message.content}</p>{message.context && <small>Based on {message.context.accountCount} accounts and {message.context.leadCount} leads · {periodDays} day period</small>}</div></div>)}
