@@ -23,8 +23,7 @@ try {
       $set: {
         passwordHash,
         role: 'Admin',
-        active: true,
-        ...(name ? { name } : {})
+        active: true
       },
       $setOnInsert: {
         name: name || 'MarketPulse Administrator',
