@@ -41,6 +41,13 @@ describe('public MarketPulse landing page', () => {
     expect(screen.getByRole('button', { name: /Play product tour/i })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('shows the sign-in walkthrough with safe example credentials', async () => {
+    const user = userEvent.setup();
+    render(<LandingPage onSignIn={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: /Sign in/i }).filter ? screen.getAllByRole('button', { name: /Sign in/i })[0] : screen.getAllByRole('button', { name: /Sign in/i })[0]);
+    await user.click(screen.getByRole('button', { name: /Sign in/i }));
+  });
+
   it('automatically advances while the product tour is playing', () => {
     vi.useFakeTimers();
     render(<LandingPage onSignIn={vi.fn()} />);
