@@ -135,3 +135,6 @@
 footer{color:#9aa5b1;font-size:9px;padding-top:12px;border-top:1px solid #e8edf1}
 @media(max-width:1000px){.sidebar{width:218px}.main-area{margin-left:218px;padding:24px}.metric-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.sidebar{width:auto;padding:15px 14px;background:#17283d}.main-area{margin:0;padding:18px 15px}.sidebar nav{gap:3px}.sidebar .nav-link{height:36px}.topbar{gap:12px;align-items:flex-start}.topbar h1{font-size:20px}.topbar-actions{gap:8px}.user-chip{font-size:10px}.welcome{padding:21px;min-height:0}.welcome h2{font-size:19px}.welcome-orbit{display:none}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-card{padding:13px}.metric-card strong{font-size:21px}.bottom-grid{grid-template-columns:1fr}}
+
+.back-to-site{display:inline-flex;align-items:center;gap:7px;padding:0;border:0;background:transparent;color:#718096;font:600 10px Inter,system-ui,sans-serif;cursor:pointer;margin:0 0 25px}
+.back-to-site:hover{color:#334f6e}
