@@ -44,8 +44,10 @@ describe('public MarketPulse landing page', () => {
   it('shows the sign-in walkthrough with safe example credentials', async () => {
     const user = userEvent.setup();
     render(<LandingPage onSignIn={vi.fn()} />);
-    await user.click(screen.getByRole('button', { name: /Sign in/i }).filter ? screen.getAllByRole('button', { name: /Sign in/i })[0] : screen.getAllByRole('button', { name: /Sign in/i })[0]);
-    await user.click(screen.getByRole('button', { name: /Sign in/i }));
+    await user.click(screen.getByRole('button', { name: /04 Sign in/i }));
+    expect(screen.getByText('team.member@example.test')).toBeInTheDocument();
+    expect(screen.getByText('Illustrative walkthrough only · use your issued credentials')).toBeInTheDocument();
+    expect(screen.getByText('/admin')).toBeInTheDocument();
   });
 
   it('automatically advances while the product tour is playing', () => {
