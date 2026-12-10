@@ -51,7 +51,7 @@ function ProductTour() {
       <div className="tour-window-bar"><div><i/><i/><i/></div><span>MARKETPULSE / WORKSPACE</span><span className="tour-window-live">PRODUCT TOUR</span></div>
       {active.label === 'Sign in' ? <div className="tour-login-screen">
         <div className="tour-login-browser"><span>● ● ●</span><strong>marketpulse-client.vercel.app/login</strong><small>SECURE TEAM PORTAL</small></div>
-        <div className="tour-login-card"><div className="tour-login-brand"><span>M</span><b>MarketPulse</b></div><small>WELCOME BACK</small><h3>Sign in to your workspace</h3><label>WORK EMAIL / USER ID</label><div className="tour-login-field">team.member@example.test</div><label>PASSWORD</label><div className="tour-login-field">•••••••••••• <span>SHOW</span></div><div className="tour-login-submit">Sign in <ArrowRight size={12}/></div><p>Illustrative walkthrough only · use your issued credentials</p></div>
+        <div className="tour-login-card"><div className="tour-login-brand"><span>M</span><b>MarketPulse</b></div><small>WELCOME BACK</small><h3>Sign in to your workspace</h3><label>WORK EMAIL / USER ID</label><div className="tour-login-field">team.demo@example.test</div><label>PASSWORD</label><div className="tour-login-field">DemoOnly!2026 <span>DEMO</span></div><div className="tour-login-submit">Sign in <ArrowRight size={12}/></div><p>Sample credentials only · not a live account</p></div>
         <div className="tour-login-admin-note"><ShieldCheck size={13}/> Admins sign in separately at <b>/admin</b></div>
       </div> : <div className="tour-app">
         <aside className="tour-sidebar" aria-hidden="true"><div className="tour-mini-brand">M</div><span className="tour-side-active"><Layers3 size={14}/></span><span><Users size={14}/></span><span><Target size={14}/></span><span><ChartNoAxesCombined size={14}/></span></aside>
@@ -82,7 +82,7 @@ function AccessWalkthrough() {
         <h3>Visitor & team sign in</h3>
         <p>For invited sales and marketing team members.</p>
         <code>marketpulse-client.vercel.app/login</code>
-        <div className="access-demo-fields"><span>EMAIL / USER ID</span><strong>your work email</strong><span>PASSWORD</span><strong>••••••••••••</strong></div>
+        <div className="access-demo-fields"><span>EMAIL / USER ID</span><strong>team.demo@example.test</strong><span>PASSWORD</span><strong>DemoOnly!2026 · sample only</strong></div>
         <a href="/login" className="access-link">Open team sign in <ArrowRight size={14}/></a>
       </article>
       <article className="access-card access-card-admin">
@@ -90,7 +90,7 @@ function AccessWalkthrough() {
         <h3>Administrator sign in</h3>
         <p>For authorised administrators managing users and settings.</p>
         <code>marketpulse-client.vercel.app/admin</code>
-        <div className="access-demo-fields"><span>ADMIN EMAIL / ID</span><strong>authorised admin email</strong><span>PASSWORD</span><strong>••••••••••••</strong></div>
+        <div className="access-demo-fields"><span>ADMIN EMAIL / ID</span><strong>admin.demo@example.test</strong><span>PASSWORD</span><strong>AdminDemoOnly!2026 · sample only</strong></div>
         <a href="/admin" className="access-link">Open admin portal <ArrowRight size={14}/></a>
       </article>
     </div>
