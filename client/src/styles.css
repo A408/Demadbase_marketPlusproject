@@ -212,3 +212,33 @@ footer{color:#9aa5b1;font-size:9px;padding-top:12px;border-top:1px solid #e8edf1
 .tour-login-admin-note{display:flex;align-items:center;gap:5px;color:#79877d;font-size:7px}
 .tour-login-admin-note b{color:#536c5a}
 @media(max-width:580px){.tour-step-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tour-step-tabs button{font-size:7px;gap:3px}.tour-login-screen{padding:12px 8px;min-height:250px}.tour-login-card{padding:12px 13px}.tour-login-browser strong{font-size:6px}}
+
+
+/* MarketPulse visual refresh: deep ink + electric teal */
+:root{--mp-ink:#14251f;--mp-muted:#718078;--mp-accent:#0f9f83;--mp-accent-dark:#087a67;--mp-border:#e3ebe7;--mp-canvas:#f4f8f6}
+body{background:var(--mp-canvas);color:var(--mp-ink)}
+.sidebar{background:linear-gradient(180deg,#10231f 0%,#18352e 100%);box-shadow:8px 0 30px #10231f0d}
+.brand-mark{background:linear-gradient(135deg,#13b795,#087a67);color:#fff;box-shadow:0 7px 18px #0f9f8333}
+.nav-link.active,.sidebar .nav-link.active{background:#245047;color:#fff;box-shadow:inset 3px 0 #35d6b0}
+.nav-link:hover{background:#ffffff10;color:#fff}
+.main-area{max-width:1680px}
+.topbar{padding-bottom:20px;border-bottom:1px solid var(--mp-border)}
+.topbar h1{color:#17332a;font-weight:750}
+.welcome{background:radial-gradient(circle at 85% 20%,#2b806d 0,transparent 34%),linear-gradient(115deg,#112d26,#1e5144);border-radius:18px;box-shadow:0 16px 35px #163b3020}
+.orbit-core{background:linear-gradient(135deg,#27c9a5,#0b8d75);box-shadow:0 10px 40px #22c9a566}
+.metric-card,.panel,.data-form,.data-table-wrap,.campaign-card,.intent-summary>div,.task-summary>div{border-color:var(--mp-border);border-radius:14px;box-shadow:0 5px 18px #1b49370a}
+.metric-card:hover,.campaign-card:hover{transform:translateY(-2px);box-shadow:0 12px 25px #1b493714;transition:transform .2s ease,box-shadow .2s ease}
+.primary-action,.sign-in-button{background:linear-gradient(135deg,#10a889,#087a67);box-shadow:0 8px 18px #0b947b2b}
+.primary-action:hover,.sign-in-button:hover{background:#087a67}
+.page-kicker,.form-eyebrow{color:#0a9479}
+.stage-pill,.coming,.empty-icon{background:#e5f5f0;color:#087a67}
+.score-track i{background:linear-gradient(90deg,#16b995,#087a67)}
+.login-brand-panel{background:radial-gradient(circle at 85% 15%,#2b806d 0,transparent 35%),linear-gradient(145deg,#10251f,#1b4c40)}
+.login-kicker{color:#72e0c3}
+.login-message h1 em{color:#66dfc0}
+.visual-node{background:#65ddbd;box-shadow:0 0 0 8px #65ddbd20}
+.visual-center{background:linear-gradient(135deg,#25c9a3,#087a67)}
+.form-eyebrow{color:#0a9479}
+.field-wrap:focus-within,.form-grid input:focus,.form-grid select:focus{border-color:#28b99a;box-shadow:0 0 0 3px #28b99a1c}
+.logout-button:hover{color:#087a67;border-color:#a9ded0}
+@media(max-width:700px){.sidebar{background:linear-gradient(110deg,#10231f,#1b4c40)}.topbar{padding-bottom:14px}}
