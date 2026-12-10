@@ -19,6 +19,8 @@ describe('public MarketPulse landing page', () => {
     expect(screen.getByRole('heading', { name: /Good decisions/i })).toBeInTheDocument();
     expect(screen.getByText('Account intelligence')).toBeInTheDocument();
     expect(screen.getByText('DEMO VIEW')).toBeInTheDocument();
+    expect(screen.getByText('marketpulse-client.vercel.app/login')).toBeInTheDocument();
+    expect(screen.getByText('marketpulse-client.vercel.app/admin')).toBeInTheDocument();
 
     await user.click(screen.getAllByRole('button', { name: /Sign in/i })[0]);
     expect(onSignIn).toHaveBeenCalledTimes(1);
