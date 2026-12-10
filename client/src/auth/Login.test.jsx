@@ -23,7 +23,17 @@ describe('Login', () => {
     await user.type(screen.getByLabelText('Password'), 'StrongPassword123!');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(loginMock).toHaveBeenCalledWith('sales@example.com', 'StrongPassword123!');
+    expect(loginMock).toHaveBeenCalledWith('sales@example.com', 'StrongPassword123!', 'non-admin');
+  });
+
+  it('requests administrator access in the admin portal', async () => {
+    loginMock.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    render(<Login requiredRole="Admin" />);
+    await user.type(screen.getByLabelText('Work email'), 'admin@example.com');
+    await user.type(screen.getByLabelText('Password'), 'AdminPassword123!');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(loginMock).toHaveBeenCalledWith('admin@example.com', 'AdminPassword123!', 'Admin');
   });
 
   it('shows the authentication error returned by the provider', async () => {

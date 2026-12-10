@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog, Sparkles } from 'lucide-react';
 import { useAuth } from './auth/AuthContext.jsx';
 import Login from './auth/Login.jsx';
@@ -49,4 +49,27 @@ function Dashboard(){
  <main className="main-area"><header className="topbar"><div><span className="eyebrow">{date.toUpperCase()}</span><h1>{activePage==='Overview'?'Good morning, '+user.name.split(' ')[0]:activePage}</h1></div><div className="topbar-actions"><NotificationBell token={token}/><div className="user-chip"><div className="avatar">{initials}</div><div>{user.name}<small>{user.role}</small></div></div><button className="logout-button" onClick={logout} title="Sign out"><LogOut size={17}/></button></div></header>{content}<footer>MarketPulse <span>Built for smarter B2B growth.</span></footer></main></div>;
 }
 
-export default function App(){const {user,loading}=useAuth();const [showLogin,setShowLogin]=useState(false);if(loading)return <div className="auth-loading"><LoaderCircle className="spin" size={25}/>Checking your session…</div>;if(user)return <Dashboard/>;return showLogin?<Login onBack={()=>setShowLogin(false)}/>:<LandingPage onSignIn={()=>setShowLogin(true)}/>;}
+function PortalAccessNotice({ onBack, onSignOut }) {
+ return <main className="portal-denied"><div className="portal-denied-card"><span className="portal-denied-mark">M</span><p className="eyebrow">MARKETPULSE ACCESS CONTROL</p><h1>This account belongs in a different portal.</h1><p>For security, administrator and team workspaces use separate sign-in routes. Sign out and open the correct portal.</p><div><button onClick={onBack}>Open correct portal</button><button className="portal-secondary" onClick={onSignOut}>Sign out</button></div></div></main>;
+}
+
+export default function App(){
+ const {user,loading,logout}=useAuth();
+ const [pathname,setPathname]=useState(window.location.pathname);
+ useEffect(()=>{
+  const handlePopState=()=>setPathname(window.location.pathname);
+  window.addEventListener('popstate',handlePopState);
+  return ()=>window.removeEventListener('popstate',handlePopState);
+ },[]);
+ const navigate=(path)=>{window.history.pushState({},'',path);setPathname(path);window.scrollTo?.(0,0);};
+ if(loading)return <div className="auth-loading"><LoaderCircle className="spin" size={25}/>Checking your session…</div>;
+ const adminPath=pathname.replace(/\/$/,'')==='/admin';
+ if(user){
+  const isAdmin=user.role==='Admin';
+  if(adminPath!==isAdmin)return <PortalAccessNotice onBack={()=>navigate(isAdmin?'/admin':'/login')} onSignOut={async()=>{await logout();navigate('/');}}/>;
+  return <Dashboard/>;
+ }
+ if(adminPath)return <Login requiredRole="Admin" onBack={()=>navigate('/')}/>;
+ if(pathname.replace(/\/$/,'')==='/login')return <Login requiredRole="non-admin" onBack={()=>navigate('/')}/>;
+ return <LandingPage onSignIn={()=>navigate('/login')} onAdminSignIn={()=>navigate('/admin')}/>;
+}

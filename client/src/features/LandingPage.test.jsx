@@ -19,6 +19,8 @@ describe('public MarketPulse landing page', () => {
     expect(screen.getByRole('heading', { name: /Good decisions/i })).toBeInTheDocument();
     expect(screen.getByText('Account intelligence')).toBeInTheDocument();
     expect(screen.getByText('DEMO VIEW')).toBeInTheDocument();
+    expect(screen.getByText('marketpulse-client.vercel.app/login')).toBeInTheDocument();
+    expect(screen.getByText('marketpulse-client.vercel.app/admin')).toBeInTheDocument();
 
     await user.click(screen.getAllByRole('button', { name: /Sign in/i })[0]);
     expect(onSignIn).toHaveBeenCalledTimes(1);
@@ -37,6 +39,15 @@ describe('public MarketPulse landing page', () => {
     expect(screen.getByRole('button', { name: /Pause tour/i })).toHaveAttribute('aria-pressed', 'true');
     await user.click(screen.getByRole('button', { name: /Pause tour/i }));
     expect(screen.getByRole('button', { name: /Play product tour/i })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shows the sign-in walkthrough with safe example credentials', async () => {
+    const user = userEvent.setup();
+    render(<LandingPage onSignIn={vi.fn()} />);
+    await user.click(screen.getAllByRole('button').find(button => button.textContent.includes('04') && button.textContent.includes('Sign in')));
+    expect(screen.getAllByText('team.demo@example.test').length).toBeGreaterThan(0);
+    expect(screen.getByText('Sample credentials only · not a live account')).toBeInTheDocument();
+    expect(screen.getByText('/admin')).toBeInTheDocument();
   });
 
   it('automatically advances while the product tour is playing', () => {

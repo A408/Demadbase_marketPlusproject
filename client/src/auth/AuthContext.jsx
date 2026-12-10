@@ -20,16 +20,23 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, [token]);
 
-  async function login(email, password) {
+  async function login(email, password, requiredRole) {
     const response = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error?.message || 'Unable to sign in');
+    const signedInUser = payload.data.user;
+    if (requiredRole === 'Admin' && signedInUser.role !== 'Admin') {
+      throw new Error('This account does not have administrator access. Use the visitor sign-in instead.');
+    }
+    if (requiredRole === 'non-admin' && signedInUser.role === 'Admin') {
+      throw new Error('Administrator accounts must use the admin portal.');
+    }
     sessionStorage.setItem('mp_access_token', payload.data.accessToken);
     setToken(payload.data.accessToken);
-    setUser(payload.data.user);
+    setUser(signedInUser);
   }
 
   async function logout() {
