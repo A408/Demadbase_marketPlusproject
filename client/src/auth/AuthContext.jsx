@@ -28,14 +28,34 @@ export function AuthProvider({ children }) {
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error?.message || 'Unable to sign in');
     const signedInUser = payload.data.user;
-    if (requiredRole === 'Admin' && signedInUser.role !== 'Admin') {
-      throw new Error('This account does not have administrator access. Use the visitor sign-in instead.');
+    const accessToken = payload.data.accessToken;
+
+    const wrongPortal =
+      (requiredRole === 'Admin' && signedInUser.role !== 'Admin') ||
+      (requiredRole === 'non-admin' && signedInUser.role === 'Admin');
+
+    if (wrongPortal) {
+      // The API creates a persisted session before the client checks portal role.
+      // Revoke that session immediately so a rejected portal login cannot leave
+      // an otherwise valid bearer token/session active on the server.
+      try {
+        await fetch(`${API_BASE}/auth/logout`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+      } catch {
+        // Do not hide the portal-role error if the cleanup request cannot reach the API.
+      }
+
+      throw new Error(
+        requiredRole === 'Admin'
+          ? 'This account does not have administrator access. Use the visitor sign-in instead.'
+          : 'Administrator accounts must use the admin portal.'
+      );
     }
-    if (requiredRole === 'non-admin' && signedInUser.role === 'Admin') {
-      throw new Error('Administrator accounts must use the admin portal.');
-    }
-    sessionStorage.setItem('mp_access_token', payload.data.accessToken);
-    setToken(payload.data.accessToken);
+
+    sessionStorage.setItem('mp_access_token', accessToken);
+    setToken(accessToken);
     setUser(signedInUser);
   }
 
