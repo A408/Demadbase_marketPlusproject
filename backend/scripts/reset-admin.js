@@ -51,7 +51,7 @@ async function upsertAccount(account) {
         email: account.email
       }
     },
-    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true }
   );
 
   const revoked = await Session.updateMany(
