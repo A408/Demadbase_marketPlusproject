@@ -154,3 +154,40 @@ footer{color:#9aa5b1;font-size:9px;padding-top:12px;border-top:1px solid #e8edf1
 .tour-screen-caption{min-height:31px;background:#fbfcfd;border-top:1px solid #edf0f3;padding:8px 13px;display:flex;align-items:center;gap:7px;color:#8591a0;font-size:8px}.tour-caption-dot{width:6px;height:6px;border-radius:50%;background:#6d9a81;flex:none}.tour-disclaimer{grid-column:2;margin:9px 0 0;font-size:8px;line-height:1.5;color:#9aa4b0}
 @media(max-width:900px){.public-tour{margin:0 22px 58px;padding:38px 26px;grid-template-columns:1fr;gap:28px}.tour-copy>p{max-width:560px}.tour-step-tabs{grid-template-columns:repeat(3,1fr)}.tour-step-tabs button{justify-content:center;gap:6px;padding:0 5px;font-size:9px}.tour-disclaimer{grid-column:1}}
 @media(max-width:580px){.public-tour{margin:0 14px 42px;padding:29px 15px;gap:22px}.tour-copy h2{font-size:30px}.tour-step-tabs{gap:3px}.tour-step-tabs button{font-size:8px}.tour-app{min-height:250px}.tour-content{padding:14px 10px 10px}.tour-sidebar{width:34px}.tour-kpis{gap:4px}.tour-kpis>div{padding:7px 6px}.tour-kpis strong{font-size:16px}.tour-chart{height:70px;gap:4px}.tour-content-head strong{font-size:11px}.tour-date{font-size:6px;padding:5px}.tour-foot{font-size:6px}}
+
+
+/* Separate public/team and administrator entry points */
+.public-nav-actions{display:flex;align-items:center;gap:10px}
+.public-admin-link{border:0;background:transparent;color:#667386;font:650 10px Inter,system-ui,sans-serif;padding:10px 8px;cursor:pointer}
+.public-admin-link:hover{color:#263f59}
+.access-walkthrough{max-width:1180px;margin:0 auto 110px;padding:62px 0 0;border-top:1px solid #e4e8e2;display:grid;grid-template-columns:.72fr 1.28fr;gap:7%;align-items:start}
+.access-intro h2{font-size:clamp(32px,3.5vw,43px);line-height:1.12;letter-spacing:-1.6px;color:#26364b;margin:19px 0 14px;font-weight:650}
+.access-intro h2 em{font-family:'DM Serif Display',serif;color:#bd654b;font-weight:400}
+.access-intro>p{font-size:12px;line-height:1.9;color:#788596;max-width:340px}
+.access-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.access-card{background:#fff;border:1px solid #e4e9e5;border-radius:9px;padding:20px;box-shadow:0 8px 24px #20344a08;transition:transform .2s ease,box-shadow .2s ease}
+.access-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #20344a12}
+.access-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.access-icon{width:34px;height:34px;display:grid;place-items:center;background:#edf2ed;color:#405e4c;border-radius:7px}
+.access-card-admin .access-icon{background:#f5eee9;color:#9b593f}
+.access-tag{font-size:7px;letter-spacing:1.1px;font-weight:800;color:#839083}
+.access-card h3{font-size:15px;letter-spacing:-.3px;color:#2c3f54;margin:17px 0 6px}
+.access-card>p{min-height:34px;font-size:10px;line-height:1.7;color:#7f8b98;margin:0 0 14px}
+.access-card code{display:block;overflow-wrap:anywhere;background:#f5f7f5;color:#4d6657;border:1px solid #e9eee8;border-radius:5px;padding:9px;font-size:9px}
+.access-demo-fields{display:grid;gap:6px;margin:14px 0}
+.access-demo-fields span{font-size:7px;letter-spacing:1px;font-weight:800;color:#9aa3a0;margin-top:4px}
+.access-demo-fields strong{font-size:10px;font-weight:550;color:#45576b;background:#fbfcfb;border:1px solid #edf0ed;border-radius:5px;padding:9px}
+.access-link{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #edf0ed;padding-top:13px;margin-top:6px;color:#395a48;font-size:10px;font-weight:700}
+.access-card-admin .access-link{color:#9b593f}
+.access-security-note{grid-column:2;display:flex;align-items:center;gap:7px;color:#89958e;font-size:9px;line-height:1.6;margin:0}
+.portal-denied{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f6f4;font-family:Inter,system-ui,sans-serif}
+.portal-denied-card{max-width:520px;background:#fff;border:1px solid #e5e9e5;border-radius:12px;padding:38px;box-shadow:0 18px 55px #1e334510}
+.portal-denied-mark{width:38px;height:38px;display:grid;place-items:center;background:#304d3e;color:#fff;font-family:Georgia,serif;font-size:24px}
+.portal-denied-card .eyebrow{margin:22px 0 8px}
+.portal-denied-card h1{font-size:27px;line-height:1.15;letter-spacing:-.8px;color:#26384c;margin:0 0 12px}
+.portal-denied-card>p:not(.eyebrow){font-size:13px;line-height:1.8;color:#758294}
+.portal-denied-card>div{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.portal-denied-card button{border:1px solid #304d3e;background:#304d3e;color:#fff;border-radius:5px;padding:11px 15px;font:650 11px Inter,system-ui,sans-serif;cursor:pointer}
+.portal-denied-card button.portal-secondary{background:#fff;color:#526478;border-color:#dce3e8}
+@media(max-width:900px){.access-walkthrough{margin:0 22px 75px;padding-top:44px;grid-template-columns:1fr;gap:24px}.access-intro>p{max-width:600px}.access-security-note{grid-column:1}}
+@media(max-width:580px){.public-nav-actions{gap:4px}.public-admin-link{padding:9px 5px;font-size:9px}.access-walkthrough{margin:0 14px 55px;padding-top:34px}.access-cards{grid-template-columns:1fr}.access-card{padding:17px}.access-card>p{min-height:0}}
