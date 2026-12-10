@@ -14,7 +14,7 @@ export function AuthProvider({ children }) {
       .then(async (response) => {
         if (!response.ok) throw new Error('Session expired');
         const payload = await response.json();
-        setUser(signedInUser);
+        setUser(payload.data.user);
       })
       .catch(() => { sessionStorage.removeItem('mp_access_token'); setToken(null); setUser(null); })
       .finally(() => setLoading(false));
@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
     }
     sessionStorage.setItem('mp_access_token', payload.data.accessToken);
     setToken(payload.data.accessToken);
-    setUser(payload.data.user);
+    setUser(signedInUser);
   }
 
   async function logout() {
