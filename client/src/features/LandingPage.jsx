@@ -63,12 +63,42 @@ function ProductTour() {
   </section>;
 }
 
-export default function LandingPage({ onSignIn }) {
+
+function AccessWalkthrough() {
+  return <section className="access-walkthrough" id="access">
+    <div className="access-intro">
+      <span className="public-eyebrow"><span/> TWO SECURE ENTRY POINTS</span>
+      <h2>One product.<br/><em>The right door for every role.</em></h2>
+      <p>Team members and administrators use separate sign-in pages. Your role determines which workspace you can access.</p>
+    </div>
+    <div className="access-cards">
+      <article className="access-card">
+        <div className="access-card-top"><span className="access-icon"><Users size={18}/></span><span className="access-tag">TEAM WORKSPACE</span></div>
+        <h3>Visitor & team sign in</h3>
+        <p>For invited sales and marketing team members.</p>
+        <code>marketpulse-client.vercel.app/login</code>
+        <div className="access-demo-fields"><span>EMAIL / USER ID</span><strong>your work email</strong><span>PASSWORD</span><strong>••••••••••••</strong></div>
+        <a href="/login" className="access-link">Open team sign in <ArrowRight size={14}/></a>
+      </article>
+      <article className="access-card access-card-admin">
+        <div className="access-card-top"><span className="access-icon"><ShieldCheck size={18}/></span><span className="access-tag">RESTRICTED ACCESS</span></div>
+        <h3>Administrator sign in</h3>
+        <p>For authorised administrators managing users and settings.</p>
+        <code>marketpulse-client.vercel.app/admin</code>
+        <div className="access-demo-fields"><span>ADMIN EMAIL / ID</span><strong>authorised admin email</strong><span>PASSWORD</span><strong>••••••••••••</strong></div>
+        <a href="/admin" className="access-link">Open admin portal <ArrowRight size={14}/></a>
+      </article>
+    </div>
+    <p className="access-security-note"><ShieldCheck size={14}/> Demo fields are visual examples only. Use your own issued credentials; admin access is checked against your account role.</p>
+  </section>;
+}
+
+export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.location.assign('/admin'); } }) {
   return <main className="public-site">
     <header className="public-nav">
       <a className="public-brand" href="#top" aria-label="MarketPulse home"><span className="public-brand-mark">M</span><span>MarketPulse<small>REVENUE INTELLIGENCE</small></span></a>
       <nav aria-label="Main navigation"><a href="#platform">Platform</a><a href="#tour">Product tour</a><a href="#workflow">How it works</a></nav>
-      <button className="public-signin" onClick={onSignIn}>Sign in <ArrowRight size={15}/></button>
+      <div className="public-nav-actions"><button className="public-signin" onClick={onSignIn}>Team sign in <ArrowRight size={15}/></button><button className="public-admin-link" onClick={onAdminSignIn}>Admin</button></div>
     </header>
     <section className="public-hero" id="top">
       <div className="public-hero-copy">
@@ -90,7 +120,7 @@ export default function LandingPage({ onSignIn }) {
       </div>
     </section>
     <div className="public-proof-strip" aria-label="Platform principles"><div><strong>01 / Context</strong><span>Shared account history</span></div><div><strong>02 / Focus</strong><span>Prioritised next steps</span></div><div><strong>03 / Momentum</strong><span>Connected team activity</span></div></div>
-    <ProductTour/>
+    <ProductTour/><AccessWalkthrough/>
     <section className="public-capabilities" id="platform">
       <div className="public-section-intro"><span className="public-eyebrow">THE PLATFORM / WHAT'S INSIDE</span><h2>Everything connected.<br/><em>Nothing buried.</em></h2><p>Keep the essential parts of your B2B revenue workflow close at hand, with a workspace shaped around the way teams actually work.</p></div>
       <div className="public-feature-grid">{capabilities.map(({icon:Icon,title,text}, index)=><article className="public-feature" key={title}><span className="feature-index">0{index + 1}</span><span className="public-feature-icon"><Icon size={19}/></span><h3>{title}</h3><p>{text}</p></article>)}</div>
