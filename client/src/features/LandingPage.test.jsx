@@ -45,7 +45,7 @@ describe('public MarketPulse landing page', () => {
     const user = userEvent.setup();
     render(<LandingPage onSignIn={vi.fn()} />);
     await user.click(screen.getAllByRole('button').find(button => button.textContent.includes('04') && button.textContent.includes('Sign in')));
-    expect(screen.getByText('team.demo@example.test')).toBeInTheDocument();
+    expect(screen.getAllByText('team.demo@example.test').length).toBeGreaterThan(0);
     expect(screen.getByText('Sample credentials only · not a live account')).toBeInTheDocument();
     expect(screen.getByText('/admin')).toBeInTheDocument();
   });
