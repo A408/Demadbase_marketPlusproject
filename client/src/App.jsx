@@ -50,7 +50,7 @@ function Dashboard(){
 }
 
 function PortalAccessNotice({ onBack, onSignOut }) {
- return <main className="portal-denied"><div className="portal-denied-card"><span className="portal-denied-mark">M</span><p className="eyebrow">MARKETPULSE ACCESS CONTROL</p><h1>This account belongs in a different portal.</h1><p>For security, administrator and team workspaces use separate sign-in routes. Sign out and open the correct portal.</p><div><button onClick={onBack}>Back to landing page</button><button className="portal-secondary" onClick={onSignOut}>Sign out</button></div></div></main>;
+ return <main className="portal-denied"><div className="portal-denied-card"><span className="portal-denied-mark">M</span><p className="eyebrow">MARKETPULSE ACCESS CONTROL</p><h1>This account belongs in a different portal.</h1><p>For security, administrator and team workspaces use separate sign-in routes. Sign out and open the correct portal.</p><div><button onClick={onBack}>Open correct portal</button><button className="portal-secondary" onClick={onSignOut}>Sign out</button></div></div></main>;
 }
 
 export default function App(){
@@ -66,7 +66,7 @@ export default function App(){
  const adminPath=pathname.replace(/\/$/,'')==='/admin';
  if(user){
   const isAdmin=user.role==='Admin';
-  if(adminPath!==isAdmin)return <PortalAccessNotice onBack={()=>navigate('/')} onSignOut={async()=>{await logout();navigate('/');}}/>;
+  if(adminPath!==isAdmin)return <PortalAccessNotice onBack={()=>navigate(isAdmin?'/admin':'/login')} onSignOut={async()=>{await logout();navigate('/');}}/>;
   return <Dashboard/>;
  }
  if(adminPath)return <Login requiredRole="Admin" onBack={()=>navigate('/')}/>;
