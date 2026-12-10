@@ -1,4 +1,5 @@
-import { ArrowRight, Activity, Building2, ChartNoAxesCombined, Crosshair, Layers3, ShieldCheck, Target, Users, Zap } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Activity, Building2, ChartNoAxesCombined, Crosshair, Layers3, ShieldCheck, Target, Users, Zap, Play, Pause, TrendingUp, MousePointer2 } from 'lucide-react';
 
 const capabilities = [
   { icon: Building2, title: 'Account intelligence', text: 'Keep company context, ownership and relationship history in one dependable view.' },
@@ -9,11 +10,53 @@ const capabilities = [
   { icon: Zap, title: 'AI-assisted workflow', text: 'Use the AI Copilot as an assistant for exploring sales and marketing information.' }
 ];
 
+const tourSteps = [
+  { label: 'Account overview', title: 'See every account in context', copy: 'Bring ownership, account status and recent activity into one clear view.', metric: '128', metricLabel: 'Accounts tracked', bars: [34, 48, 40, 66, 52, 78, 60, 88, 72, 96, 78, 100] },
+  { label: 'Lead pipeline', title: 'Focus on the right opportunities', copy: 'Review lead stages and identify where your team should take action next.', metric: '42', metricLabel: 'Qualified leads', bars: [26, 38, 34, 52, 47, 68, 56, 76, 68, 88, 78, 96] },
+  { label: 'Performance', title: 'Understand what moves forward', copy: 'Explore activity trends and campaign outcomes using your workspace data.', metric: '76%', metricLabel: 'Engagement rate*', bars: [22, 34, 30, 45, 42, 59, 54, 70, 65, 82, 78, 94] }
+];
+
+function ProductTour() {
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const active = tourSteps[step];
+  return <section className="public-tour" id="tour" aria-label="Interactive product tour">
+    <div className="tour-copy">
+      <span className="public-eyebrow"><span/> A LOOK INSIDE MARKETPULSE</span>
+      <h2>See the work.<br/><em>Not just the promise.</em></h2>
+      <p>Take a quick look at how the workspace brings account context, lead activity and performance into one connected flow.</p>
+      <div className="tour-controls">
+        <button className="tour-play" onClick={() => setPlaying(value => !value)} aria-pressed={playing}>
+          {playing ? <Pause size={15}/> : <Play size={15}/>} {playing ? 'Pause tour' : 'Play product tour'}
+        </button>
+        <span>{String(step + 1).padStart(2, '0')} / 03 · {active.label}</span>
+      </div>
+      <div className="tour-step-tabs" role="group" aria-label="Product tour steps">
+        {tourSteps.map((item, index) => <button key={item.label} className={step === index ? 'active' : ''} onClick={() => { setStep(index); setPlaying(false); }} aria-pressed={step === index}><span>0{index + 1}</span>{item.label}</button>)}
+      </div>
+    </div>
+    <div className={`tour-screen ${playing ? 'is-playing' : ''}`}>
+      <div className="tour-window-bar"><div><i/><i/><i/></div><span>MARKETPULSE / WORKSPACE</span><span className="tour-window-live">PRODUCT TOUR</span></div>
+      <div className="tour-app">
+        <aside className="tour-sidebar"><div className="tour-mini-brand">M</div><span className="tour-side-active"><Layers3 size={14}/></span><span><Users size={14}/></span><span><Target size={14}/></span><span><ChartNoAxesCombined size={14}/></span></aside>
+        <div className="tour-content">
+          <div className="tour-content-head"><div><small>REVENUE WORKSPACE</small><strong>{active.title}</strong></div><span className="tour-date">Last 30 days⌄</span></div>
+          <div className="tour-kpis"><div><small>{active.metricLabel}</small><strong>{active.metric}</strong><em><TrendingUp size={11}/> Workspace preview</em></div><div><small>Team activity</small><strong>24</strong><em>Illustrative view</em></div><div><small>Next actions</small><strong>16</strong><em>Across your team</em></div></div>
+          <div className="tour-chart-card"><div className="tour-chart-title"><span>Activity overview</span><small>Illustrative data</small></div><div className="tour-chart">{active.bars.map((height, index) => <i key={index} style={{'--bar-height': height + '%', '--bar-index': index}}/>)}</div><div className="tour-chart-labels"><span>WEEK 01</span><span>WEEK 02</span><span>WEEK 03</span><span>WEEK 04</span></div></div>
+          <div className="tour-foot"><span><MousePointer2 size={12}/> {active.copy}</span><span>DEMO DATA</span></div>
+        </div>
+      </div>
+      <div className="tour-screen-caption"><span className="tour-caption-dot"/>{active.copy}</div>
+    </div>
+    <p className="tour-disclaimer">*All figures and records shown are illustrative interface examples, not customer results or live account data.</p>
+  </section>;
+}
+
 export default function LandingPage({ onSignIn }) {
   return <main className="public-site">
     <header className="public-nav">
       <a className="public-brand" href="#top" aria-label="MarketPulse home"><span className="public-brand-mark">M</span><span>MarketPulse<small>REVENUE INTELLIGENCE</small></span></a>
-      <nav aria-label="Main navigation"><a href="#platform">Platform</a><a href="#workflow">How it works</a></nav>
+      <nav aria-label="Main navigation"><a href="#platform">Platform</a><a href="#tour">Product tour</a><a href="#workflow">How it works</a></nav>
       <button className="public-signin" onClick={onSignIn}>Sign in <ArrowRight size={15}/></button>
     </header>
     <section className="public-hero" id="top">
@@ -21,7 +64,7 @@ export default function LandingPage({ onSignIn }) {
         <span className="public-eyebrow"><span/> B2B SALES & MARKETING INTELLIGENCE</span>
         <h1>Know your accounts.<br/><em>Move revenue forward.</em></h1>
         <p>MarketPulse brings account context, lead activity and campaign performance into one workspace — helping your team make clearer, more coordinated decisions.</p>
-        <div className="public-hero-actions"><button onClick={onSignIn} className="public-primary">Open your workspace <ArrowRight size={17}/></button><a href="#platform" className="public-text-link">Explore the platform</a></div>
+        <div className="public-hero-actions"><button onClick={onSignIn} className="public-primary">Open your workspace <ArrowRight size={17}/></button><a href="#tour" className="public-text-link">Watch the product tour</a></div>
         <div className="public-trust-note"><ShieldCheck size={16}/> Role-based workspace access for your team</div>
       </div>
       <div className="public-product-card" aria-label="Illustrative MarketPulse workspace preview">
@@ -35,6 +78,7 @@ export default function LandingPage({ onSignIn }) {
         <div className="preview-bottom"><span><Crosshair size={15}/> Connected account workflows</span><span>Illustrative preview</span></div>
       </div>
     </section>
+    <ProductTour/>
     <section className="public-proof-strip"><div><strong>One workspace</strong><span>Shared account context</span></div><div><strong>Clear ownership</strong><span>Role-aware collaboration</span></div><div><strong>Useful signals</strong><span>Activity to next action</span></div></section>
     <section className="public-capabilities" id="platform">
       <div className="public-section-intro"><span className="public-eyebrow">THE PLATFORM</span><h2>Less context switching.<br/><em>More connected decisions.</em></h2><p>Bring the essential parts of your B2B revenue workflow together without adding another layer of complexity.</p></div>
