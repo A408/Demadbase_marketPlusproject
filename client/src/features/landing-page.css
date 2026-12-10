@@ -233,3 +233,22 @@
 @media (prefers-reduced-motion: reduce) {
   .public-site *, .public-site *::before, .public-site *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Unified public-site palette */
+.public-site{--ink:#14251f;--muted:#687970;--paper:#f3f8f5;--white:#ffffff;--line:#dce9e3;--accent:#0f9f83;--accent-dark:#087a67;--forest:#173d33}
+.public-brand-mark{background:linear-gradient(135deg,#13b795,#087a67);border-radius:9px}
+.public-nav{background:rgba(243,248,245,.94);backdrop-filter:blur(14px)}
+.public-primary,.tour-play{background:linear-gradient(135deg,#10a889,#087a67);border-color:#087a67}
+.public-primary:hover,.tour-play:hover,.public-signin:hover{background:#086f5e;border-color:#086f5e}
+.public-product-card,.tour-screen{border-radius:16px;box-shadow:0 22px 55px #173d3312}
+.public-product-card:before{border-color:#0f9f83}
+.public-feature-icon,.preview-icon{background:#e3f4ed;color:#087a67;border-radius:10px}
+.public-workflow{background:#e6f1eb}
+.public-cta{border-radius:18px;background:radial-gradient(circle at 88% 10%,#2b806d 0,transparent 35%),linear-gradient(115deg,#112d26,#1e5144)}
+.public-cta h2 em{color:#72e0c3}
+.tour-sidebar{background:#173d33}
+.tour-sidebar .tour-side-active{background:#287260}
+.tour-chart i{background:#65bca3}
+.tour-window-live,.tour-caption-dot{color:#087a67;background:#0f9f83}
+.public-site button:focus-visible,.public-site a:focus-visible{outline-color:#0f9f8380}
+@media(max-width:560px){.public-product-card{box-shadow:0 12px 30px #173d3315}}
