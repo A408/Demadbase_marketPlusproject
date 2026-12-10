@@ -4,30 +4,51 @@ import { connectDatabase } from '../src/config/database.js';
 import { User } from '../src/modules/users/user.model.js';
 import { Session } from '../src/modules/auth/session.model.js';
 
-const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-const password = process.env.ADMIN_PASSWORD;
-const name = process.env.ADMIN_NAME?.trim();
+const admin = {
+  email: process.env.ADMIN_EMAIL?.trim().toLowerCase(),
+  password: process.env.ADMIN_PASSWORD,
+  name: process.env.ADMIN_NAME?.trim() || 'MarketPulse Administrator',
+  role: 'Admin'
+};
+const worker = {
+  email: process.env.WORKER_EMAIL?.trim().toLowerCase(),
+  password: process.env.WORKER_PASSWORD,
+  name: process.env.WORKER_NAME?.trim() || 'MarketPulse Demo Worker',
+  role: 'Sales Representative'
+};
 
-if (!email || !password || password.length < 12 || password.length > 128) {
-  console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD (12–128 characters). ADMIN_NAME is optional.');
+function validEmail(value) {
+  return typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+if (!validEmail(admin.email) || !admin.password || admin.password.length < 12 || admin.password.length > 128) {
+  console.error('Set a valid ADMIN_EMAIL and ADMIN_PASSWORD (12–128 characters). ADMIN_NAME is optional.');
   process.exit(1);
 }
 
-try {
-  await connectDatabase();
+const hasWorkerConfig = Boolean(worker.email || worker.password);
+if (hasWorkerConfig && (!validEmail(worker.email) || !worker.password || worker.password.length < 12 || worker.password.length > 128)) {
+  console.error('When configuring a worker, set a valid WORKER_EMAIL and WORKER_PASSWORD (12–128 characters).');
+  process.exit(1);
+}
+if (hasWorkerConfig && worker.email === admin.email) {
+  console.error('ADMIN_EMAIL and WORKER_EMAIL must be different.');
+  process.exit(1);
+}
 
-  const passwordHash = await bcrypt.hash(password, 12);
+async function upsertAccount(account) {
+  const passwordHash = await bcrypt.hash(account.password, 12);
   const user = await User.findOneAndUpdate(
-    { email },
+    { email: account.email },
     {
       $set: {
         passwordHash,
-        role: 'Admin',
+        role: account.role,
         active: true
       },
       $setOnInsert: {
-        name: name || 'MarketPulse Administrator',
-        email
+        name: account.name,
+        email: account.email
       }
     },
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
@@ -38,9 +59,20 @@ try {
     { $set: { revokedAt: new Date() } }
   );
 
-  console.info(`Admin credentials updated for ${user.email}. Active sessions revoked: ${revoked.modifiedCount ?? 0}.`);
+  return { email: user.email, role: user.role, revokedSessions: revoked.modifiedCount ?? 0 };
+}
+
+try {
+  await connectDatabase();
+  const adminResult = await upsertAccount(admin);
+  console.info(`Admin account secured: ${adminResult.email}; active sessions revoked: ${adminResult.revokedSessions}.`);
+
+  if (hasWorkerConfig) {
+    const workerResult = await upsertAccount(worker);
+    console.info(`Worker account secured: ${workerResult.email}; role: ${workerResult.role}; active sessions revoked: ${workerResult.revokedSessions}.`);
+  }
 } catch (error) {
-  console.error(`Admin password reset failed: ${error.message}`);
+  console.error(`Account reset failed: ${error.message}`);
   process.exitCode = 1;
 } finally {
   await mongoose.disconnect().catch(() => {});
