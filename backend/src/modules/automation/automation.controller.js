@@ -1,6 +1,7 @@
 import { Lead } from '../leads/lead.model.js';
 import { Task } from '../tasks/task.model.js';
 import { Campaign } from '../campaigns/campaign.model.js';
+import { Task } from '../tasks/task.model.js';
 import { User } from '../users/user.model.js';
 import { isFollowUpEligible, runAutomationSweep } from './automation.service.js';
 
@@ -29,7 +30,12 @@ export async function getAutomationOverview(req, res, next) {
       Task.countDocuments({ ...taskFilter, status: { $ne: 'Completed' }, dueAt: { $lt: now } }),
       Campaign.countDocuments({ status: 'Active' })
     ]);
-    const followUpsReady = leads.filter((lead) => isFollowUpEligible(lead, now)).length;
+    const staleLeads = leads.filter((lead) => isFollowUpEligible(lead, now));
+    const openLeadIds = staleLeads.length
+      ? await Task.find({ leadId: { $in: staleLeads.map((lead) => lead._id) }, status: { $ne: 'Completed' } }).distinct('leadId')
+      : [];
+    const openSet = new Set(openLeadIds.map((id) => id.toString()));
+    const followUpsReady = staleLeads.filter((lead) => !openSet.has(lead._id.toString())).length;
     return res.json({ data: {
       generatedAt: now,
       automationEnabled: true,
