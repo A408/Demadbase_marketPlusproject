@@ -21,7 +21,7 @@ export default function RequestAccessPage({ onBack, onSignIn }) {
       const result = await apiRequest('/auth/request-access', { method: 'POST', body: JSON.stringify({ name: form.name, email: form.email, password: form.password }) });
       if (result.data.accessToken && result.data.user) {
         localStorage.setItem('mp_access_token', result.data.accessToken);
-        window.location.assign('/login?registered=1');
+        window.location.assign('/');
         return;
       }
       setSuccess(result.data.message);
@@ -39,7 +39,7 @@ export default function RequestAccessPage({ onBack, onSignIn }) {
         <p>Join your team’s revenue workspace and bring account intelligence, signals and collaboration together.</p>
         <div className="auth-feature-stack">
           <div><span><CheckCircle2 size={17}/></span><section><strong>Simple onboarding</strong><small>Create your account and start using the team workspace right away.</small></section></div>
-          <div><span><ShieldCheck size={17}/></span><section><strong>Role protected</strong><small>Team access is activated by an administrator.</small></section></div>
+          <div><span><ShieldCheck size={17}/></span><section><strong>Role protected</strong><small>New accounts start with the standard Worker role.</small></section></div>
         </div>
       </div>
       <span className="login-copyright">MARKETPULSE · ROLE-BASED ACCESS</span>
