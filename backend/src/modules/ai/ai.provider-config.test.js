@@ -30,15 +30,15 @@ test('falls back to the legacy Gateway key when AI_API_KEY is absent', () => {
 });
 
 
-test('uses direct OpenAI defaults when a direct API key is configured', () => {
+test('uses Groq defaults when a direct API key is configured', () => {
   const config = resolveAIProviderConfig({
     AI_API_KEY: 'openai-key',
-    AI_BASE_URL: 'https://api.openai.com/v1',
-    AI_MODEL: 'gpt-4o-mini'
+    AI_BASE_URL: 'https://api.groq.com/openai/v1',
+    AI_MODEL: 'llama-3.3-70b-versatile'
   });
 
   assert.equal(config.apiKey, 'openai-key');
   assert.equal(config.baseUrl, 'https://api.openai.com/v1');
   assert.equal(config.model, 'gpt-4o-mini');
-  assert.equal(config.provider, 'OpenAI');
+  assert.equal(config.provider, 'Groq');
 });
