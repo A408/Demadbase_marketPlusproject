@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { changePasswordSchema, loginSchema, createUserSchema } from './auth.validation.js';
+import { changePasswordSchema, loginSchema, createUserSchema, requestAccessSchema } from './auth.validation.js';
 
 test('login validation normalizes email and rejects weak passwords', () => {
   const result = loginSchema.safeParse({ email: '  SALES@EXAMPLE.COM ', password: 'correct-horse' });
@@ -23,4 +23,13 @@ test('password change requires the current password and a different strong new p
   assert.equal(changePasswordSchema.safeParse({ currentPassword: 'short', newPassword: 'new-password-456' }).success, false);
   assert.equal(changePasswordSchema.safeParse({ currentPassword: 'current-pass-123', newPassword: 'short' }).success, false);
   assert.equal(changePasswordSchema.safeParse({ currentPassword: 'same-password-123', newPassword: 'same-password-123' }).success, false);
+});
+
+test('team access requests accept only a valid name, email and strong password', () => {
+  const valid = { name: 'New Team Member', email: 'NEW@EXAMPLE.COM', password: 'strong-request-password-123' };
+  const result = requestAccessSchema.safeParse(valid);
+  assert.equal(result.success, true);
+  assert.equal(result.data.email, 'new@example.com');
+  assert.equal(requestAccessSchema.safeParse({ ...valid, password: 'weak' }).success, false);
+  assert.equal(requestAccessSchema.safeParse({ ...valid, email: 'not-an-email' }).success, false);
 });
