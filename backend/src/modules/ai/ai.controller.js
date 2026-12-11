@@ -31,7 +31,7 @@ export async function askCopilot(req, res, next) {
     // variable remains supported for deployments that have not migrated yet.
     const baseUrl = gatewayKey ? LEGACY_GATEWAY_BASE_URL : env.AI_BASE_URL;
     const configuredModel = env.AI_MODEL;
-    const model = gatewayKey && !configuredModel.includes('/')
+    const model = baseUrl === LEGACY_GATEWAY_BASE_URL && !configuredModel.includes('/')
       ? `openai/${configuredModel}`
       : configuredModel;
     const endpoint = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
