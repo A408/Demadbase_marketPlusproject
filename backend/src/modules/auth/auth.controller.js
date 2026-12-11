@@ -19,7 +19,7 @@ export async function login(req, res, next) {
   try {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Enter a valid email and password', details: parsed.error.issues } });
-    const user = await User.findOne({ email: parsed.data.email }).select('+passwordHash');
+    const user = await User.findOne({ email: parsed.data.email }).collation({ locale: 'en', strength: 2 }).select('+passwordHash');
     if (!user || !user.active || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
       return res.status(401).json({ error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect' } });
     }
@@ -35,7 +35,7 @@ export async function createUser(req, res, next) {
   try {
     const parsed = createUserSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'User details are invalid', details: parsed.error.issues } });
-    const exists = await User.exists({ email: parsed.data.email });
+    const exists = await User.exists({ email: parsed.data.email }).collation({ locale: 'en', strength: 2 });
     if (exists) return res.status(409).json({ error: { code: 'EMAIL_IN_USE', message: 'A user with this email already exists' } });
     let managerId=null;
     if(parsed.data.managerId){
@@ -55,7 +55,7 @@ export async function requestAccess(req, res, next) {
   try {
     const parsed = requestAccessSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Enter a name, valid email and password of at least 8 characters' } });
-    const exists = await User.exists({ email: parsed.data.email });
+    const exists = await User.exists({ email: parsed.data.email }).collation({ locale: 'en', strength: 2 });
     if (exists) return res.status(409).json({ error: { code: 'EMAIL_IN_USE', message: 'An account with this email already exists. Sign in instead.' } });
     // Public registration always receives the least-privileged team role.
     // Administrator accounts are provisioned separately by the project owner.
@@ -81,7 +81,7 @@ export async function forgotPassword(req, res, next) {
     const parsed = forgotPasswordSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Enter a valid email address.' } });
     const genericMessage = 'If an active account exists for that email, password reset instructions will be sent shortly.';
-    const user = await User.findOne({ email: parsed.data.email, active: true });
+    const user = await User.findOne({ email: parsed.data.email, active: true }).collation({ locale: 'en', strength: 2 });
     // Never reveal whether an email is registered. Do not generate unusable links if mail is not configured.
     if (user && env.RESEND_API_KEY && env.EMAIL_FROM) {
       const rawToken = randomBytes(32).toString('hex');
