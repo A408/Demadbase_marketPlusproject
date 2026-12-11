@@ -33,3 +33,18 @@ test('team access requests accept only a valid name, email and strong password',
   assert.equal(requestAccessSchema.safeParse({ ...valid, password: 'weak' }).success, false);
   assert.equal(requestAccessSchema.safeParse({ ...valid, email: 'not-an-email' }).success, false);
 });
+
+import { forgotPasswordSchema, resetPasswordSchema } from './auth.validation.js';
+
+test('forgot password accepts only a normalized valid email', () => {
+  const result = forgotPasswordSchema.safeParse({ email: '  PERSON@EXAMPLE.COM ' });
+  assert.equal(result.success, true);
+  assert.equal(result.data.email, 'person@example.com');
+  assert.equal(forgotPasswordSchema.safeParse({ email: 'not-an-email' }).success, false);
+});
+
+test('password reset requires a token and a strong new password', () => {
+  assert.equal(resetPasswordSchema.safeParse({ token: 'a'.repeat(64), newPassword: 'new-secure-password-123' }).success, true);
+  assert.equal(resetPasswordSchema.safeParse({ token: 'short', newPassword: 'new-secure-password-123' }).success, false);
+  assert.equal(resetPasswordSchema.safeParse({ token: 'a'.repeat(64), newPassword: 'weak' }).success, false);
+});
