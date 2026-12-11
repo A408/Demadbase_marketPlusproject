@@ -47,7 +47,7 @@ Requirements: Node.js 22 and MongoDB 7+ (local, Docker, or Atlas).
 2. Start MongoDB with `npm run db:up` (Docker Desktop), start your local MongoDB service, or configure Atlas. See [Local MongoDB setup](docs/LOCAL-MONGODB-SETUP.md).\n3. Install the exact dependency tree from the repository root: `npm ci`.
 4. Run all three applications: `npm run dev`.
 4. Create the first administrator with `npm --workspace backend run admin:create` after setting `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `MONGODB_URI`.
-5. To enable AI locally, set `AI_GATEWAY_API_KEY` in `backend/.env`. Keep it server-side and never use a `VITE_` prefix.
+5. To enable AI locally, set `AI_API_KEY` in `backend/.env`. The default endpoint is OpenAI; keep the key server-side and never use a `VITE_` prefix.
 
 Useful root scripts:
 
@@ -60,7 +60,7 @@ Useful root scripts:
 
 ## AI Copilot
 
-The authenticated AI Copilot is available to all four roles through the **AI Copilot** workspace page and `POST /api/v1/ai/ask`. It provides read-only answers grounded in role-scoped MongoDB aggregates and a limited list of high-intent accounts. It does not mutate CRM records or receive contact details, credentials, notes or session tokens. Configure `AI_GATEWAY_API_KEY` in the backend environment to enable model requests. See [AI Copilot documentation](docs/AI-COPILOT.md).
+The authenticated AI Copilot is available to all four roles through the **AI Copilot** workspace page and `POST /api/v1/ai/ask`. It provides read-only answers grounded in role-scoped MongoDB aggregates and a limited list of high-intent accounts. It does not mutate CRM records or receive contact details, credentials, notes or session tokens. Configure `AI_API_KEY` in the backend environment to enable model requests. The default provider is OpenAI (`https://api.openai.com/v1`, model `gpt-4o-mini`); the legacy Gateway key remains a fallback if the direct key is absent. See [AI Copilot documentation](docs/AI-COPILOT.md).
 
 ## Intent scoring
 

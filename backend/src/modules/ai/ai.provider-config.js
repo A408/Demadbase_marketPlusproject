@@ -15,6 +15,6 @@ export function resolveAIProviderConfig(config) {
     apiKey,
     baseUrl,
     model,
-    provider: baseUrl === LEGACY_GATEWAY_BASE_URL ? 'Vercel AI Gateway' : 'OpenAI-compatible provider'
+    provider: baseUrl === LEGACY_GATEWAY_BASE_URL ? 'Vercel AI Gateway' : baseUrl === 'https://api.openai.com/v1' ? 'OpenAI' : 'OpenAI-compatible provider'
   };
 }

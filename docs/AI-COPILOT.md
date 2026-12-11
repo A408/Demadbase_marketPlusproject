@@ -4,18 +4,20 @@ The AI Copilot is a read-only, authenticated business analyst exposed at `POST /
 
 ## Provider
 
-It uses the OpenAI-compatible Chat Completions endpoint on Vercel AI Gateway:
+The production default is the official OpenAI Chat Completions endpoint:
 
-`https://ai-gateway.vercel.sh/v1/chat/completions`
+`https://api.openai.com/v1/chat/completions`
 
-The backend uses Node's built-in `fetch`; no provider SDK or additional runtime dependency is required. Model routing is configurable with `AI_MODEL` (default: `openai/gpt-6.1-terra`).
+The backend uses Node's built-in `fetch`; no provider SDK or additional runtime dependency is required. The default model is `gpt-4o-mini`. You can override the endpoint and model to use another OpenAI-compatible provider.
 
 ## Configuration
 
 Set the following only in the backend runtime's secret/environment settings:
 
-- `AI_GATEWAY_API_KEY`: Vercel AI Gateway API key.
-- `AI_MODEL`: optional `provider/model` identifier available to the Gateway.
+- `AI_API_KEY`: OpenAI API key (required for the recommended production setup).
+- `AI_BASE_URL`: defaults to `https://api.openai.com/v1`.
+- `AI_MODEL`: defaults to `gpt-4o-mini`.
+- `AI_GATEWAY_API_KEY`: optional legacy fallback; used only when `AI_API_KEY` is absent.
 
 Never expose the key in frontend environment variables, browser code, logs, source control, or a public demo site. On Vercel-hosted backend runtimes, follow the current Gateway OIDC guidance if using project OIDC instead of a static key; the current backend deployment target is a persistent container host, so configure a Gateway API key there.
 
@@ -45,7 +47,7 @@ The context is built from MongoDB on the server for every request. It contains a
 
 ## Error responses
 
-- `AI_NOT_CONFIGURED` (503): add `AI_GATEWAY_API_KEY`.
+- `AI_NOT_CONFIGURED` (503): add `AI_API_KEY` to the backend runtime.
 - `INVALID_AI_REQUEST` (400): invalid question or reporting period.
 - `AI_RATE_LIMIT` (429): too many requests for this user.
 - `AI_PROVIDER_ERROR` (502): Gateway/provider request failed.

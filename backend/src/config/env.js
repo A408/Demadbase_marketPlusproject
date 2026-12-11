@@ -10,10 +10,10 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must contain at least 32 characters').default(DEVELOPMENT_JWT_SECRET),
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:5174'),
   DEMO_COMPANY_ID: z.string().optional(),
-  AI_BASE_URL: z.string().url().default('https://ai-gateway.vercel.sh/v1'),
+  AI_BASE_URL: z.string().url().default('https://api.openai.com/v1'),
   AI_API_KEY: z.string().trim().optional(),
   AI_GATEWAY_API_KEY: z.string().trim().optional(),
-  AI_MODEL: z.string().trim().min(1).default('openai/gpt-5.4-mini'),
+  AI_MODEL: z.string().trim().min(1).default('gpt-4o-mini'),
   // Password recovery email is sent through Resend from the backend only.
   RESEND_API_KEY: z.string().trim().optional(),
   EMAIL_FROM: z.string().trim().optional(),
