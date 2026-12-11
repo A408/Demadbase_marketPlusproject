@@ -98,6 +98,21 @@ if (!mongoUri) {
     assert.equal(me.data.data.user.passwordHash, undefined);
   });
 
+  test('remember me creates a 30-day token and persisted session', async () => {
+    await createUser();
+    const { response, data } = await request('/api/v1/auth/login', {
+      method: 'POST',
+      body: { email: 'admin@example.com', password: 'integration-password', rememberMe: true }
+    });
+    assert.equal(response.status, 200);
+    assert.equal(data.data.expiresIn, 30 * 24 * 60 * 60);
+    const session = await Session.findOne({ userId: data.data.user.id });
+    assert.ok(session);
+    const remainingSeconds = Math.round((session.expiresAt.getTime() - Date.now()) / 1000);
+    assert.ok(remainingSeconds > 30 * 24 * 60 * 60 - 5);
+    assert.ok(remainingSeconds <= 30 * 24 * 60 * 60);
+  });
+
   test('logout revokes the persisted session and the same token cannot be reused', async () => {
     await createUser();
     const login = await request('/api/v1/auth/login', {
