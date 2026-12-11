@@ -56,11 +56,23 @@ export async function requestAccess(req, res, next) {
     const parsed = requestAccessSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Enter a name, valid email and password of at least 8 characters' } });
     const exists = await User.exists({ email: parsed.data.email });
-    if (!exists) {
-      const passwordHash = await bcrypt.hash(parsed.data.password, 12);
-      await User.create({ name: parsed.data.name, email: parsed.data.email, passwordHash, role: 'Sales Representative', active: false, managerId: null });
-    }
-    return res.status(202).json({ data: { message: 'Your access request has been received. An administrator must approve your account before you can sign in.' } });
+    if (exists) return res.status(409).json({ error: { code: 'EMAIL_IN_USE', message: 'An account with this email already exists. Sign in instead.' } });
+    // Public registration always receives the least-privileged team role.
+    // Administrator accounts are provisioned separately by the project owner.
+    const passwordHash = await bcrypt.hash(parsed.data.password, 12);
+    const user = await User.create({
+      name: parsed.data.name, email: parsed.data.email, passwordHash,
+      role: 'Sales Representative', active: true, managerId: null
+    });
+    const session = await Session.create({
+      userId: user._id,
+      expiresAt: new Date(Date.now() + ACCESS_TOKEN_TTL_SECONDS * 1000)
+    });
+    const accessToken = createAccessToken(user, session._id, ACCESS_TOKEN_TTL_SECONDS);
+    return res.status(201).json({ data: {
+      message: 'Your MarketPulse account is ready. You are now signed in.',
+      user: safeUser(user), accessToken, tokenType: 'Bearer', expiresIn: ACCESS_TOKEN_TTL_SECONDS
+    } });
   } catch (error) { return next(error); }
 }
 
