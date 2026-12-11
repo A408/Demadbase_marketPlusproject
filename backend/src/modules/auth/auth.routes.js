@@ -2,7 +2,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
-import { changePassword, createUser, getCurrentUser, login, logout } from './auth.controller.js';
+import { changePassword, createUser, getCurrentUser, login, logout, requestAccess } from './auth.controller.js';
 
 const router = Router();
 const loginLimiter = rateLimit({
@@ -14,6 +14,7 @@ const loginLimiter = rateLimit({
 });
 
 router.post('/login', loginLimiter, login);
+router.post('/request-access', requestAccessLimiter, requestAccess);
 router.post('/logout', authenticate, logout);
 router.patch('/password', authenticate, changePassword);
 router.get('/me', authenticate, getCurrentUser);
