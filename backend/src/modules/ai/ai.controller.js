@@ -16,7 +16,8 @@ export async function askCopilot(req, res, next) {
       });
     }
 
-    const apiKey = env.AI_API_KEY || env.AI_GATEWAY_API_KEY;
+    const gatewayKey = env.AI_GATEWAY_API_KEY;
+    const apiKey = gatewayKey || env.AI_API_KEY;
     if (!apiKey) {
       return res.status(503).json({
         error: {
@@ -28,9 +29,11 @@ export async function askCopilot(req, res, next) {
 
     // AI_API_KEY uses the selected OpenAI-compatible provider. The old gateway
     // variable remains supported for deployments that have not migrated yet.
-    const baseUrl = env.AI_API_KEY
-      ? env.AI_BASE_URL
-      : LEGACY_GATEWAY_BASE_URL;
+    const baseUrl = gatewayKey ? LEGACY_GATEWAY_BASE_URL : env.AI_BASE_URL;
+    const configuredModel = env.AI_MODEL;
+    const model = gatewayKey && !configuredModel.includes('/')
+      ? `openai/${configuredModel}`
+      : configuredModel;
     const endpoint = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
     const { question, periodDays } = parsed.data.body;
     const data = await buildBusinessContext(req.user, periodDays);
@@ -41,7 +44,7 @@ export async function askCopilot(req, res, next) {
         'content-type': 'application/json'
       },
       body: JSON.stringify({
-        model: env.AI_MODEL,
+        model,
         messages: [
           { role: 'system', content: buildAssistantSystemPrompt({ userRole: req.user.role, data }) },
           { role: 'user', content: question }
@@ -71,7 +74,7 @@ export async function askCopilot(req, res, next) {
     return res.json({
       data: {
         answer: answer.trim(),
-        model: payload.model || env.AI_MODEL,
+        model: payload.model || model,
         usage: payload.usage || null,
         context: {
           reportingPeriodDays: periodDays,
@@ -86,4 +89,14 @@ export async function askCopilot(req, res, next) {
     }
     return next(error);
   }
+}
+
+export function getCopilotStatus(req, res) {
+  const configured = Boolean(env.AI_API_KEY || env.AI_GATEWAY_API_KEY);
+  const gateway = Boolean(env.AI_GATEWAY_API_KEY) || env.AI_BASE_URL === LEGACY_GATEWAY_BASE_URL;
+  return res.json({ data: {
+    configured,
+    provider: gateway ? 'Vercel AI Gateway' : 'OpenAI-compatible provider',
+    model: env.AI_MODEL
+  } });
 }
