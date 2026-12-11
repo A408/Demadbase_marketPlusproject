@@ -12,11 +12,11 @@ const envSchema = z.object({
   DEMO_COMPANY_ID: z.string().optional(),
   // OpenAI-compatible provider settings. The key is optional so the app can boot
   // without AI; the Copilot endpoint returns a truthful 503 until configured.
-  AI_BASE_URL: z.string().url().default('https://api.openai.com/v1'),
+  AI_BASE_URL: z.string().url().default('https://ai-gateway.vercel.sh/v1'),
   AI_API_KEY: z.string().trim().optional(),
   // Backward compatibility for deployments that used the previous Vercel AI Gateway setup.
   AI_GATEWAY_API_KEY: z.string().trim().optional(),
-  AI_MODEL: z.string().trim().min(1).default('gpt-4o-mini')
+  AI_MODEL: z.string().trim().min(1).default('openai/gpt-5.4-mini')
 });
 
 export function productionConfigErrors(parsed, source = process.env) {
