@@ -23,20 +23,16 @@ export function buildCampaignAudienceFilter(rules = {}) {
 
 export async function runAutomationSweep({ now = new Date() } = {}) {
   const cutoff = new Date(now.getTime() - FOLLOW_UP_AFTER_MS);
+  const openLeadIds = await Task.distinct('leadId', { leadId: { $ne: null }, status: { $ne: 'Completed' } });
   const staleLeads = await Lead.find({
     status: { $in: ['New', 'Contacted'] },
-    updatedAt: { $lte: cutoff }
+    updatedAt: { $lte: cutoff },
+    _id: { $nin: openLeadIds }
   }).sort({ updatedAt: 1 }).limit(500).populate('companyId', 'name');
-
-  const leadIds = staleLeads.map((lead) => lead._id);
-  const openLeadIds = leadIds.length
-    ? await Task.find({ leadId: { $in: leadIds }, status: { $ne: 'Completed' } }).distinct('leadId')
-    : [];
-  const openSet = new Set(openLeadIds.map((id) => id.toString()));
   let followUpsCreated = 0;
 
   for (const lead of staleLeads) {
-    if (!isFollowUpEligible(lead, now) || openSet.has(lead._id.toString())) continue;
+    if (!isFollowUpEligible(lead, now)) continue;
     const automationKey = `auto-follow-up:${lead._id}:${new Date(lead.updatedAt).getTime()}`;
     const task = {
       title: `Follow up: ${lead.companyId?.name || 'B2B lead'}`.slice(0, 160),
@@ -85,8 +81,11 @@ export async function runAutomationSweep({ now = new Date() } = {}) {
 
   let campaignAccountsEnrolled = 0;
   for (const campaign of activeCampaigns) {
-    const companies = await Company.find(buildCampaignAudienceFilter(campaign.audienceRules))
-      .select('_id').sort({ intentScore: -1, name: 1 }).limit(500);
+    const alreadyEnrolled = await CampaignAccount.distinct('companyId', { campaignId: campaign._id });
+    const companies = await Company.find({
+      ...buildCampaignAudienceFilter(campaign.audienceRules),
+      _id: { $nin: alreadyEnrolled }
+    }).select('_id').sort({ intentScore: -1, name: 1 }).limit(500);
     if (!companies.length) continue;
     const operations = companies.map((company) => ({
       updateOne: {
