@@ -91,3 +91,22 @@ The end-to-end suite uses an isolated `marketpulse_e2e` MongoDB database and see
 - [ ] AI Copilot returns a real answer in the deployed environment.
 - [ ] No unrelated Railway staged changes are deployed.
 - [ ] Temporary credentials are rotated before external handover.
+
+
+## Password recovery (new)
+
+- Team and administrator sign-in pages link to `/forgot-password`.
+- The API returns the same generic response whether or not an active email exists.
+- When configured, the backend sends a one-time reset link through Resend. Tokens are stored as SHA-256 hashes, expire after 15 minutes, and are deleted after use.
+- Successful recovery changes the password, revokes all active sessions, and invalidates any other outstanding reset links.
+- Recovery endpoints are rate-limited. Never send password reset tokens through chat or support tickets.
+
+### Required Railway email variables
+
+Set these on the **backend service** (not the Vercel frontend):
+
+- `RESEND_API_KEY`: a Resend API key with permission to send email.
+- `EMAIL_FROM`: a sender address on a domain verified in Resend, for example `MarketPulse <security@your-domain.com>`.
+- `APP_URL=https://marketpulse-client.vercel.app`.
+
+If email delivery is not configured, the forgot-password page still gives a privacy-preserving generic response, but no reset email can be delivered. Verify the sender domain and test delivery before announcing password recovery as available in production.
