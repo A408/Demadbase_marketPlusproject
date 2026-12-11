@@ -1,7 +1,7 @@
 const LEGACY_GATEWAY_BASE_URL = 'https://ai-gateway.vercel.sh/v1';
 
 export function resolveAIProviderConfig(config) {
-  // Prefer the explicitly configured OpenAI-compatible provider key. The
+  // Prefer the explicitly configured Groq-compatible provider key. The
   // legacy Gateway key is only a fallback for older deployments.
   const useLegacyGatewayKey = !config.AI_API_KEY && Boolean(config.AI_GATEWAY_API_KEY);
   const apiKey = config.AI_API_KEY || config.AI_GATEWAY_API_KEY;
@@ -15,6 +15,6 @@ export function resolveAIProviderConfig(config) {
     apiKey,
     baseUrl,
     model,
-    provider: baseUrl === LEGACY_GATEWAY_BASE_URL ? 'Vercel AI Gateway' : baseUrl === 'https://api.openai.com/v1' ? 'OpenAI' : 'OpenAI-compatible provider'
+    provider: baseUrl === LEGACY_GATEWAY_BASE_URL ? 'Vercel AI Gateway' : baseUrl === 'https://api.groq.com/openai/v1' ? 'Groq' : 'OpenAI-compatible provider'
   };
 }
