@@ -4,6 +4,20 @@ import { askCopilotSchema } from './ai.validation.js';
 
 const LEGACY_GATEWAY_BASE_URL = 'https://ai-gateway.vercel.sh/v1';
 
+function getProviderConfig() {
+  // Prefer the explicitly configured OpenAI-compatible provider key. The
+  // legacy Gateway key is only a fallback for older deployments.
+  const useLegacyGatewayKey = !env.AI_API_KEY && Boolean(env.AI_GATEWAY_API_KEY);
+  const apiKey = env.AI_API_KEY || env.AI_GATEWAY_API_KEY;
+  const baseUrl = useLegacyGatewayKey ? LEGACY_GATEWAY_BASE_URL : env.AI_BASE_URL;
+  const configuredModel = env.AI_MODEL;
+  const model = baseUrl === LEGACY_GATEWAY_BASE_URL && !configuredModel.includes('/')
+    ? `openai/${configuredModel}`
+    : configuredModel;
+
+  return { apiKey, baseUrl, model, useLegacyGatewayKey };
+}
+
 export async function askCopilot(req, res, next) {
   try {
     const parsed = askCopilotSchema.safeParse({ body: req.body });
@@ -16,25 +30,17 @@ export async function askCopilot(req, res, next) {
       });
     }
 
-    const gatewayKey = env.AI_GATEWAY_API_KEY;
-    const apiKey = gatewayKey || env.AI_API_KEY;
+    const { apiKey, baseUrl, model } = getProviderConfig();
     if (!apiKey) {
       return res.status(503).json({
         error: {
           code: 'AI_NOT_CONFIGURED',
-          message: 'AI assistant temporarily unavailable. Configure AI_GATEWAY_API_KEY or AI_API_KEY in the backend environment to enable MarketPulse Copilot.'
+          message: 'AI assistant temporarily unavailable. Configure AI_API_KEY or AI_GATEWAY_API_KEY in the backend environment to enable MarketPulse Copilot.'
         }
       });
     }
 
-    // AI_API_KEY uses the selected OpenAI-compatible provider. The old gateway
-    // variable remains supported for deployments that have not migrated yet.
-    const baseUrl = gatewayKey ? LEGACY_GATEWAY_BASE_URL : env.AI_BASE_URL;
-    const configuredModel = env.AI_MODEL;
-    const model = baseUrl === LEGACY_GATEWAY_BASE_URL && !configuredModel.includes('/')
-      ? `openai/${configuredModel}`
-      : configuredModel;
-    const endpoint = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
+    const endpoint = `${baseUrl.replace(/\\/+$/, '')}/chat/completions`;
     const { question, periodDays } = parsed.data.body;
     const data = await buildBusinessContext(req.user, periodDays);
     const response = await fetch(endpoint, {
@@ -92,11 +98,10 @@ export async function askCopilot(req, res, next) {
 }
 
 export function getCopilotStatus(req, res) {
-  const configured = Boolean(env.AI_API_KEY || env.AI_GATEWAY_API_KEY);
-  const gateway = Boolean(env.AI_GATEWAY_API_KEY) || env.AI_BASE_URL === LEGACY_GATEWAY_BASE_URL;
+  const { apiKey, baseUrl, model } = getProviderConfig();
   return res.json({ data: {
-    configured,
-    provider: gateway ? 'Vercel AI Gateway' : 'OpenAI-compatible provider',
-    model: env.AI_MODEL
+    configured: Boolean(apiKey),
+    provider: baseUrl === LEGACY_GATEWAY_BASE_URL ? 'Vercel AI Gateway' : 'OpenAI-compatible provider',
+    model
   } });
 }
