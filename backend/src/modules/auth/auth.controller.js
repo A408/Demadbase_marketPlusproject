@@ -70,7 +70,7 @@ export async function requestAccess(req, res, next) {
     });
     const accessToken = createAccessToken(user, session._id, ACCESS_TOKEN_TTL_SECONDS);
     return res.status(201).json({ data: {
-      message: 'Your MarketPulse account is ready. You are now signed in.',
+      message: 'Your MarketPulse account has been created. Sign in with your email and password to continue.',
       user: safeUser(user), accessToken, tokenType: 'Bearer', expiresIn: ACCESS_TOKEN_TTL_SECONDS
     } });
   } catch (error) { return next(error); }
