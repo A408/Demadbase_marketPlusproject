@@ -151,6 +151,17 @@ function LandingRegistration() {
 }
 
 export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.location.assign('/admin'); } }) {
+  const headlineOptions = ['the full picture.', 'the right signal.', 'the next move.'];
+  const [headlineIndex, setHeadlineIndex] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setInterval(() => {
+      setHeadlineIndex(current => (current + 1) % headlineOptions.length);
+    }, 2800);
+    return () => window.clearInterval(timer);
+  }, []);
+
   return <main className="public-site">
     <header className="public-nav">
       <a className="public-brand" href="#top" aria-label="MarketPulse home"><span className="public-brand-mark">M</span><span>MarketPulse<small>REVENUE INTELLIGENCE</small></span></a>
@@ -159,9 +170,9 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
     </header>
     <section className="public-hero" id="top">
       <div className="public-hero-copy">
-        <span className="public-eyebrow"><span/> B2B SALES & MARKETING INTELLIGENCE</span>
-        <h1>Good decisions<br/>start with <em>the full picture.</em></h1>
-        <p>MarketPulse gives sales and marketing teams one clear view of accounts, leads and campaign activity — so the next move is easier to see.</p>
+        <span className="public-eyebrow"><span/> THE REVENUE WORKSPACE FOR AMBITIOUS TEAMS</span>
+        <h1>Good decisions<br/>start with <em key={headlineIndex} className="hero-rotating-word" aria-live="off">{headlineOptions[headlineIndex]}</em></h1>
+        <p>Bring accounts, leads, campaigns and intent signals into one connected revenue workspace. See what matters, understand why, and decide what to do next.</p>
         <div className="public-hero-actions"><a href="#register" className="public-primary">Create your account <ArrowRight size={17}/></a><button onClick={onSignIn} className="public-text-link">Already a member? Sign in <span>↗</span></button></div>
         <div className="public-trust-note"><ShieldCheck size={16}/> One workspace. Clear ownership. Role-based access.</div>
       </div>
