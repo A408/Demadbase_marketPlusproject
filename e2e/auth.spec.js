@@ -63,7 +63,7 @@ test('Admin can create a team account from the admin workspace', async ({ page }
   await page.getByLabel('Full name').fill('Created From Admin E2E');
   await page.getByLabel('Work email').fill('created-from-admin@marketpulse.test');
   await page.getByLabel('Temporary password').fill(workerPassword);
-  await page.getByLabel('Role').selectOption('Sales Representative');
+  await page.getByLabel('Role').first().selectOption('Sales Representative');
   await page.getByRole('button', { name: 'Create user' }).click();
 
   await expect(page.getByText('created-from-admin@marketpulse.test')).toBeVisible();
@@ -93,7 +93,7 @@ test('Worker can sign in and change their own password from Settings', async ({ 
 
   await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
   await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings', level: 2 })).toBeVisible();
   await page.getByLabel('Current password').fill(workerPassword);
   await page.getByLabel('New password').fill(updatedWorkerPassword);
   await page.getByLabel('Confirm new password').fill(updatedWorkerPassword);
