@@ -34,7 +34,7 @@ try {
   const workerName = process.env.WORKER_NAME || 'MarketPulse E2E Worker';
   const workerEmail = (process.env.WORKER_EMAIL || 'e2e-worker@marketpulse.test').toLowerCase().trim();
   const workerPassword = process.env.WORKER_PASSWORD || 'E2E-Worker-Password-2026!';
-  if (workerPassword.length < 12) throw new Error('WORKER_PASSWORD must contain at least 12 characters.');
+  if (workerPassword.length < 8) throw new Error('WORKER_PASSWORD must contain at least 8 characters.');
   const workerPasswordHash = await bcrypt.hash(workerPassword, 12);
   const existingWorker = await User.findOne({ email: workerEmail });
   if (existingWorker) {
