@@ -98,6 +98,27 @@ if (!mongoUri) {
     assert.equal(me.data.data.user.passwordHash, undefined);
   });
 
+  test('login matches legacy mixed-case email records without changing stored data', async () => {
+    await User.collection.insertOne({
+      name: 'Legacy Case User',
+      email: 'Legacy.Admin@Example.com',
+      role: 'Admin',
+      active: true,
+      passwordHash: await bcrypt.hash('integration-password', 4),
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+
+    const { response, data } = await request('/api/v1/auth/login', {
+      method: 'POST',
+      body: { email: 'legacy.admin@example.com', password: 'integration-password' }
+    });
+
+    assert.equal(response.status, 200);
+    assert.equal(data.data.user.email, 'Legacy.Admin@Example.com');
+    assert.equal(await Session.countDocuments({ userId: data.data.user.id }), 1);
+  });
+
   test('remember me creates a 30-day token and persisted session', async () => {
     await createUser();
     const { response, data } = await request('/api/v1/auth/login', {
