@@ -81,7 +81,8 @@ export async function forgotPassword(req, res, next) {
       const resetUrl = new URL('/reset-password', env.APP_URL);
       resetUrl.searchParams.set('token', rawToken);
       const safeName = user.name.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-      try {\n      const mailResponse = await fetch('https://api.resend.com/emails', {
+      try {
+      const mailResponse = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -94,6 +95,10 @@ export async function forgotPassword(req, res, next) {
       if (!mailResponse.ok) {
         await PasswordReset.deleteMany({ userId: user._id });
         console.error('Password reset email delivery failed with status:', mailResponse.status);
+      }
+      } catch (mailError) {
+        await PasswordReset.deleteMany({ userId: user._id });
+        console.error('Password reset email delivery failed:', mailError.message);
       }
     }
     return res.json({ data: { message: genericMessage } });
