@@ -73,7 +73,7 @@ test('Landing page includes registration and team members can request an account
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
   await page.getByLabel('Full name').fill('Pending E2E Member');
-  await page.getByLabel('Email address').fill('pending-e2e@marketpulse.test');
+  await page.getByLabel('Work email').fill('pending-e2e@marketpulse.test');
   await page.getByLabel('Password', { exact: true }).fill(workerPassword);
   await page.getByLabel('Confirm password').fill(workerPassword);
   await page.getByRole('button', { name: 'Create account' }).click();
