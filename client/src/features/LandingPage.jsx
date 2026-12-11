@@ -41,7 +41,7 @@ function ProductTour() {
         <button className="tour-play" onClick={() => setPlaying(value => !value)} aria-pressed={playing}>
           {playing ? <Pause size={15}/> : <Play size={15}/>} {playing ? 'Pause tour' : 'Play product tour'}
         </button>
-        <span>{String(step + 1).padStart(2, '0')} / 03 · {active.label}</span>
+        <span>{String(step + 1).padStart(2, '0')} / 04 · {active.label}</span>
       </div>
       <div className="tour-step-tabs" role="group" aria-label="Product tour chapters">
         {tourSteps.map((item, index) => <button key={item.label} className={step === index ? 'active' : ''} onClick={() => { setStep(index); setPlaying(false); }} aria-pressed={step === index}><span>0{index + 1}</span>{item.label}</button>)}
@@ -51,7 +51,7 @@ function ProductTour() {
       <div className="tour-window-bar"><div><i/><i/><i/></div><span>MARKETPULSE / WORKSPACE</span><span className="tour-window-live">PRODUCT TOUR</span></div>
       {active.label === 'Sign in' ? <div className="tour-login-screen">
         <div className="tour-login-browser"><span>● ● ●</span><strong>marketpulse-client.vercel.app/login</strong><small>SECURE TEAM PORTAL</small></div>
-        <div className="tour-login-card"><div className="tour-login-brand"><span>M</span><b>MarketPulse</b></div><small>WELCOME BACK</small><h3>Sign in to your workspace</h3><label>WORK EMAIL / USER ID</label><div className="tour-login-field">team.demo@example.test</div><label>PASSWORD</label><div className="tour-login-field">DemoOnly!2026 <span>DEMO</span></div><div className="tour-login-submit">Sign in <ArrowRight size={12}/></div><p>Sample credentials only · not a live account</p></div>
+        <div className="tour-login-card"><div className="tour-login-brand"><span>M</span><b>MarketPulse</b></div><small>WELCOME BACK</small><h3>Sign in to your workspace</h3><label>WORK EMAIL / USER ID</label><div className="tour-login-field">team.demo@example.test</div><label>PASSWORD</label><div className="tour-login-field">•••••••••••• <span>DEMO</span></div><div className="tour-login-submit">Sign in <ArrowRight size={12}/></div><p>Sample credentials only · not a live account</p></div>
         <div className="tour-login-admin-note"><ShieldCheck size={13}/> Admins sign in separately at <b>/admin</b></div>
       </div> : <div className="tour-app">
         <aside className="tour-sidebar" aria-hidden="true"><div className="tour-mini-brand">M</div><span className="tour-side-active"><Layers3 size={14}/></span><span><Users size={14}/></span><span><Target size={14}/></span><span><ChartNoAxesCombined size={14}/></span></aside>
@@ -90,7 +90,7 @@ function AccessWalkthrough() {
         <h3>Administrator sign in</h3>
         <p>For authorised administrators managing users and settings.</p>
         <code>marketpulse-client.vercel.app/admin</code>
-        <div className="access-demo-fields"><span>ADMIN EMAIL / ID</span><strong>admin.demo@example.test</strong><span>PASSWORD</span><strong>AdminDemoOnly!2026 · sample only</strong></div>
+        <div className="access-demo-fields"><span>ACCOUNT TYPE</span><strong>Authorised administrator</strong><span>ACCOUNT SETUP</span><strong>Provisioned by the project owner.</strong></div>
         <a href="/admin" className="access-link">Open admin portal <ArrowRight size={14}/></a>
       </article>
     </div>
@@ -114,7 +114,7 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
         <div className="public-trust-note"><ShieldCheck size={16}/> One workspace. Clear ownership. Role-based access.</div>
       </div>
       <div className="public-product-card" aria-label="Illustrative MarketPulse workspace preview">
-        <div className="preview-top"><div><span className="preview-dot"/> LIVE WORKSPACE CONCEPT</div><span>MP / 01</span></div>
+        <div className="preview-top"><div><span className="preview-dot"/> PRODUCT PREVIEW</div><span>MP / 01</span></div>
         <div className="preview-heading"><div><small>YOUR REVENUE OVERVIEW</small><strong>Accounts worth a closer look</strong></div><span className="preview-icon"><Layers3 size={19}/></span></div>
         <div className="preview-tabs"><span className="selected">Accounts</span><span>Leads</span><span>Signals</span><span>Campaigns</span></div>
         <div className="preview-row preview-row-head"><span>ACCOUNT</span><span>OWNER</span><span>STATUS</span></div>
