@@ -70,8 +70,8 @@ test('Admin can create a team account from the admin workspace', async ({ page }
 });
 
 test('Landing page includes registration and team members can request an account, but it stays inactive until admin approval', async ({ page }) => {
-  await page.goto('/register');
-  await expect(page.getByRole('heading', { name: 'Get started with MarketPulse' })).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
   await page.getByLabel('Full name').fill('Pending E2E Member');
   await page.getByLabel('Work email').fill('pending-e2e@marketpulse.test');
   await page.getByLabel('Create password').fill(workerPassword);
