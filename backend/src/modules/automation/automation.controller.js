@@ -1,7 +1,6 @@
 import { Lead } from '../leads/lead.model.js';
 import { Task } from '../tasks/task.model.js';
 import { Campaign } from '../campaigns/campaign.model.js';
-import { Task } from '../tasks/task.model.js';
 import { User } from '../users/user.model.js';
 import { isFollowUpEligible, runAutomationSweep } from './automation.service.js';
 
