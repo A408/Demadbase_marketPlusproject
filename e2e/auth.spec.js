@@ -31,7 +31,7 @@ test('invalid credentials do not open the protected workspace', async ({ page })
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page.getByRole('alert')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Users' })).toHaveCount(0);
 });
 
@@ -71,10 +71,10 @@ test('Admin can create a team account from the admin workspace', async ({ page }
 
 test('Team members can request an account, but it stays inactive until admin approval', async ({ page }) => {
   await page.goto('/register');
-  await expect(page.getByRole('heading', { name: 'Create a team access request' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Get started with MarketPulse' })).toBeVisible();
   await page.getByLabel('Full name').fill('Pending E2E Member');
   await page.getByLabel('Work email').fill('pending-e2e@marketpulse.test');
-  await page.getByLabel('Create password').fill(workerPassword);
+  await page.getByLabel('Create password').fill(workerPassword);\n  await page.getByLabel('Confirm password').fill(workerPassword);
   await page.getByRole('button', { name: 'Submit access request' }).click();
 
   await expect(page.getByRole('status')).toContainText('administrator must approve');
