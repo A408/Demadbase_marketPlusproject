@@ -16,7 +16,7 @@ test('Admin can sign in, access protected workspace navigation and sign out', as
 
   await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Accounts' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Users' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Users', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Campaigns' })).toBeVisible();
 
   await page.getByTitle('Sign out').click();
@@ -32,7 +32,7 @@ test('invalid credentials do not open the protected workspace', async ({ page })
 
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Users' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Users', exact: true })).toHaveCount(0);
 });
 
 test('Admin login through the team portal revokes the rejected server session', async ({ page }) => {
@@ -57,7 +57,7 @@ test('Admin can create a team account from the admin workspace', async ({ page }
   await page.getByLabel('Email address').fill(adminEmail);
   await page.getByLabel('Password', { exact: true }).fill(adminPassword);
   await page.getByRole('button', { name: 'Sign In' }).click();
-  await page.getByRole('button', { name: 'Users' }).click();
+  await page.getByRole('button', { name: 'Users', exact: true }).click();
 
   await page.getByRole('button', { name: 'Add user' }).click();
   await page.getByLabel('Full name').fill('Created From Admin E2E');
