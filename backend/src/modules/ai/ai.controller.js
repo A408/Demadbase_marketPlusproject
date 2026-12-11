@@ -1,22 +1,7 @@
 import { env } from '../../config/env.js';
 import { buildBusinessContext, buildAssistantSystemPrompt } from './ai.service.js';
 import { askCopilotSchema } from './ai.validation.js';
-
-const LEGACY_GATEWAY_BASE_URL = 'https://ai-gateway.vercel.sh/v1';
-
-function getProviderConfig() {
-  // Prefer the explicitly configured OpenAI-compatible provider key. The
-  // legacy Gateway key is only a fallback for older deployments.
-  const useLegacyGatewayKey = !env.AI_API_KEY && Boolean(env.AI_GATEWAY_API_KEY);
-  const apiKey = env.AI_API_KEY || env.AI_GATEWAY_API_KEY;
-  const baseUrl = useLegacyGatewayKey ? LEGACY_GATEWAY_BASE_URL : env.AI_BASE_URL;
-  const configuredModel = env.AI_MODEL;
-  const model = baseUrl === LEGACY_GATEWAY_BASE_URL && !configuredModel.includes('/')
-    ? `openai/${configuredModel}`
-    : configuredModel;
-
-  return { apiKey, baseUrl, model, useLegacyGatewayKey };
-}
+import { resolveAIProviderConfig } from './ai.provider-config.js';
 
 export async function askCopilot(req, res, next) {
   try {
@@ -30,7 +15,7 @@ export async function askCopilot(req, res, next) {
       });
     }
 
-    const { apiKey, baseUrl, model } = getProviderConfig();
+    const { apiKey, baseUrl, model } = resolveAIProviderConfig(env);
     if (!apiKey) {
       return res.status(503).json({
         error: {
@@ -98,10 +83,10 @@ export async function askCopilot(req, res, next) {
 }
 
 export function getCopilotStatus(req, res) {
-  const { apiKey, baseUrl, model } = getProviderConfig();
+  const { apiKey, provider, model } = resolveAIProviderConfig(env);
   return res.json({ data: {
     configured: Boolean(apiKey),
-    provider: baseUrl === LEGACY_GATEWAY_BASE_URL ? 'Vercel AI Gateway' : 'OpenAI-compatible provider',
+    provider,
     model
   } });
 }
