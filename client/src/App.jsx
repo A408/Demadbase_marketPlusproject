@@ -16,6 +16,8 @@ import AICopilotPage from './features/AICopilotPage.jsx';
 import LandingPage from './features/LandingPage.jsx';
 import SettingsPage from './features/SettingsPage.jsx';
 import RequestAccessPage from './auth/RequestAccessPage.jsx';
+import ForgotPasswordPage from './auth/ForgotPasswordPage.jsx';
+import ResetPasswordPage from './auth/ResetPasswordPage.jsx';
 
 const navigation = [
   { label:'Overview', icon:LayoutDashboard, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
@@ -64,7 +66,8 @@ export default function App(){
   window.addEventListener('popstate',handlePopState);
   return ()=>window.removeEventListener('popstate',handlePopState);
  },[]);
- const navigate=(path)=>{window.history.pushState({},'',path);setPathname(path);window.scrollTo?.(0,0);};
+ const navigate=(path)=>{window.history.pushState({},'',path);setPathname(window.location.pathname);window.scrollTo?.(0,0);};
+ const openForgot=(email='')=>navigate(`/forgot-password${email?`?email=${encodeURIComponent(email)}`:''}`);
  if(loading)return <div className="auth-loading"><LoaderCircle className="spin" size={25}/>Checking your session…</div>;
  const adminPath=pathname.replace(/\/$/,'')==='/admin';
  if(user){
@@ -72,8 +75,10 @@ export default function App(){
   if(adminPath!==isAdmin)return <PortalAccessNotice onBack={()=>navigate(isAdmin?'/admin':'/login')} onSignOut={async()=>{await logout();navigate('/');}}/>;
   return <Dashboard/>;
  }
- if(adminPath)return <Login requiredRole="Admin" onBack={()=>navigate('/')}/>;
- if(pathname.replace(/\/$/,'')==='/register')return <RequestAccessPage onBack={()=>navigate('/')}/>;
- if(pathname.replace(/\/$/,'')==='/login')return <Login requiredRole="non-admin" onBack={()=>navigate('/')} onRequestAccess={()=>navigate('/register')}/>;
+ if(adminPath)return <Login requiredRole="Admin" onBack={()=>navigate('/')} onForgotPassword={openForgot}/>;
+ if(pathname.replace(/\/$/,'')==='/register')return <RequestAccessPage onBack={()=>navigate('/')} onSignIn={()=>navigate('/login')}/>;
+ if(pathname.replace(/\/$/,'')==='/forgot-password')return <ForgotPasswordPage onBack={()=>navigate('/login')} initialEmail={new URLSearchParams(window.location.search).get('email')||''}/>;
+ if(pathname.replace(/\/$/,'')==='/reset-password')return <ResetPasswordPage onBack={()=>navigate('/login')} token={new URLSearchParams(window.location.search).get('token')||''}/>;
+ if(pathname.replace(/\/$/,'')==='/login')return <Login requiredRole="non-admin" onBack={()=>navigate('/')} onRequestAccess={()=>navigate('/register')} onForgotPassword={openForgot}/>;
  return <LandingPage onSignIn={()=>navigate('/login')} onAdminSignIn={()=>navigate('/admin')}/>;
 }
