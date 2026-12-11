@@ -25,7 +25,7 @@ Only an authenticated administrator can use the `POST /api/v1/auth/register` end
 ### Team access requests
 
 1. Open `/register` from the public landing page or team sign-in page.
-2. Submit name, email, and a password of at least 12 characters.
+2. Submit name, email, and a password of at least 8 characters.
 3. The request creates an inactive Sales Representative account.
 4. An administrator reviews the request under **Users** and activates the account.
 5. The user can sign in after activation.
@@ -37,7 +37,7 @@ Access requests are rate-limited and return a generic response to avoid disclosi
 Both administrator and team members can change their own password from **Settings** inside their workspace.
 
 - The current password is required.
-- The new password must contain at least 12 characters and differ from the current password.
+- The new password must contain at least 8 characters and differ from the current password.
 - All active sessions are revoked after a successful password change.
 - The user must sign in again with the new password.
 
