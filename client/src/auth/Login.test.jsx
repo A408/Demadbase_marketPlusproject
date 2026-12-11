@@ -15,7 +15,7 @@ describe('Login', () => {
     loginMock.mockResolvedValue(undefined);
     const user = userEvent.setup();
     render(<Login />);
-    await user.type(screen.getByLabelText('Username or Email'), 'sales@example.com');
+    await user.type(screen.getByLabelText('Email address'), 'sales@example.com');
     await user.type(screen.getByLabelText('Password'), 'StrongPassword123!');
     await user.click(screen.getByLabelText('Remember Me'));
     await user.click(screen.getByRole('button', { name: 'Sign In' }));
@@ -40,7 +40,7 @@ describe('Login', () => {
     loginMock.mockRejectedValue(new Error('Invalid email or password'));
     const user = userEvent.setup();
     render(<Login />);
-    await user.type(screen.getByLabelText('Username or Email'), 'sales@example.com');
+    await user.type(screen.getByLabelText('Email address'), 'sales@example.com');
     await user.type(screen.getByLabelText('Password'), 'incorrect');
     await user.click(screen.getByRole('button', { name: 'Sign In' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
