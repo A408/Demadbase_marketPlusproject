@@ -53,7 +53,7 @@ export async function createUser(req, res, next) {
 export async function requestAccess(req, res, next) {
   try {
     const parsed = requestAccessSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Enter a name, valid email and password of at least 12 characters' } });
+    if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Enter a name, valid email and password of at least 8 characters' } });
     const exists = await User.exists({ email: parsed.data.email });
     if (!exists) {
       const passwordHash = await bcrypt.hash(parsed.data.password, 12);
