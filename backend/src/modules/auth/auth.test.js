@@ -6,6 +6,9 @@ test('login validation normalizes email and rejects weak passwords', () => {
   const result = loginSchema.safeParse({ email: '  SALES@EXAMPLE.COM ', password: 'correct-horse' });
   assert.equal(result.success, true);
   assert.equal(result.data.email, 'sales@example.com');
+  assert.equal(result.data.rememberMe, false);
+  assert.equal(loginSchema.safeParse({ email: 'sales@example.com', password: 'correct-horse', rememberMe: true }).data.rememberMe, true);
+  assert.equal(loginSchema.safeParse({ email: 'sales@example.com', password: 'correct-horse', rememberMe: 'yes' }).success, false);
   assert.equal(loginSchema.safeParse({ email: 'bad-email', password: 'short' }).success, false);
 });
 
