@@ -39,7 +39,7 @@ export async function runAutomationSweep({ now = new Date() } = {}) {
     if (!isFollowUpEligible(lead, now) || openSet.has(lead._id.toString())) continue;
     const automationKey = `auto-follow-up:${lead._id}:${new Date(lead.updatedAt).getTime()}`;
     const task = {
-      title: `Follow up: ${lead.companyId?.name || 'B2B lead'}`,
+      title: `Follow up: ${lead.companyId?.name || 'B2B lead'}`.slice(0, 160),
       description: 'Automatically created because this lead has had no activity for 24 hours. Review the account context and record your next action.',
       assignedTo: lead.ownerId,
       createdBy: lead.ownerId,
