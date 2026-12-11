@@ -9,7 +9,7 @@ const updatedWorkerPassword = `${workerPassword}-updated`;
 test('Admin can sign in, access protected workspace navigation and sign out', async ({ page }) => {
   await page.goto('/admin');
 
-  await expect(page.getByRole('heading', { name: 'Administrator sign in' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome, administrator' })).toBeVisible();
   await page.getByLabel('Work email').fill(adminEmail);
   await page.getByLabel('Password', { exact: true }).fill(adminPassword);
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -20,7 +20,7 @@ test('Admin can sign in, access protected workspace navigation and sign out', as
   await expect(page.getByRole('button', { name: 'Campaigns' })).toBeVisible();
 
   await page.getByTitle('Sign out').click();
-  await expect(page.getByRole('heading', { name: 'Administrator sign in' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome, administrator' })).toBeVisible();
 });
 
 test('invalid credentials do not open the protected workspace', async ({ page }) => {
@@ -76,7 +76,7 @@ test('Team members can request an account, but it stays inactive until admin app
   await page.getByLabel('Work email').fill('pending-e2e@marketpulse.test');
   await page.getByLabel('Create password').fill(workerPassword);
   await page.getByLabel('Confirm password').fill(workerPassword);
-  await page.getByRole('button', { name: 'Submit access request' }).click();
+  await page.getByRole('button', { name: 'Request team access' }).click();
 
   await expect(page.getByRole('status')).toContainText('administrator must approve');
   await page.goto('/login');
@@ -100,7 +100,7 @@ test('Worker can sign in and change their own password from Settings', async ({ 
   await page.locator('input[autocomplete="new-password"]').nth(1).fill(updatedWorkerPassword);
   await page.getByRole('button', { name: 'Update password' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await page.getByLabel('Work email').fill(workerEmail);
   await page.getByLabel('Password', { exact: true }).fill(updatedWorkerPassword);
   await page.getByRole('button', { name: 'Sign in' }).click();
