@@ -30,6 +30,25 @@ try {
     await User.create({ name, email, passwordHash, role: USER_ROLES[0] });
     console.info('E2E administrator created.');
   }
+
+  const workerName = process.env.WORKER_NAME || 'MarketPulse E2E Worker';
+  const workerEmail = (process.env.WORKER_EMAIL || 'e2e-worker@marketpulse.test').toLowerCase().trim();
+  const workerPassword = process.env.WORKER_PASSWORD || 'E2E-Worker-Password-2026!';
+  if (workerPassword.length < 12) throw new Error('WORKER_PASSWORD must contain at least 12 characters.');
+  const workerPasswordHash = await bcrypt.hash(workerPassword, 12);
+  const existingWorker = await User.findOne({ email: workerEmail });
+  if (existingWorker) {
+    existingWorker.name = workerName;
+    existingWorker.passwordHash = workerPasswordHash;
+    existingWorker.role = 'Sales Representative';
+    existingWorker.active = true;
+    existingWorker.managerId = null;
+    await existingWorker.save();
+    console.info('E2E worker refreshed.');
+  } else {
+    await User.create({ name: workerName, email: workerEmail, passwordHash: workerPasswordHash, role: 'Sales Representative', active: true });
+    console.info('E2E worker created.');
+  }
 } finally {
   await mongoose.disconnect();
 }
