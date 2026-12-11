@@ -61,13 +61,15 @@ export async function getCompany(req, res, next) {
         .sort({ updatedAt: -1 })
         .limit(50)
         .select('firstName lastName title email phone consent source createdAt updatedAt'),
-      Lead.find({ companyId: company._id })
-        .sort({ updatedAt: -1 })
-        .limit(50)
-        .populate('contactId', 'firstName lastName email')
-        .populate('ownerId', 'name email'),
+      req.user.role === 'Marketing Manager'
+        ? Promise.resolve([])
+        : Lead.find({ companyId: company._id, ...(owners ? { ownerId: { $in: owners } } : {}) })
+          .sort({ updatedAt: -1 })
+          .limit(50)
+          .populate('contactId', 'firstName lastName email')
+          .populate('ownerId', 'name email'),
       Contact.countDocuments({ companyId: company._id }),
-      Lead.countDocuments({ companyId: company._id })
+      req.user.role === 'Marketing Manager' ? Promise.resolve(0) : Lead.countDocuments({ companyId: company._id, ...(owners ? { ownerId: { $in: owners } } : {}) })
     ]);
 
     return res.json({
