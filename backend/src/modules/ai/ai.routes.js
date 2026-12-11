@@ -2,7 +2,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
-import { askCopilot } from './ai.controller.js';
+import { askCopilot, getCopilotStatus } from './ai.controller.js';
 
 const router = Router();
 const aiLimiter = rateLimit({
@@ -15,6 +15,7 @@ const aiLimiter = rateLimit({
 });
 
 router.use(authenticate, authorize('Admin', 'Sales Manager', 'Sales Representative', 'Marketing Manager'));
+router.get('/status', getCopilotStatus);
 router.post('/ask', aiLimiter, askCopilot);
 
 export default router;
