@@ -54,6 +54,7 @@ Useful root scripts:
 - `npm run dev:backend`
 - `npm run dev:client`
 - `npm run dev:demo`
+- `npm run db:up` / `npm run db:down`
 - `npm test`
 - `npm run build`
 
