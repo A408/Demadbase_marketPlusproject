@@ -258,3 +258,9 @@ body{background:var(--mp-canvas);color:var(--mp-ink)}
 .settings-password-form input:focus{border-color:#7886ed;box-shadow:0 0 0 3px #7886ed20}
 .settings-password-form small{font-size:10px;color:#8993a5;font-weight:400}
 @media(max-width:700px){.settings-security-card{padding:17px}.settings-password-form{max-width:none}}
+
+.ai-status-note{margin:10px 0 14px;color:#738095;font-size:11px;line-height:1.6}
+.ai-online.is-unavailable{color:#a45b3b;background:#fff3ed}
+.ai-online.is-unavailable i{background:#d97745}
+.ai-online.is-configured{color:#1b7656;background:#eaf7f1}
+.ai-online.is-configured i{background:#26a269}
