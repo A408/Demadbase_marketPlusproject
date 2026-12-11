@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { env } from '../../config/env.js';
 import { Session } from './session.model.js';
+import { PasswordReset } from './password-reset.model.js';
 import { ACCESS_TOKEN_TTL_SECONDS, createAccessToken, verifyAccessToken } from './auth.tokens.js';
 import { authenticate } from '../../middleware/authenticate.js';
 import { User } from '../users/user.model.js';
@@ -142,6 +143,7 @@ test('logout revokes the current persisted session', async () => {
 test('password change verifies the current password and revokes all active sessions', async () => {
   const originalFindById = User.findById;
   const originalUpdateMany = Session.updateMany;
+  const originalResetDeleteMany = PasswordReset.deleteMany;
   const userId = '507f1f77bcf86cd799439011';
   const oldPassword = 'current-password-123';
   const newPassword = 'new-password-456';
@@ -163,6 +165,7 @@ test('password change verifies the current password and revokes all active sessi
       revokedUpdate = update;
       return { modifiedCount: 1 };
     };
+    PasswordReset.deleteMany = async () => ({ deletedCount: 0 });
 
     await changePassword(req, res, (error) => { throw error; });
 
@@ -175,6 +178,7 @@ test('password change verifies the current password and revokes all active sessi
   } finally {
     User.findById = originalFindById;
     Session.updateMany = originalUpdateMany;
+    PasswordReset.deleteMany = originalResetDeleteMany;
   }
 });
 
