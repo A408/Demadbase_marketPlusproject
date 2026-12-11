@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { Session } from './session.model.js';
 import { ACCESS_TOKEN_TTL_SECONDS, createAccessToken } from './auth.tokens.js';
 import { User } from '../users/user.model.js';
-import { changePasswordSchema, createUserSchema, loginSchema } from './auth.validation.js';
+import { changePasswordSchema, createUserSchema, loginSchema, requestAccessSchema } from './auth.validation.js';
 
 function safeUser(user) {
   return { id: user._id, name: user.name, email: user.email, role: user.role, active: user.active, managerId:user.managerId||null };
@@ -41,6 +41,35 @@ export async function createUser(req, res, next) {
     const user = await User.create({ ...userData, managerId, passwordHash });
     return res.status(201).json({ data: { user: safeUser(user) } });
   } catch (error) { return next(error); }
+}
+
+export async function requestAccess(req, res, next) {
+  try {
+    const parsed = requestAccessSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Enter a name, valid email and password of at least 12 characters' } });
+    }
+
+    const exists = await User.exists({ email: parsed.data.email });
+    if (!exists) {
+      const passwordHash = await bcrypt.hash(parsed.data.password, 12);
+      await User.create({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        passwordHash,
+        role: 'Sales Representative',
+        active: false,
+        managerId: null
+      });
+    }
+
+    // Keep the response identical for existing and new addresses to avoid account enumeration.
+    return res.status(202).json({
+      data: { message: 'Your access request has been received. An administrator must approve your account before you can sign in.' }
+    });
+  } catch (error) {
+    return next(error);
+  }
 }
 
 export async function changePassword(req, res, next) {
