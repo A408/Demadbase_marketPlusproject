@@ -28,3 +28,17 @@ test('falls back to the legacy Gateway key when AI_API_KEY is absent', () => {
   assert.equal(config.model, 'openai/gpt-5.4-mini');
   assert.equal(config.provider, 'Vercel AI Gateway');
 });
+
+
+test('uses direct OpenAI defaults when a direct API key is configured', () => {
+  const config = resolveAIProviderConfig({
+    AI_API_KEY: 'openai-key',
+    AI_BASE_URL: 'https://api.openai.com/v1',
+    AI_MODEL: 'gpt-4o-mini'
+  });
+
+  assert.equal(config.apiKey, 'openai-key');
+  assert.equal(config.baseUrl, 'https://api.openai.com/v1');
+  assert.equal(config.model, 'gpt-4o-mini');
+  assert.equal(config.provider, 'OpenAI');
+});
