@@ -25,7 +25,7 @@ export async function askCopilot(req, res, next) {
       });
     }
 
-    const endpoint = `${baseUrl.replace(/\\/+$/, '')}/chat/completions`;
+    const endpoint = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
     const { question, periodDays } = parsed.data.body;
     const data = await buildBusinessContext(req.user, periodDays);
     const response = await fetch(endpoint, {
