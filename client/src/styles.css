@@ -242,3 +242,19 @@ body{background:var(--mp-canvas);color:var(--mp-ink)}
 .field-wrap:focus-within,.form-grid input:focus,.form-grid select:focus{border-color:#28b99a;box-shadow:0 0 0 3px #28b99a1c}
 .logout-button:hover{color:#087a67;border-color:#a9ded0}
 @media(max-width:700px){.sidebar{background:linear-gradient(110deg,#10231f,#1b4c40)}.topbar{padding-bottom:14px}}
+
+/* Account access and password settings */
+.login-inline-link{border:0;background:transparent;padding:0;color:#5968d8;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.settings-nav-button{width:100%;border:0;background:transparent;text-align:left;cursor:pointer;font:inherit}
+.request-access-success{padding:12px 14px;border:1px solid #b7e2ce;background:#edf9f2;color:#176b45;border-radius:9px;font-size:12px;line-height:1.6;margin:12px 0}
+.settings-security-card{max-width:760px;background:#fff;border:1px solid #e7eaf1;border-radius:14px;padding:24px}
+.settings-security-heading{display:flex;gap:13px;align-items:flex-start;margin-bottom:18px}
+.settings-security-heading>span{width:40px;height:40px;border-radius:11px;background:#eef1ff;color:#5968d8;display:grid;place-items:center;flex:none}
+.settings-security-heading strong{display:block;font-size:15px}
+.settings-security-heading p{margin:5px 0 0;color:#7c879a;font-size:12px;line-height:1.6}
+.settings-password-form{display:grid;gap:15px;max-width:520px;margin-top:20px}
+.settings-password-form label{display:grid;gap:7px;color:#3b465a;font-size:12px;font-weight:650}
+.settings-password-form input{width:100%;border:1px solid #dfe4ed;border-radius:8px;padding:11px 12px;font:inherit;font-size:13px;outline:none}
+.settings-password-form input:focus{border-color:#7886ed;box-shadow:0 0 0 3px #7886ed20}
+.settings-password-form small{font-size:10px;color:#8993a5;font-weight:400}
+@media(max-width:700px){.settings-security-card{padding:17px}.settings-password-form{max-width:none}}
