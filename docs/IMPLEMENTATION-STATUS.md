@@ -29,6 +29,10 @@ This deployment-hardening change adds a backend production Dockerfile, CI image-
 | Notifications/realtime | Persisted notifications, read operations, authenticated Socket.IO rooms, live notification bell and graceful socket shutdown | Production reconnect/offline-delivery smoke tests |
 | Analytics | Database-backed overview and role-scoped account, intent, activity and campaign metrics | Performance benchmarks and KPI reconciliation at scale |
 
+## Admin Control Center
+
+The Admin role opens a dedicated control center by default. It displays workspace KPIs, pipeline, commercial performance and recent users using authenticated analytics and user APIs; API failures are shown rather than replaced with sample metrics. Shortcuts navigate to existing admin modules.
+
 ## Automated validation
 
 The latest main CI run [48364211980](https://github.com/A408/Demadbase_marketPlusproject/actions/runs/48364211980) passed every step:
