@@ -61,7 +61,7 @@ test('Admin can create a team account from the admin workspace', async ({ page }
 
   await page.getByRole('button', { name: 'Add user' }).click();
   await page.getByLabel('Full name').fill('Created From Admin E2E');
-  await page.getByLabel('Email address').fill('created-from-admin@marketpulse.test');
+  await page.getByLabel('Work email').fill('created-from-admin@marketpulse.test');
   await page.getByLabel('Temporary password').fill(workerPassword);
   await page.getByLabel('Role').first().selectOption('Sales Representative');
   await page.getByRole('button', { name: 'Create user' }).click();
