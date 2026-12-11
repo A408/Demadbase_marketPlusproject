@@ -151,3 +151,46 @@ test('Sales Manager company listing is restricted to the manager and active dire
     Company.countDocuments = originalCompanyCount;
   }
 });
+
+
+test('Marketing Manager company detail hides lead records and lead counts', async () => {
+  const originals = {
+    companyFindOne: Company.findOne,
+    contactFind: Contact.find,
+    leadFind: Lead.find,
+    contactCount: Contact.countDocuments,
+    leadCount: Lead.countDocuments
+  };
+  const company = { _id: '507f1f77bcf86cd799439011', name: 'Acme' };
+  let leadFindCalled = false;
+  let leadCountCalled = false;
+
+  try {
+    Company.findOne = () => ({ populate: async () => company });
+    Contact.find = () => ({
+      sort() { return this; },
+      limit() { return this; },
+      select: async () => [{ firstName: 'Asha' }]
+    });
+    Lead.find = () => { leadFindCalled = true; return Promise.resolve([{ status: 'Qualified' }]); };
+    Contact.countDocuments = async () => 1;
+    Lead.countDocuments = async () => { leadCountCalled = true; return 1; };
+
+    const res = response();
+    await getCompany({
+      params: { id: company._id },
+      user: { _id: '507f1f77bcf86cd799439022', role: 'Marketing Manager' }
+    }, res, (error) => { throw error; });
+
+    assert.deepEqual(res.body.data.leads, []);
+    assert.equal(res.body.data.summary.leads, 0);
+    assert.equal(leadFindCalled, false);
+    assert.equal(leadCountCalled, false);
+  } finally {
+    Company.findOne = originals.companyFindOne;
+    Contact.find = originals.contactFind;
+    Lead.find = originals.leadFind;
+    Contact.countDocuments = originals.contactCount;
+    Lead.countDocuments = originals.leadCount;
+  }
+});
