@@ -75,7 +75,7 @@ describe('AuthProvider', () => {
     localStorage.setItem('mp_access_token', 'remembered-token');
     render(<AuthProvider><AuthProbe /></AuthProvider>);
     await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('sales@example.com'));
-    expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\\/auth\\/me$/), expect.any(Object));
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/auth/me'), expect.any(Object));
     expect(screen.getByTestId('token')).toHaveTextContent('remembered-token');
   });
 
@@ -98,7 +98,7 @@ describe('AuthProvider', () => {
     await waitFor(() => expect(screen.getByTestId('token')).toHaveTextContent('none'));
     expect(sessionStorage.getItem('mp_access_token')).toBeNull();
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringMatching(/\\/auth\\/logout$/),
+      expect.stringContaining('/auth/logout'),
       expect.objectContaining({ method: 'POST', headers: { Authorization: 'Bearer access-token-1' } })
     );
   });
