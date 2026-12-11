@@ -24,9 +24,6 @@ export default function Login({ onBack, onRequestAccess, onForgotPassword, requi
   }
 
   const admin = requiredRole === 'Admin';
-  function handleGoogleSignIn() {
-    setError('Google sign-in is not connected yet. Use your MarketPulse email and password, or ask the administrator to configure Google OAuth.');
-  }
 
   return <main className="login-screen auth-v2">
     <section className="login-brand-panel auth-brand-v2">
@@ -51,7 +48,6 @@ export default function Login({ onBack, onRequestAccess, onForgotPassword, requi
         <span className="form-eyebrow">{admin ? 'RESTRICTED ADMIN ACCESS' : 'YOUR WORKSPACE AWAITS'}</span>
         <h2>Log in</h2>
         <p className="form-subtitle">{admin ? 'Sign in with your authorised administrator account.' : 'Welcome back. Sign in to continue to MarketPulse.'}</p>
-        {!admin && <><button type="button" className="google-signin-button" onClick={handleGoogleSignIn}><span className="google-g" aria-hidden="true">G</span>Continue with Google</button><div className="login-divider"><span>or</span></div></>}
         <form onSubmit={handleSubmit} className="auth-form">
           <label htmlFor="email">Email address</label>
           <div className="field-wrap"><Mail size={17}/><input id="email" type="email" autoComplete="username" placeholder="Enter your email address" value={email} onChange={e=>setEmail(e.target.value)} required/></div>
