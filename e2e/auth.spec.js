@@ -74,7 +74,8 @@ test('Team members can request an account, but it stays inactive until admin app
   await expect(page.getByRole('heading', { name: 'Get started with MarketPulse' })).toBeVisible();
   await page.getByLabel('Full name').fill('Pending E2E Member');
   await page.getByLabel('Work email').fill('pending-e2e@marketpulse.test');
-  await page.getByLabel('Create password').fill(workerPassword);\n  await page.getByLabel('Confirm password').fill(workerPassword);
+  await page.getByLabel('Create password').fill(workerPassword);
+  await page.getByLabel('Confirm password').fill(workerPassword);
   await page.getByRole('button', { name: 'Submit access request' }).click();
 
   await expect(page.getByRole('status')).toContainText('administrator must approve');
