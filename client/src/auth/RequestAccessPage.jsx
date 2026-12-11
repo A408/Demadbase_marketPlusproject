@@ -19,6 +19,11 @@ export default function RequestAccessPage({ onBack, onSignIn }) {
     setBusy(true);
     try {
       const result = await apiRequest('/auth/request-access', { method: 'POST', body: JSON.stringify({ name: form.name, email: form.email, password: form.password }) });
+      if (result.data.accessToken && result.data.user) {
+        localStorage.setItem('mp_access_token', result.data.accessToken);
+        window.location.assign('/login?registered=1');
+        return;
+      }
       setSuccess(result.data.message);
       setForm({ name: '', email: '', password: '', confirmPassword: '' });
     } catch (requestError) { setError(requestError.message); }
@@ -33,8 +38,8 @@ export default function RequestAccessPage({ onBack, onSignIn }) {
         <h1>Make your next<br/><em>move count.</em></h1>
         <p>Join your team’s revenue workspace and bring account intelligence, signals and collaboration together.</p>
         <div className="auth-feature-stack">
-          <div><span><CheckCircle2 size={17}/></span><section><strong>Simple onboarding</strong><small>Send one request and your admin will review it.</small></section></div>
-          <div><span><ShieldCheck size={17}/></span><section><strong>Approval protected</strong><small>Team access is activated by an administrator.</small></section></div>
+          <div><span><CheckCircle2 size={17}/></span><section><strong>Simple onboarding</strong><small>Create your account and start using the team workspace right away.</small></section></div>
+          <div><span><ShieldCheck size={17}/></span><section><strong>Role protected</strong><small>Team access is activated by an administrator.</small></section></div>
         </div>
       </div>
       <span className="login-copyright">MARKETPULSE · ROLE-BASED ACCESS</span>
@@ -43,9 +48,9 @@ export default function RequestAccessPage({ onBack, onSignIn }) {
       <div className="login-form-wrap">
         <div className="mobile-login-brand"><span className="brand-mark">M</span> MarketPulse</div>
         <button type="button" className="back-to-site" onClick={onBack}><ArrowLeft size={14}/> Back to website</button>
-        <span className="form-eyebrow">CREATE YOUR TEAM REQUEST</span>
+        <span className="form-eyebrow">CREATE YOUR ACCOUNT</span>
         <h2>Get started with MarketPulse</h2>
-        <p className="form-subtitle">Create your request. An administrator will approve your account before your first sign-in.</p>
+        <p className="form-subtitle">Register with your work email and create your password. You will be signed in automatically.</p>
         <form onSubmit={submit} className="auth-form">
           <label htmlFor="request-name">Full name</label>
           <div className="field-wrap"><UserRound size={17}/><input id="request-name" autoComplete="name" minLength={2} maxLength={100} placeholder="Your full name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required/></div>
@@ -58,9 +63,9 @@ export default function RequestAccessPage({ onBack, onSignIn }) {
           <div className="field-wrap"><LockKeyhole size={17}/><input id="request-confirm-password" type={showConfirm?'text':'password'} autoComplete="new-password" minLength={8} maxLength={128} placeholder="Enter your password again" value={form.confirmPassword} onChange={e=>setForm({...form,confirmPassword:e.target.value})} required/><button type="button" className="password-toggle" onClick={()=>setShowConfirm(v=>!v)} aria-label={showConfirm?'Hide confirmation password':'Show confirmation password'}>{showConfirm?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
           {error && <div className="login-error" role="alert">{error}</div>}
           {success && <div className="request-access-success" role="status">{success}</div>}
-          <button className="sign-in-button" type="submit" disabled={busy}>{busy?'Submitting request…':'Request team access'}<ArrowRight size={17}/></button>
+          <button className="sign-in-button" type="submit" disabled={busy}>{busy?'Creating account…':'Create account'}<ArrowRight size={17}/></button>
         </form>
-        <div className="login-security"><ShieldCheck size={15}/> Your account remains inactive until approved.</div>
+        <div className="login-security"><ShieldCheck size={15}/> Your account is protected by role-based access.</div>
         <small className="login-help">Already have an account? <button type="button" className="login-inline-link" onClick={onSignIn}>Sign in</button>.</small>
       </div>
     </section>
