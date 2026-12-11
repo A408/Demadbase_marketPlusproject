@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Activity, Building2, ChartNoAxesCombined, Crosshair, Layers3, ShieldCheck, Target, Users, Zap, Play, Pause, TrendingUp, MousePointer2 } from 'lucide-react';
+import { ArrowRight, Activity, Building2, ChartNoAxesCombined, Crosshair, Layers3, ShieldCheck, Target, Users, Zap, Play, Pause, TrendingUp, MousePointer2, LockKeyhole, UserRound } from 'lucide-react';
 import './landing-page.css';
+import { apiRequest } from '../services/api.js';
 
 const capabilities = [
   { icon: Building2, title: 'Account intelligence', text: 'Keep company context, ownership and relationship history in one dependable view.' },
@@ -41,7 +42,7 @@ function ProductTour() {
         <button className="tour-play" onClick={() => setPlaying(value => !value)} aria-pressed={playing}>
           {playing ? <Pause size={15}/> : <Play size={15}/>} {playing ? 'Pause tour' : 'Play product tour'}
         </button>
-        <span>{String(step + 1).padStart(2, '0')} / 03 · {active.label}</span>
+        <span>{String(step + 1).padStart(2, '0')} / 04 · {active.label}</span>
       </div>
       <div className="tour-step-tabs" role="group" aria-label="Product tour chapters">
         {tourSteps.map((item, index) => <button key={item.label} className={step === index ? 'active' : ''} onClick={() => { setStep(index); setPlaying(false); }} aria-pressed={step === index}><span>0{index + 1}</span>{item.label}</button>)}
@@ -51,7 +52,7 @@ function ProductTour() {
       <div className="tour-window-bar"><div><i/><i/><i/></div><span>MARKETPULSE / WORKSPACE</span><span className="tour-window-live">PRODUCT TOUR</span></div>
       {active.label === 'Sign in' ? <div className="tour-login-screen">
         <div className="tour-login-browser"><span>● ● ●</span><strong>marketpulse-client.vercel.app/login</strong><small>SECURE TEAM PORTAL</small></div>
-        <div className="tour-login-card"><div className="tour-login-brand"><span>M</span><b>MarketPulse</b></div><small>WELCOME BACK</small><h3>Sign in to your workspace</h3><label>WORK EMAIL / USER ID</label><div className="tour-login-field">team.demo@example.test</div><label>PASSWORD</label><div className="tour-login-field">DemoOnly!2026 <span>DEMO</span></div><div className="tour-login-submit">Sign in <ArrowRight size={12}/></div><p>Sample credentials only · not a live account</p></div>
+        <div className="tour-login-card"><div className="tour-login-brand"><span>M</span><b>MarketPulse</b></div><small>WELCOME BACK</small><h3>Sign in to your workspace</h3><label>WORK EMAIL / USER ID</label><div className="tour-login-field">team.demo@example.test</div><label>PASSWORD</label><div className="tour-login-field">•••••••••••• <span>DEMO</span></div><div className="tour-login-submit">Sign in <ArrowRight size={12}/></div><p>Sample credentials only · not a live account</p></div>
         <div className="tour-login-admin-note"><ShieldCheck size={13}/> Admins sign in separately at <b>/admin</b></div>
       </div> : <div className="tour-app">
         <aside className="tour-sidebar" aria-hidden="true"><div className="tour-mini-brand">M</div><span className="tour-side-active"><Layers3 size={14}/></span><span><Users size={14}/></span><span><Target size={14}/></span><span><ChartNoAxesCombined size={14}/></span></aside>
@@ -79,10 +80,11 @@ function AccessWalkthrough() {
     <div className="access-cards">
       <article className="access-card">
         <div className="access-card-top"><span className="access-icon"><Users size={18}/></span><span className="access-tag">TEAM WORKSPACE</span></div>
-        <h3>Visitor & team sign in</h3>
+        <h3>Team member sign in</h3>
         <p>For invited sales and marketing team members.</p>
         <code>marketpulse-client.vercel.app/login</code>
-        <div className="access-demo-fields"><span>EMAIL / USER ID</span><strong>team.demo@example.test</strong><span>PASSWORD</span><strong>DemoOnly!2026 · sample only</strong></div>
+        <div className="access-demo-fields"><span>ACCOUNT TYPE</span><strong>Invited team member</strong><span>ACCOUNT SETUP</span><strong>Request access; an administrator approves it.</strong></div>
+        <a href="/register" className="access-link">Request team access <ArrowRight size={14}/></a>
         <a href="/login" className="access-link">Open team sign in <ArrowRight size={14}/></a>
       </article>
       <article className="access-card access-card-admin">
@@ -90,11 +92,56 @@ function AccessWalkthrough() {
         <h3>Administrator sign in</h3>
         <p>For authorised administrators managing users and settings.</p>
         <code>marketpulse-client.vercel.app/admin</code>
-        <div className="access-demo-fields"><span>ADMIN EMAIL / ID</span><strong>admin.demo@example.test</strong><span>PASSWORD</span><strong>AdminDemoOnly!2026 · sample only</strong></div>
+        <div className="access-demo-fields"><span>ACCOUNT TYPE</span><strong>Authorised administrator</strong><span>ACCOUNT SETUP</span><strong>Provisioned by the project owner.</strong></div>
         <a href="/admin" className="access-link">Open admin portal <ArrowRight size={14}/></a>
       </article>
     </div>
     <p className="access-security-note"><ShieldCheck size={14}/> Demo fields are visual examples only. Use your own issued credentials; admin access is checked against your account role.</p>
+  </section>;
+}
+
+
+function LandingRegistration() {
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  async function submit(event) {
+    event.preventDefault();
+    setError(''); setSuccess('');
+    if (form.password.length < 8) return setError('Your password must contain at least 8 characters.');
+    if (form.password !== form.confirmPassword) return setError('Your passwords do not match.');
+    setBusy(true);
+    try {
+      const result = await apiRequest('/auth/request-access', { method: 'POST', body: JSON.stringify({ name: form.name, email: form.email, password: form.password }) });
+      setSuccess(result.data.message);
+      setForm({ name: '', email: '', password: '', confirmPassword: '' });
+    } catch (requestError) { setError(requestError.message); }
+    finally { setBusy(false); }
+  }
+  return <section className="landing-register" id="register">
+    <div className="landing-register-copy">
+      <span className="public-eyebrow"><span/> GET STARTED WITH MARKETPULSE</span>
+      <h2>Your team’s next move<br/><em>starts right here.</em></h2>
+      <p>Create your team access request in less than a minute. An administrator reviews and activates every new account before sign-in.</p>
+      <div className="landing-register-points"><span><ShieldCheck size={16}/> Admin-approved access</span><span><LockKeyhole size={16}/> Password protected</span><span><Users size={16}/> Built for sales and marketing teams</span></div>
+    </div>
+    <form className="landing-register-card" onSubmit={submit}>
+      <div className="landing-register-heading"><span className="landing-register-icon"><UserRound size={18}/></span><div><h3>Create your account</h3><p>Request access to your team workspace.</p></div></div>
+      <label htmlFor="landing-name">Full name</label>
+      <input id="landing-name" autoComplete="name" minLength={2} maxLength={100} placeholder="Your full name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required/>
+      <label htmlFor="landing-email">Work email</label>
+      <input id="landing-email" type="email" autoComplete="email" placeholder="you@company.com" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} required/>
+      <label htmlFor="landing-password">Password</label>
+      <div className="landing-password-wrap"><input id="landing-password" type={showPassword?'text':'password'} autoComplete="new-password" minLength={8} maxLength={128} placeholder="At least 8 characters" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} required/><button type="button" onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Hide':'Show'}</button></div>
+      <label htmlFor="landing-confirm-password">Confirm password</label>
+      <input id="landing-confirm-password" type={showPassword?'text':'password'} autoComplete="new-password" minLength={8} maxLength={128} placeholder="Enter password again" value={form.confirmPassword} onChange={e=>setForm({...form,confirmPassword:e.target.value})} required/>
+      {error && <div className="landing-register-error" role="alert">{error}</div>}
+      {success && <div className="landing-register-success" role="status">{success}</div>}
+      <button className="landing-register-submit" type="submit" disabled={busy}>{busy?'Submitting request…':'Create account'} <ArrowRight size={16}/></button>
+      <small>Already have an account? <a href="/login">Sign in</a>. Admin access is provisioned separately.</small>
+    </form>
   </section>;
 }
 
@@ -103,18 +150,18 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
     <header className="public-nav">
       <a className="public-brand" href="#top" aria-label="MarketPulse home"><span className="public-brand-mark">M</span><span>MarketPulse<small>REVENUE INTELLIGENCE</small></span></a>
       <nav aria-label="Main navigation"><a href="#platform">Platform</a><a href="#tour">Product tour</a><a href="#workflow">How it works</a></nav>
-      <div className="public-nav-actions"><button className="public-signin" onClick={onSignIn}>Team sign in <ArrowRight size={15}/></button><button className="public-admin-link" onClick={onAdminSignIn}>Admin</button></div>
+      <div className="public-nav-actions"><a className="public-admin-link" href="#register">Create account</a><button className="public-signin" onClick={onSignIn}>Team sign in <ArrowRight size={15}/></button><button className="public-admin-link" onClick={onAdminSignIn}>Admin</button></div>
     </header>
     <section className="public-hero" id="top">
       <div className="public-hero-copy">
         <span className="public-eyebrow"><span/> B2B SALES & MARKETING INTELLIGENCE</span>
         <h1>Good decisions<br/>start with <em>the full picture.</em></h1>
         <p>MarketPulse gives sales and marketing teams one clear view of accounts, leads and campaign activity — so the next move is easier to see.</p>
-        <div className="public-hero-actions"><button onClick={onSignIn} className="public-primary">Open your workspace <ArrowRight size={17}/></button><a href="#tour" className="public-text-link">Take the product tour <span>↗</span></a></div>
+        <div className="public-hero-actions"><a href="#register" className="public-primary">Create your account <ArrowRight size={17}/></a><button onClick={onSignIn} className="public-text-link">Already a member? Sign in <span>↗</span></button></div>
         <div className="public-trust-note"><ShieldCheck size={16}/> One workspace. Clear ownership. Role-based access.</div>
       </div>
       <div className="public-product-card" aria-label="Illustrative MarketPulse workspace preview">
-        <div className="preview-top"><div><span className="preview-dot"/> LIVE WORKSPACE CONCEPT</div><span>MP / 01</span></div>
+        <div className="preview-top"><div><span className="preview-dot"/> PRODUCT PREVIEW</div><span>MP / 01</span></div>
         <div className="preview-heading"><div><small>YOUR REVENUE OVERVIEW</small><strong>Accounts worth a closer look</strong></div><span className="preview-icon"><Layers3 size={19}/></span></div>
         <div className="preview-tabs"><span className="selected">Accounts</span><span>Leads</span><span>Signals</span><span>Campaigns</span></div>
         <div className="preview-row preview-row-head"><span>ACCOUNT</span><span>OWNER</span><span>STATUS</span></div>
@@ -125,7 +172,7 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
       </div>
     </section>
     <div className="public-proof-strip" aria-label="Platform principles"><div><strong>01 / Context</strong><span>Shared account history</span></div><div><strong>02 / Focus</strong><span>Prioritised next steps</span></div><div><strong>03 / Momentum</strong><span>Connected team activity</span></div></div>
-    <ProductTour/><AccessWalkthrough/>
+    <LandingRegistration/><ProductTour/><AccessWalkthrough/>
     <section className="public-capabilities" id="platform">
       <div className="public-section-intro"><span className="public-eyebrow">THE PLATFORM / WHAT'S INSIDE</span><h2>Everything connected.<br/><em>Nothing buried.</em></h2><p>Keep the essential parts of your B2B revenue workflow close at hand, with a workspace shaped around the way teams actually work.</p></div>
       <div className="public-feature-grid">{capabilities.map(({icon:Icon,title,text}, index)=><article className="public-feature" key={title}><span className="feature-index">0{index + 1}</span><span className="public-feature-icon"><Icon size={19}/></span><h3>{title}</h3><p>{text}</p></article>)}</div>

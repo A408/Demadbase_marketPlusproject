@@ -9,7 +9,10 @@ const env = {
   JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET || 'local-e2e-only-secret-change-before-production-123456789',
   ADMIN_NAME: process.env.ADMIN_NAME || 'MarketPulse E2E Admin',
   ADMIN_EMAIL: process.env.ADMIN_EMAIL || 'e2e-admin@marketpulse.test',
-  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'E2E-Admin-Password-2026!'
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'E2E-Admin-Password-2026!',
+  WORKER_NAME: process.env.WORKER_NAME || 'MarketPulse E2E Worker',
+  WORKER_EMAIL: process.env.WORKER_EMAIL || 'e2e-worker@marketpulse.test',
+  WORKER_PASSWORD: process.env.WORKER_PASSWORD || 'E2E-Worker-Password-2026!'
 };
 
 function run(command, args) {
