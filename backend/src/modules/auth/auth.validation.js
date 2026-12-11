@@ -29,3 +29,9 @@ export const changePasswordSchema = z.object({
   message: 'New password must be different from the current password',
   path: ['newPassword']
 });
+
+export const forgotPasswordSchema = z.object({ email: normalizedEmail });
+export const resetPasswordSchema = z.object({
+  token: z.string().min(40).max(200),
+  newPassword: z.string().min(12).max(128)
+});
