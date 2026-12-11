@@ -15,9 +15,9 @@ test('Admin can sign in, access protected workspace navigation and sign out', as
   await page.getByRole('button', { name: 'Sign In' }).click();
 
   await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Accounts' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Accounts' }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Users', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Campaigns' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Campaigns' }).first()).toBeVisible();
 
   await page.getByTitle('Sign out').click();
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
