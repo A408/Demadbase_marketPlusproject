@@ -37,15 +37,15 @@ Roles: Admin, Sales Manager, Sales Representative and Marketing Manager. All per
 
 ## Technology
 
-MongoDB, Node.js, Express, React, Vite, Mongoose, JWT authentication, bcrypt password hashing, Zod validation and Socket.IO for authenticated private notification delivery. The AI Copilot calls Vercel AI Gateway from the backend using Node's built-in fetch.
+MongoDB, Node.js, Express, React, Vite, Mongoose, JWT authentication, bcrypt password hashing, Zod validation and Socket.IO for authenticated private notification delivery. The AI Copilot calls an OpenAI-compatible provider from the backend using Node's built-in fetch.
 
 ## Local development
 
-Requirements: Node.js 22 and MongoDB 7+ (local or Atlas).
+Requirements: Node.js 22 and MongoDB 7+ (local, Docker, or Atlas).
 
 1. Copy `backend/.env.example` to `backend/.env` and configure values.
-2. Install the exact dependency tree from the repository root: `npm ci`.
-3. Run all three applications: `npm run dev`.
+2. Start MongoDB with `npm run db:up` (Docker Desktop), start your local MongoDB service, or configure Atlas. See [Local MongoDB setup](docs/LOCAL-MONGODB-SETUP.md).\n3. Install the exact dependency tree from the repository root: `npm ci`.
+4. Run all three applications: `npm run dev`.
 4. Create the first administrator with `npm --workspace backend run admin:create` after setting `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `MONGODB_URI`.
 5. To enable AI locally, set `AI_GATEWAY_API_KEY` in `backend/.env`. Keep it server-side and never use a `VITE_` prefix.
 
@@ -54,6 +54,7 @@ Useful root scripts:
 - `npm run dev:backend`
 - `npm run dev:client`
 - `npm run dev:demo`
+- `npm run db:up` / `npm run db:down`
 - `npm test`
 - `npm run build`
 
@@ -67,9 +68,9 @@ The backend assigns homepage +5, product +10, pricing +20, brochure +15, contact
 
 ## Development status
 
-Core feature implementations for the main business modules are present on `main`. The AI Copilot implementation is being delivered separately behind a feature pull request and requires an AI Gateway key before live inference can be enabled.
+Core feature implementations for the main business modules are present on `main`. The AI Copilot is available as a role-scoped, read-only workspace feature. Live inference requires a provider API key configured only in the backend environment.
 
-The core modules, MongoDB-backed integration tests, React component tests and Playwright browser tests are implemented and run in CI. The latest audited dependency lockfile has zero reported vulnerabilities. The platform is **not yet production-ready**: the frontend Vercel project has been linked but no deployment has been created; the persistent backend host, managed production database, secrets and production smoke test remain to be configured. Multi-instance scheduling/rate limiting, centralized observability, backups and rollback procedures also need operational verification. See [implementation status](docs/IMPLEMENTATION-STATUS.md) and the [production deployment runbook](docs/PRODUCTION-DEPLOYMENT.md).
+The core modules, MongoDB-backed integration tests, React component tests and Playwright browser tests are implemented and run in CI. The latest audited dependency lockfile has zero reported vulnerabilities. Production deployment is configured separately; see the production deployment runbook for current hosting, secret, monitoring and rollback requirements. Multi-instance scheduling/rate limiting, centralized observability, backups and rollback procedures also need operational verification. See [implementation status](docs/IMPLEMENTATION-STATUS.md) and the [production deployment runbook](docs/PRODUCTION-DEPLOYMENT.md).
 
 ## Security and privacy
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog, Sparkles } from 'lucide-react';
+import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, ShieldCheck, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog, Sparkles } from 'lucide-react';
 import { useAuth } from './auth/AuthContext.jsx';
 import Login from './auth/Login.jsx';
 import AccountsPage from './features/AccountsPage.jsx';
@@ -15,11 +15,13 @@ import AnalyticsPage from './features/AnalyticsPage.jsx';
 import AICopilotPage from './features/AICopilotPage.jsx';
 import LandingPage from './features/LandingPage.jsx';
 import SettingsPage from './features/SettingsPage.jsx';
+import AdminDashboardPage from './features/AdminDashboardPage.jsx';
 import RequestAccessPage from './auth/RequestAccessPage.jsx';
 import ForgotPasswordPage from './auth/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './auth/ResetPasswordPage.jsx';
 
 const navigation = [
+  { label:'Admin Dashboard', icon:ShieldCheck, roles:['Admin'] },
   { label:'Overview', icon:LayoutDashboard, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Accounts', icon:Building2, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Contacts', icon:UserRound, roles:['Admin','Sales Manager','Sales Representative'] },
@@ -34,12 +36,13 @@ const navigation = [
 
 function Dashboard(){
  const {user,token,logout}=useAuth();
- const [activePage,setActivePage]=useState('Overview');
+ const [activePage,setActivePage]=useState(user.role==='Admin'?'Admin Dashboard':'Overview');
  const date=new Intl.DateTimeFormat('en-IN',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date());
  const initials=user.name.split(' ').map(p=>p[0]).slice(0,2).join('').toUpperCase();
  const items=navigation.filter(item=>item.roles.includes(user.role));
  let content;
- if(activePage==='Overview')content=<OverviewPage token={token}/>;
+ if(activePage==='Admin Dashboard')content=<AdminDashboardPage token={token} onNavigate={setActivePage}/>;
+ else if(activePage==='Overview')content=<OverviewPage token={token}/>;
  else if(activePage==='Accounts')content=<AccountsPage token={token}/>;
  else if(activePage==='Contacts')content=<ContactsPage token={token}/>;
  else if(activePage==='Leads')content=<LeadsPage token={token}/>;
@@ -51,7 +54,7 @@ function Dashboard(){
  else if(activePage==='Settings')content=<SettingsPage token={token} user={user} onPasswordChanged={logout}/>;
  else content=<TasksPage token={token}/>;
  return <div className="app-shell"><aside className="sidebar"><div className="brand-mark">M</div><div className="brand-name">MarketPulse<span>REVENUE INTELLIGENCE</span></div><div className="workspace-label">WORKSPACE</div><nav>{items.map(({label,icon:Icon})=><button type="button" className={activePage===label?'nav-link active':'nav-link'} onClick={()=>setActivePage(label)} key={label}><Icon size={18}/>{label}</button>)}</nav><div className="sidebar-bottom"><button type="button" className="nav-link settings-nav-button" onClick={()=>setActivePage('Settings')}><Settings size={18}/>Settings</button><a className="nav-link" href="#"><CircleHelp size={18}/>Help center</a></div></aside>
- <main className="main-area"><header className="topbar"><div><span className="eyebrow">{date.toUpperCase()}</span><h1>{activePage==='Overview'?'Good morning, '+user.name.split(' ')[0]:activePage}</h1></div><div className="topbar-actions"><NotificationBell token={token}/><div className="user-chip"><div className="avatar">{initials}</div><div>{user.name}<small>{user.role}</small></div></div><button className="logout-button" onClick={logout} title="Sign out"><LogOut size={17}/></button></div></header>{content}<footer>MarketPulse <span>Built for smarter B2B growth.</span></footer></main></div>;
+ <main className="main-area"><header className="topbar"><div><span className="eyebrow">{date.toUpperCase()}</span><h1>{['Overview','Admin Dashboard'].includes(activePage)?'Good morning, '+user.name.split(' ')[0]:activePage}</h1></div><div className="topbar-actions"><NotificationBell token={token}/><div className="user-chip"><div className="avatar">{initials}</div><div>{user.name}<small>{user.role}</small></div></div><button className="logout-button" onClick={logout} title="Sign out"><LogOut size={17}/></button></div></header>{content}<footer>MarketPulse <span>Built for smarter B2B growth.</span></footer></main></div>;
 }
 
 function PortalAccessNotice({ onBack, onSignOut }) {
