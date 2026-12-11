@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
   async function login(email, password, requiredRole, rememberMe = false) {
     const response = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password, rememberMe })
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error?.message || 'Unable to sign in');
