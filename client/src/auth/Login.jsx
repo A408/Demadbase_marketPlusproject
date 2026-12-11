@@ -53,7 +53,7 @@ export default function Login({ onBack, onRequestAccess, onForgotPassword, requi
         <p className="form-subtitle">{admin ? 'Sign in with your authorised administrator account.' : 'Welcome back. Sign in to continue to MarketPulse.'}</p>
         {!admin && <><button type="button" className="google-signin-button" onClick={handleGoogleSignIn}><span className="google-g" aria-hidden="true">G</span>Continue with Google</button><div className="login-divider"><span>or</span></div></>}
         <form onSubmit={handleSubmit} className="auth-form">
-          <label htmlFor="email">Username or Email</label>
+          <label htmlFor="email">Email address</label>
           <div className="field-wrap"><Mail size={17}/><input id="email" type="email" autoComplete="username" placeholder="Enter your email address" value={email} onChange={e=>setEmail(e.target.value)} required/></div>
           <div className="auth-label-row"><label htmlFor="password">Password</label>{onForgotPassword && <button type="button" className="auth-text-link" onClick={()=>onForgotPassword(email)}>Forgot password?</button>}</div>
           <div className="field-wrap"><LockKeyhole size={17}/><input id="password" type={showPassword?'text':'password'} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
