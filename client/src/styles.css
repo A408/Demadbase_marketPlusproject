@@ -319,3 +319,11 @@ body{background:var(--mp-canvas);color:var(--mp-ink)}
 .auth-form-v2 .request-access-success{border-radius:10px;font-size:11px}
 @media(max-width:850px){.auth-v2{grid-template-columns:1fr}.auth-brand-v2{min-height:auto;padding:24px 25px 26px}.auth-brand-v2 .login-message{margin:30px 0 0}.auth-brand-v2 .login-message h1{font-size:38px}.auth-brand-v2 .login-message p{font-size:12px}.auth-brand-v2 .login-copyright{display:none}.auth-feature-stack{display:none}.auth-brand-v2 .login-visual{display:none}.auth-form-v2{min-height:auto;padding:34px 24px 45px}.auth-form-v2 .back-to-site{margin-bottom:24px}.mobile-login-brand{display:flex;align-items:center;gap:9px;font-weight:800;color:#1d4939;margin-bottom:24px}.mobile-login-brand .brand-mark{margin:0;width:30px;height:30px;font-size:16px}}
 @media(max-width:480px){.auth-form-v2{padding:28px 20px 38px}.auth-form-v2 h2{font-size:28px}.auth-brand-v2 .login-message h1{font-size:34px}.auth-form-v2 .login-form-wrap{width:100%}}
+
+.settings-password-input{display:flex;align-items:center;border:1px solid #dfe4ed;border-radius:9px;background:#fff;overflow:hidden}
+.settings-password-input:focus-within{border-color:#16a987;box-shadow:0 0 0 3px #16a98718}
+.settings-password-input input{border:0!important;box-shadow:none!important;min-width:0;flex:1}
+.settings-password-input button{width:42px;height:40px;border:0;background:transparent;color:#809087;display:grid;place-items:center;cursor:pointer}
+.settings-password-input button:hover{color:#087a67}
+.settings-password-form .password-strength{max-width:520px;margin-top:-7px}
+.settings-password-form .password-strength small{font-size:10px}
