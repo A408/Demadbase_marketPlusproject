@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Bot, Send, Sparkles, RefreshCw, ShieldCheck, UserRound } from 'lucide-react';
 import { apiRequest } from '../services/api.js';
 
@@ -15,6 +15,19 @@ export default function AICopilotPage({ token }) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [aiStatus, setAiStatus] = useState({ state: 'checking', configured: false, provider: '', model: '' });
+
+  useEffect(() => {
+    let active = true;
+    apiRequest('/ai/status', { token })
+      .then((result) => {
+        if (active) setAiStatus({ state: 'checked', ...result.data });
+      })
+      .catch(() => {
+        if (active) setAiStatus({ state: 'error', configured: false, provider: '', model: '' });
+      });
+    return () => { active = false; };
+  }, [token]);
 
   async function sendQuestion(value = question) {
     const trimmed = value.trim();
@@ -58,6 +71,9 @@ export default function AICopilotPage({ token }) {
       </div>
 
       <div className="ai-assurance"><ShieldCheck size={16}/><span>Read-only assistant · Role-scoped data · No CRM records are changed</span></div>
+      {aiStatus.configured && <p className="ai-status-note">{aiStatus.provider} · {aiStatus.model}. Send a question to verify live provider connectivity.</p>}
+      {aiStatus.state === "checked" && !aiStatus.configured && <div className="ai-inline-error" role="status">The AI provider key is not configured on the backend. Add the key to Railway backend variables.</div>}
+      {aiStatus.state === "error" && <div className="ai-inline-error" role="status">Could not check AI configuration. The API may be unavailable; try again later.</div>}
 
       <div className="ai-chat-panel">
         <div className="ai-chat-header"><div className="ai-avatar"><Bot size={19}/></div><div><strong>MarketPulse Copilot</strong><small>Business intelligence assistant</small></div><span className="ai-online">Secure · read-only</span></div>
