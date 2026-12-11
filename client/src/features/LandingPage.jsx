@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Activity, Building2, ChartNoAxesCombined, Crosshair, Layers3, ShieldCheck, Target, Users, Zap, Play, Pause, TrendingUp, MousePointer2 } from 'lucide-react';
 import './landing-page.css';
+import { apiRequest } from '../services/api.js';
 
 const capabilities = [
   { icon: Building2, title: 'Account intelligence', text: 'Keep company context, ownership and relationship history in one dependable view.' },
@@ -99,19 +100,64 @@ function AccessWalkthrough() {
   </section>;
 }
 
+
+function LandingRegistration() {
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  async function submit(event) {
+    event.preventDefault();
+    setError(''); setSuccess('');
+    if (form.password.length < 8) return setError('Your password must contain at least 8 characters.');
+    if (form.password !== form.confirmPassword) return setError('Your passwords do not match.');
+    setBusy(true);
+    try {
+      const result = await apiRequest('/auth/request-access', { method: 'POST', body: JSON.stringify({ name: form.name, email: form.email, password: form.password }) });
+      setSuccess(result.data.message);
+      setForm({ name: '', email: '', password: '', confirmPassword: '' });
+    } catch (requestError) { setError(requestError.message); }
+    finally { setBusy(false); }
+  }
+  return <section className="landing-register" id="register">
+    <div className="landing-register-copy">
+      <span className="public-eyebrow"><span/> GET STARTED WITH MARKETPULSE</span>
+      <h2>Your team’s next move<br/><em>starts right here.</em></h2>
+      <p>Create your team access request in less than a minute. An administrator reviews and activates every new account before sign-in.</p>
+      <div className="landing-register-points"><span><ShieldCheck size={16}/> Admin-approved access</span><span><LockKeyhole size={16}/> Password protected</span><span><Users size={16}/> Built for sales and marketing teams</span></div>
+    </div>
+    <form className="landing-register-card" onSubmit={submit}>
+      <div className="landing-register-heading"><span className="landing-register-icon"><UserRound size={18}/></span><div><h3>Create your account</h3><p>Request access to your team workspace.</p></div></div>
+      <label htmlFor="landing-name">Full name</label>
+      <input id="landing-name" autoComplete="name" minLength={2} maxLength={100} placeholder="Your full name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required/>
+      <label htmlFor="landing-email">Work email</label>
+      <input id="landing-email" type="email" autoComplete="email" placeholder="you@company.com" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} required/>
+      <label htmlFor="landing-password">Password</label>
+      <div className="landing-password-wrap"><input id="landing-password" type={showPassword?'text':'password'} autoComplete="new-password" minLength={8} maxLength={128} placeholder="At least 8 characters" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} required/><button type="button" onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Hide':'Show'}</button></div>
+      <label htmlFor="landing-confirm-password">Confirm password</label>
+      <input id="landing-confirm-password" type={showPassword?'text':'password'} autoComplete="new-password" minLength={8} maxLength={128} placeholder="Enter password again" value={form.confirmPassword} onChange={e=>setForm({...form,confirmPassword:e.target.value})} required/>
+      {error && <div className="landing-register-error" role="alert">{error}</div>}
+      {success && <div className="landing-register-success" role="status">{success}</div>}
+      <button className="landing-register-submit" type="submit" disabled={busy}>{busy?'Submitting request…':'Create account'} <ArrowRight size={16}/></button>
+      <small>Already have an account? <a href="/login">Sign in</a>. Admin access is provisioned separately.</small>
+    </form>
+  </section>;
+}
+
 export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.location.assign('/admin'); } }) {
   return <main className="public-site">
     <header className="public-nav">
       <a className="public-brand" href="#top" aria-label="MarketPulse home"><span className="public-brand-mark">M</span><span>MarketPulse<small>REVENUE INTELLIGENCE</small></span></a>
       <nav aria-label="Main navigation"><a href="#platform">Platform</a><a href="#tour">Product tour</a><a href="#workflow">How it works</a></nav>
-      <div className="public-nav-actions"><button className="public-signin" onClick={onSignIn}>Team sign in <ArrowRight size={15}/></button><button className="public-admin-link" onClick={onAdminSignIn}>Admin</button></div>
+      <div className="public-nav-actions"><a className="public-admin-link" href="#register">Create account</a><button className="public-signin" onClick={onSignIn}>Team sign in <ArrowRight size={15}/></button><button className="public-admin-link" onClick={onAdminSignIn}>Admin</button></div>
     </header>
     <section className="public-hero" id="top">
       <div className="public-hero-copy">
         <span className="public-eyebrow"><span/> B2B SALES & MARKETING INTELLIGENCE</span>
         <h1>Good decisions<br/>start with <em>the full picture.</em></h1>
         <p>MarketPulse gives sales and marketing teams one clear view of accounts, leads and campaign activity — so the next move is easier to see.</p>
-        <div className="public-hero-actions"><button onClick={onSignIn} className="public-primary">Open your workspace <ArrowRight size={17}/></button><a href="#tour" className="public-text-link">Take the product tour <span>↗</span></a></div>
+        <div className="public-hero-actions"><a href="#register" className="public-primary">Create your account <ArrowRight size={17}/></a><button onClick={onSignIn} className="public-text-link">Already a member? Sign in <span>↗</span></button></div>
         <div className="public-trust-note"><ShieldCheck size={16}/> One workspace. Clear ownership. Role-based access.</div>
       </div>
       <div className="public-product-card" aria-label="Illustrative MarketPulse workspace preview">
@@ -126,7 +172,7 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
       </div>
     </section>
     <div className="public-proof-strip" aria-label="Platform principles"><div><strong>01 / Context</strong><span>Shared account history</span></div><div><strong>02 / Focus</strong><span>Prioritised next steps</span></div><div><strong>03 / Momentum</strong><span>Connected team activity</span></div></div>
-    <ProductTour/><AccessWalkthrough/>
+    <LandingRegistration/><ProductTour/><AccessWalkthrough/>
     <section className="public-capabilities" id="platform">
       <div className="public-section-intro"><span className="public-eyebrow">THE PLATFORM / WHAT'S INSIDE</span><h2>Everything connected.<br/><em>Nothing buried.</em></h2><p>Keep the essential parts of your B2B revenue workflow close at hand, with a workspace shaped around the way teams actually work.</p></div>
       <div className="public-feature-grid">{capabilities.map(({icon:Icon,title,text}, index)=><article className="public-feature" key={title}><span className="feature-index">0{index + 1}</span><span className="public-feature-icon"><Icon size={19}/></span><h3>{title}</h3><p>{text}</p></article>)}</div>
