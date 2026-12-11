@@ -14,6 +14,13 @@ const loginLimiter = rateLimit({
 });
 
 router.post('/login', loginLimiter, login);
+const requestAccessLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: { code: 'ACCESS_REQUEST_RATE_LIMIT', message: 'Too many access requests. Try again later.' } }
+});
 router.post('/request-access', requestAccessLimiter, requestAccess);
 router.post('/logout', authenticate, logout);
 router.patch('/password', authenticate, changePassword);
