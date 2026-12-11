@@ -5,6 +5,8 @@ const adminPassword = process.env.ADMIN_PASSWORD || 'E2E-Admin-Password-2026!';
 const workerEmail = process.env.WORKER_EMAIL || 'e2e-worker@marketpulse.test';
 const workerPassword = process.env.WORKER_PASSWORD || adminPassword;
 const updatedWorkerPassword = `${workerPassword}-updated`;
+const registrationEmail = `worker-registration-${Date.now()}@marketpulse.test`;
+const registrationPassword = workerPassword;
 
 test('Admin can sign in, access protected workspace navigation and sign out', async ({ page }) => {
   await page.goto('/admin');
@@ -15,9 +17,10 @@ test('Admin can sign in, access protected workspace navigation and sign out', as
   await page.getByRole('button', { name: 'Sign In' }).click();
 
   await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Accounts' }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Users', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Campaigns' }).first()).toBeVisible();
+  const sidebar = page.locator('.sidebar nav');
+  await expect(sidebar.getByRole('button', { name: 'Accounts', exact: true })).toBeVisible();
+  await expect(sidebar.getByRole('button', { name: 'Users', exact: true })).toBeVisible();
+  await expect(sidebar.getByRole('button', { name: 'Campaigns', exact: true })).toBeVisible();
 
   await page.getByTitle('Sign out').click();
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
@@ -69,21 +72,36 @@ test('Admin can create a team account from the admin workspace', async ({ page }
   await expect(page.getByText('created-from-admin@marketpulse.test')).toBeVisible();
 });
 
-test('Landing page includes registration and team members can request an account, but it stays inactive until admin approval', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
-  await page.getByLabel('Full name').fill('Pending E2E Member');
-  await page.getByLabel('Work email').fill('pending-e2e@marketpulse.test');
-  await page.getByLabel('Password', { exact: true }).fill(workerPassword);
-  await page.getByLabel('Confirm password').fill(workerPassword);
+test('Worker can register, is activated and signed in, then can sign in again', async ({ page }) => {
+  await page.goto('/register');
+  await page.getByLabel('Full name').fill('New E2E Worker');
+  await page.getByLabel('Work email').fill(registrationEmail);
+  await page.getByLabel('Create password').fill(registrationPassword);
+  await page.getByLabel('Confirm password').fill(registrationPassword);
   await page.getByRole('button', { name: 'Create account' }).click();
 
-  await expect(page.getByRole('status')).toContainText('administrator must approve');
+  await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
+  await expect(page.locator('.user-chip')).toContainText('Sales Representative');
+  await expect(page.locator('.sidebar nav').getByRole('button', { name: 'Overview', exact: true })).toBeVisible();
+
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'This account belongs in a different portal.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+
+  await page.goto('/register');
+  await page.getByLabel('Full name').fill('Duplicate E2E Worker');
+  await page.getByLabel('Work email').fill(registrationEmail);
+  await page.getByLabel('Create password').fill(registrationPassword);
+  await page.getByLabel('Confirm password').fill(registrationPassword);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('alert')).toContainText('already exists');
+
   await page.goto('/login');
-  await page.getByLabel('Email address').fill('pending-e2e@marketpulse.test');
-  await page.getByLabel('Password', { exact: true }).fill(workerPassword);
+  await page.getByLabel('Email address').fill(registrationEmail);
+  await page.getByLabel('Password', { exact: true }).fill(registrationPassword);
   await page.getByRole('button', { name: 'Sign In' }).click();
-  await expect(page.getByRole('alert')).toContainText('Email or password is incorrect');
+  await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
+  await expect(page.locator('.user-chip')).toContainText('Sales Representative');
 });
 
 test('Worker can sign in and change their own password from Settings', async ({ page }) => {
