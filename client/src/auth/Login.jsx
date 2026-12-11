@@ -48,7 +48,7 @@ export default function Login({ onBack, onRequestAccess, onForgotPassword, requi
           <div className="auth-label-row"><label htmlFor="password">Password</label>{onForgotPassword && <button type="button" className="auth-text-link" onClick={()=>onForgotPassword(email)}>Forgot password?</button>}</div>
           <div className="field-wrap"><LockKeyhole size={17}/><input id="password" type={showPassword?'text':'password'} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
           {error&&<div className="login-error" role="alert">{error}</div>}
-          <button className="sign-in-button" type="submit" disabled={busy}>{busy?'Signing in…':'Sign in securely'}<ArrowRight size={17}/></button>
+          <button className="sign-in-button" type="submit" disabled={busy}>{busy?'Signing in…':'Sign in'}<ArrowRight size={17}/></button>
         </form>
         <div className="login-security"><ShieldCheck size={15}/> Protected sign-in · Your credentials stay private.</div>
         <small className="login-help">{admin ? 'Administrator access is restricted to authorised accounts.' : <>New to MarketPulse? <button type="button" className="login-inline-link" onClick={onRequestAccess}>Request team access</button></>}</small>
