@@ -6,8 +6,8 @@
   --paper: #f5f4ef;
   --white: #fffefa;
   --line: #dedfd6;
-  --accent: #c65d3b;
-  --accent-dark: #9e452b;
+  --accent: #3f7859;
+  --accent-dark: #2d5f43;
   --forest: #334c3f;
   color: var(--ink);
   background: var(--paper);
@@ -17,7 +17,7 @@
 .public-site * { box-sizing: border-box; }
 .public-site a { color: inherit; text-decoration: none; }
 .public-site button { font: inherit; }
-.public-site button:focus-visible, .public-site a:focus-visible { outline: 3px solid #c65d3b80; outline-offset: 4px; }
+.public-site button:focus-visible, .public-site a:focus-visible { outline: 3px solid #3f785980; outline-offset: 4px; }
 .public-nav {
   height: 82px; max-width: 1320px; margin: auto; padding: 0 42px;
   display: flex; align-items: center; justify-content: space-between;
@@ -47,7 +47,7 @@
 .public-trust-note { display: flex; align-items: center; gap: 9px; color: #7c857d; font-size: 10px; margin-top: 37px; }
 .public-trust-note svg { color: var(--forest); }
 .public-product-card { background: var(--white); border: 1px solid #dedfd6; padding: 22px 24px 17px; box-shadow: 15px 18px 0 #e6e4dc; animation: mpFloatIn .9s .12s both; position: relative; }
-.public-product-card:before { content: ''; position: absolute; width: 72px; height: 72px; border-top: 1px solid #c65d3b; border-right: 1px solid #c65d3b; right: -9px; top: -9px; pointer-events: none; }
+.public-product-card:before { content: ''; position: absolute; width: 72px; height: 72px; border-top: 1px solid #3f7859; border-right: 1px solid #3f7859; right: -9px; top: -9px; pointer-events: none; }
 .preview-top, .preview-heading, .preview-bottom { display: flex; justify-content: space-between; align-items: center; }
 .preview-top { color: #899087; font-size: 8px; font-weight: 700; letter-spacing: 1.2px; padding-bottom: 19px; border-bottom: 1px solid #e9e9e2; }
 .preview-top>div { display: flex; align-items: center; gap: 7px; }
