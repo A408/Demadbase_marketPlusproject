@@ -10,7 +10,7 @@ test('Admin can sign in, access protected workspace navigation and sign out', as
   await page.goto('/admin');
 
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
-  await page.getByLabel('Username or Email').fill(adminEmail);
+  await page.getByLabel('Email address').fill(adminEmail);
   await page.getByLabel('Password', { exact: true }).fill(adminPassword);
   await page.getByRole('button', { name: 'Sign In' }).click();
 
@@ -26,7 +26,7 @@ test('Admin can sign in, access protected workspace navigation and sign out', as
 test('invalid credentials do not open the protected workspace', async ({ page }) => {
   await page.goto('/login');
 
-  await page.getByLabel('Username or Email').fill('missing-user@marketpulse.test');
+  await page.getByLabel('Email address').fill('missing-user@marketpulse.test');
   await page.getByLabel('Password', { exact: true }).fill('Wrong-Password-123!');
   await page.getByRole('button', { name: 'Sign In' }).click();
 
@@ -38,7 +38,7 @@ test('invalid credentials do not open the protected workspace', async ({ page })
 test('Admin login through the team portal revokes the rejected server session', async ({ page }) => {
   await page.goto('/login');
 
-  await page.getByLabel('Username or Email').fill(adminEmail);
+  await page.getByLabel('Email address').fill(adminEmail);
   await page.getByLabel('Password', { exact: true }).fill(adminPassword);
   const logoutResponsePromise = page.waitForResponse((response) =>
     response.url().endsWith('/auth/logout') && response.request().method() === 'POST'
@@ -54,14 +54,14 @@ test('Admin login through the team portal revokes the rejected server session', 
 
 test('Admin can create a team account from the admin workspace', async ({ page }) => {
   await page.goto('/admin');
-  await page.getByLabel('Username or Email').fill(adminEmail);
+  await page.getByLabel('Email address').fill(adminEmail);
   await page.getByLabel('Password', { exact: true }).fill(adminPassword);
   await page.getByRole('button', { name: 'Sign In' }).click();
   await page.getByRole('button', { name: 'Users' }).click();
 
   await page.getByRole('button', { name: 'Add user' }).click();
   await page.getByLabel('Full name').fill('Created From Admin E2E');
-  await page.getByLabel('Username or Email').fill('created-from-admin@marketpulse.test');
+  await page.getByLabel('Email address').fill('created-from-admin@marketpulse.test');
   await page.getByLabel('Temporary password').fill(workerPassword);
   await page.getByLabel('Role').first().selectOption('Sales Representative');
   await page.getByRole('button', { name: 'Create user' }).click();
@@ -73,14 +73,14 @@ test('Landing page includes registration and team members can request an account
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
   await page.getByLabel('Full name').fill('Pending E2E Member');
-  await page.getByLabel('Username or Email').fill('pending-e2e@marketpulse.test');
+  await page.getByLabel('Email address').fill('pending-e2e@marketpulse.test');
   await page.getByLabel('Password', { exact: true }).fill(workerPassword);
   await page.getByLabel('Confirm password').fill(workerPassword);
   await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page.getByRole('status')).toContainText('administrator must approve');
   await page.goto('/login');
-  await page.getByLabel('Username or Email').fill('pending-e2e@marketpulse.test');
+  await page.getByLabel('Email address').fill('pending-e2e@marketpulse.test');
   await page.getByLabel('Password', { exact: true }).fill(workerPassword);
   await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page.getByRole('alert')).toContainText('Email or password is incorrect');
@@ -88,7 +88,7 @@ test('Landing page includes registration and team members can request an account
 
 test('Worker can sign in and change their own password from Settings', async ({ page }) => {
   await page.goto('/login');
-  await page.getByLabel('Username or Email').fill(workerEmail);
+  await page.getByLabel('Email address').fill(workerEmail);
   await page.getByLabel('Password', { exact: true }).fill(workerPassword);
   await page.getByRole('button', { name: 'Sign In' }).click();
 
@@ -101,7 +101,7 @@ test('Worker can sign in and change their own password from Settings', async ({ 
   await page.getByRole('button', { name: 'Update password' }).click();
 
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
-  await page.getByLabel('Username or Email').fill(workerEmail);
+  await page.getByLabel('Email address').fill(workerEmail);
   await page.getByLabel('Password', { exact: true }).fill(updatedWorkerPassword);
   await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
