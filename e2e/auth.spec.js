@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 
 const adminEmail = process.env.ADMIN_EMAIL || 'e2e-admin@marketpulse.test';
 const adminPassword = process.env.ADMIN_PASSWORD || 'E2E-Admin-Password-2026!';
+const workerEmail = process.env.WORKER_EMAIL || 'e2e-worker@marketpulse.test';
+const workerPassword = process.env.WORKER_PASSWORD || adminPassword;
+const updatedWorkerPassword = `${workerPassword}-updated`;
 
 test('Admin can sign in, access protected workspace navigation and sign out', async ({ page }) => {
   await page.goto('/admin');
@@ -46,4 +49,59 @@ test('Admin login through the team portal revokes the rejected server session', 
   expect(logoutResponse.status()).toBe(200);
   await expect(page.getByRole('alert')).toContainText('Administrator accounts must use the admin portal.');
   expect(await page.evaluate(() => sessionStorage.getItem('mp_access_token'))).toBeNull();
+});
+
+
+test('Admin can create a team account from the admin workspace', async ({ page }) => {
+  await page.goto('/admin');
+  await page.getByLabel('Work email').fill(adminEmail);
+  await page.getByLabel('Password', { exact: true }).fill(adminPassword);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Users' }).click();
+
+  await page.getByRole('button', { name: 'Add user' }).click();
+  await page.getByLabel('Full name').fill('Created From Admin E2E');
+  await page.getByLabel('Work email').fill('created-from-admin@marketpulse.test');
+  await page.getByLabel('Temporary password').fill(workerPassword);
+  await page.getByLabel('Role').selectOption('Sales Representative');
+  await page.getByRole('button', { name: 'Create user' }).click();
+
+  await expect(page.getByText('created-from-admin@marketpulse.test')).toBeVisible();
+});
+
+test('Team members can request an account, but it stays inactive until admin approval', async ({ page }) => {
+  await page.goto('/register');
+  await expect(page.getByRole('heading', { name: 'Create a team access request' })).toBeVisible();
+  await page.getByLabel('Full name').fill('Pending E2E Member');
+  await page.getByLabel('Work email').fill('pending-e2e@marketpulse.test');
+  await page.getByLabel('Create password').fill(workerPassword);
+  await page.getByRole('button', { name: 'Submit access request' }).click();
+
+  await expect(page.getByRole('status')).toContainText('administrator must approve');
+  await page.goto('/login');
+  await page.getByLabel('Work email').fill('pending-e2e@marketpulse.test');
+  await page.getByLabel('Password', { exact: true }).fill(workerPassword);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('alert')).toContainText('Email or password is incorrect');
+});
+
+test('Worker can sign in and change their own password from Settings', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Work email').fill(workerEmail);
+  await page.getByLabel('Password', { exact: true }).fill(workerPassword);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+
+  await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await page.getByLabel('Current password').fill(workerPassword);
+  await page.getByLabel('New password').fill(updatedWorkerPassword);
+  await page.getByLabel('Confirm new password').fill(updatedWorkerPassword);
+  await page.getByRole('button', { name: 'Update password' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
+  await page.getByLabel('Work email').fill(workerEmail);
+  await page.getByLabel('Password', { exact: true }).fill(updatedWorkerPassword);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
 });
