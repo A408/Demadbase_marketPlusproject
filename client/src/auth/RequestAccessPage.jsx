@@ -9,13 +9,13 @@ export default function RequestAccessPage({ onBack, onSignIn }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const strength = [form.password.length >= 12, /[A-Z]/.test(form.password) && /[a-z]/.test(form.password), /\d/.test(form.password), /[^A-Za-z0-9]/.test(form.password)].filter(Boolean).length;
+  const strength = [form.password.length >= 8, /[A-Z]/.test(form.password) && /[a-z]/.test(form.password), /\d/.test(form.password), /[^A-Za-z0-9]/.test(form.password)].filter(Boolean).length;
 
   async function submit(event) {
     event.preventDefault();
     setError(''); setSuccess('');
     if (form.password !== form.confirmPassword) return setError('Your passwords do not match.');
-    if (strength < 3) return setError('Use at least 12 characters and include a mix of letters, numbers or symbols.');
+    if (strength < 3) return setError('Use at least 8 characters.');
     setBusy(true);
     try {
       const result = await apiRequest('/auth/request-access', { method: 'POST', body: JSON.stringify({ name: form.name, email: form.email, password: form.password }) });
@@ -52,10 +52,10 @@ export default function RequestAccessPage({ onBack, onSignIn }) {
           <label htmlFor="request-email">Work email</label>
           <div className="field-wrap"><Mail size={17}/><input id="request-email" type="email" autoComplete="email" placeholder="you@company.com" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} required/></div>
           <label htmlFor="request-password">Create password</label>
-          <div className="field-wrap"><LockKeyhole size={17}/><input id="request-password" type={showPassword?'text':'password'} autoComplete="new-password" minLength={12} maxLength={128} placeholder="At least 12 characters" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} required/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
-          <div className="password-strength" aria-label={`Password strength ${strength} of 4`}><div>{[1,2,3,4].map(n=><i key={n} className={strength>=n?'filled':''}/>)}</div><small>{form.password ? (strength>=4?'Strong password':strength>=3?'Good password':'Add more variety') : 'Use 12+ characters for a stronger password'}</small></div>
+          <div className="field-wrap"><LockKeyhole size={17}/><input id="request-password" type={showPassword?'text':'password'} autoComplete="new-password" minLength={8} maxLength={128} placeholder="At least 8 characters" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} required/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
+          <div className="password-strength" aria-label={`Password strength ${strength} of 4`}><div>{[1,2,3,4].map(n=><i key={n} className={strength>=n?'filled':''}/>)}</div><small>{form.password ? (strength>=4?'Strong password':strength>=3?'Good password':'Add more variety') : 'Use at least 8 characters'}</small></div>
           <label htmlFor="request-confirm-password">Confirm password</label>
-          <div className="field-wrap"><LockKeyhole size={17}/><input id="request-confirm-password" type={showConfirm?'text':'password'} autoComplete="new-password" minLength={12} maxLength={128} placeholder="Enter your password again" value={form.confirmPassword} onChange={e=>setForm({...form,confirmPassword:e.target.value})} required/><button type="button" className="password-toggle" onClick={()=>setShowConfirm(v=>!v)} aria-label={showConfirm?'Hide confirmation password':'Show confirmation password'}>{showConfirm?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
+          <div className="field-wrap"><LockKeyhole size={17}/><input id="request-confirm-password" type={showConfirm?'text':'password'} autoComplete="new-password" minLength={8} maxLength={128} placeholder="Enter your password again" value={form.confirmPassword} onChange={e=>setForm({...form,confirmPassword:e.target.value})} required/><button type="button" className="password-toggle" onClick={()=>setShowConfirm(v=>!v)} aria-label={showConfirm?'Hide confirmation password':'Show confirmation password'}>{showConfirm?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
           {error && <div className="login-error" role="alert">{error}</div>}
           {success && <div className="request-access-success" role="status">{success}</div>}
           <button className="sign-in-button" type="submit" disabled={busy}>{busy?'Submitting request…':'Request team access'}<ArrowRight size={17}/></button>
