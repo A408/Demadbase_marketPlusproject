@@ -22,7 +22,7 @@ export async function askCopilot(req, res, next) {
       return res.status(503).json({
         error: {
           code: 'AI_NOT_CONFIGURED',
-          message: 'AI assistant temporarily unavailable. Configure AI_API_KEY in the backend environment to enable MarketPulse Copilot.'
+          message: 'AI assistant temporarily unavailable. Configure AI_GATEWAY_API_KEY or AI_API_KEY in the backend environment to enable MarketPulse Copilot.'
         }
       });
     }
