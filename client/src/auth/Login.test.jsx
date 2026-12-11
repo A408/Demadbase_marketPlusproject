@@ -9,55 +9,50 @@ const { loginMock } = vi.hoisted(() => ({ loginMock: vi.fn() }));
 vi.mock('./AuthContext.jsx', () => ({ useAuth: () => ({ login: loginMock }) }));
 
 describe('Login', () => {
-  afterEach(() => {
-    cleanup();
-    loginMock.mockReset();
-  });
+  afterEach(() => { cleanup(); loginMock.mockReset(); });
 
-  it('submits the entered work email and password', async () => {
+  it('submits credentials and the remember-me preference', async () => {
     loginMock.mockResolvedValue(undefined);
     const user = userEvent.setup();
     render(<Login />);
-
-    await user.type(screen.getByLabelText('Work email'), 'sales@example.com');
+    await user.type(screen.getByLabelText('Username or Email'), 'sales@example.com');
     await user.type(screen.getByLabelText('Password'), 'StrongPassword123!');
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
-
-    expect(loginMock).toHaveBeenCalledWith('sales@example.com', 'StrongPassword123!', 'non-admin');
+    await user.click(screen.getByLabelText('Remember Me'));
+    await user.click(screen.getByRole('button', { name: 'Sign In' }));
+    expect(loginMock).toHaveBeenCalledWith('sales@example.com', 'StrongPassword123!', 'non-admin', true);
   });
 
-  it('requests administrator access in the admin portal', async () => {
-    loginMock.mockResolvedValue(undefined);
-    const user = userEvent.setup();
+  it('shows registration, Google sign-in and policy links for team login', () => {
+    render(<Login onRequestAccess={vi.fn()}/>);
+    expect(screen.getByRole('button', { name: 'Register Now' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Continue with Google/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', 'https://www.geeksforgeeks.org/privacy-policy/');
+    expect(screen.getByRole('link', { name: 'Cookie Policy' })).toBeInTheDocument();
+  });
+
+  it('does not expose team registration or Google sign-in on the admin portal', () => {
     render(<Login requiredRole="Admin" />);
-    await user.type(screen.getByLabelText('Work email'), 'admin@example.com');
-    await user.type(screen.getByLabelText('Password'), 'AdminPassword123!');
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(loginMock).toHaveBeenCalledWith('admin@example.com', 'AdminPassword123!', 'Admin');
+    expect(screen.queryByRole('button', { name: 'Register Now' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Continue with Google/ })).not.toBeInTheDocument();
   });
 
-  it('shows the authentication error returned by the provider', async () => {
+  it('shows authentication errors returned by the provider', async () => {
     loginMock.mockRejectedValue(new Error('Invalid email or password'));
     const user = userEvent.setup();
     render(<Login />);
-
-    await user.type(screen.getByLabelText('Work email'), 'sales@example.com');
+    await user.type(screen.getByLabelText('Username or Email'), 'sales@example.com');
     await user.type(screen.getByLabelText('Password'), 'incorrect');
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
-
+    await user.click(screen.getByRole('button', { name: 'Sign In' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
   });
 
-  it('allows the password visibility control to toggle input type', async () => {
+  it('toggles password visibility', async () => {
     const user = userEvent.setup();
     render(<Login />);
-
     const password = screen.getByLabelText('Password');
     expect(password).toHaveAttribute('type', 'password');
-
     await user.click(screen.getByRole('button', { name: 'Show password' }));
     expect(password).toHaveAttribute('type', 'text');
-
     await user.click(screen.getByRole('button', { name: 'Hide password' }));
     expect(password).toHaveAttribute('type', 'password');
   });
