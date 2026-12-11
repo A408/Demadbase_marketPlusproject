@@ -327,3 +327,33 @@ body{background:var(--mp-canvas);color:var(--mp-ink)}
 .settings-password-input button:hover{color:#087a67}
 .settings-password-form .password-strength{max-width:520px;margin-top:-7px}
 .settings-password-form .password-strength small{font-size:10px}
+
+
+/* Landing-page registration */
+.landing-register{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,460px);gap:clamp(32px,7vw,100px);align-items:center;padding:clamp(64px,9vw,116px) max(6vw,calc((100vw - 1180px)/2));background:linear-gradient(135deg,#eff8f3,#f8fbf9 58%,#edf5f1);scroll-margin-top:24px}
+.landing-register-copy h2{font-size:clamp(34px,4.5vw,56px);line-height:1.08;letter-spacing:-1.8px;margin:18px 0}
+.landing-register-copy h2 em{font-family:Georgia,serif;font-weight:500;color:#16765f}
+.landing-register-copy>p{max-width:510px;color:#65766f;font-size:15px;line-height:1.8}
+.landing-register-points{display:grid;gap:13px;margin-top:28px;color:#315c4e;font-size:13px;font-weight:650}
+.landing-register-points span{display:flex;align-items:center;gap:10px}
+.landing-register-card{display:grid;gap:10px;padding:clamp(22px,3vw,34px);background:#fff;border:1px solid #dce9e1;border-radius:18px;box-shadow:0 24px 70px #1b4c3512}
+.landing-register-heading{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.landing-register-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#e9f6ef;color:#16765f}
+.landing-register-heading h3{margin:0;font-size:19px;color:#172d25}
+.landing-register-heading p{margin:4px 0 0;font-size:12px;color:#7c8d84}
+.landing-register-card>label{font-size:12px;font-weight:700;color:#354b40;margin-top:5px}
+.landing-register-card>input,.landing-password-wrap{width:100%;min-height:44px;border:1px solid #dce6df;border-radius:9px;background:#fff}
+.landing-register-card>input,.landing-password-wrap input{padding:11px 12px;font:inherit;font-size:13px;color:#20392e;outline:none}
+.landing-password-wrap{display:flex;align-items:center}
+.landing-password-wrap input{width:100%;min-width:0;border:0;background:transparent}
+.landing-password-wrap button{border:0;background:transparent;color:#16765f;font-size:11px;font-weight:750;padding:10px 13px;cursor:pointer}
+.landing-register-card>input:focus,.landing-password-wrap:focus-within{border-color:#38a987;box-shadow:0 0 0 3px #38a98718}
+.landing-register-submit{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;min-height:46px;border:0;border-radius:9px;background:#146c56;color:#fff;font-weight:750;cursor:pointer}
+.landing-register-submit:hover{background:#0f5846}
+.landing-register-submit:disabled{opacity:.65;cursor:wait}
+.landing-register-card>small{color:#78877f;font-size:11px;line-height:1.6;text-align:center;margin-top:4px}
+.landing-register-card>small a{color:#14745d;font-weight:750}
+.landing-register-error,.landing-register-success{padding:11px 12px;border-radius:8px;font-size:12px;line-height:1.5}
+.landing-register-error{background:#fff1ef;color:#a63d35}
+.landing-register-success{background:#edf9f2;color:#176b45}
+@media(max-width:820px){.landing-register{grid-template-columns:1fr;padding:58px 22px;gap:28px}.landing-register-card{max-width:560px;width:100%;margin:auto}}
