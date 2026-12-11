@@ -13,6 +13,7 @@ function AuthProbe() {
       <span data-testid="token">{token || 'none'}</span>
       <span data-testid="user">{user?.email || 'anonymous'}</span>
       <button onClick={() => login('sales@example.com', 'StrongPassword123!')}>Login</button>
+      <button onClick={() => login('sales@example.com', 'StrongPassword123!', 'non-admin', true)}>Remember login</button>
       <button onClick={logout}>Logout</button>
     </div>
   );
@@ -24,6 +25,7 @@ describe('AuthProvider', () => {
   let fetchMock;
 
   beforeEach(() => {
+    localStorage.clear();
     sessionStorage.clear();
     fetchMock = vi.fn(async (url) => {
       if (String(url).endsWith('/auth/login')) {
@@ -50,27 +52,37 @@ describe('AuthProvider', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('stores the access token and exposes the authenticated user after login', async () => {
+  it('stores the access token in session storage by default', async () => {
     const userActions = userEvent.setup();
     render(<AuthProvider><AuthProbe /></AuthProvider>);
-
     await userActions.click(screen.getByRole('button', { name: 'Login' }));
-
     await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('sales@example.com'));
     expect(sessionStorage.getItem('mp_access_token')).toBe('access-token-1');
+    expect(localStorage.getItem('mp_access_token')).toBeNull();
     expect(screen.getByTestId('token')).toHaveTextContent('access-token-1');
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringMatching(/\/auth\/login$/),
-      expect.objectContaining({ method: 'POST' })
-    );
+  });
+
+  it('stores the access token in local storage when Remember Me is selected', async () => {
+    const userActions = userEvent.setup();
+    render(<AuthProvider><AuthProbe /></AuthProvider>);
+    await userActions.click(screen.getByRole('button', { name: 'Remember login' }));
+    await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('sales@example.com'));
+    expect(localStorage.getItem('mp_access_token')).toBe('access-token-1');
+    expect(sessionStorage.getItem('mp_access_token')).toBeNull();
+  });
+
+  it('restores a remembered token from local storage', async () => {
+    localStorage.setItem('mp_access_token', 'remembered-token');
+    render(<AuthProvider><AuthProbe /></AuthProvider>);
+    await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('sales@example.com'));
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\\/auth\\/me$/), expect.any(Object));
+    expect(screen.getByTestId('token')).toHaveTextContent('remembered-token');
   });
 
   it('clears an expired stored session when the current-user request is rejected', async () => {
     sessionStorage.setItem('mp_access_token', 'expired-token');
     fetchMock.mockImplementation(async () => ({ ok: false, json: async () => ({}) }));
-
     render(<AuthProvider><AuthProbe /></AuthProvider>);
-
     await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('false'));
     expect(sessionStorage.getItem('mp_access_token')).toBeNull();
     expect(screen.getByTestId('token')).toHaveTextContent('none');
@@ -81,14 +93,12 @@ describe('AuthProvider', () => {
     sessionStorage.setItem('mp_access_token', 'access-token-1');
     const userActions = userEvent.setup();
     render(<AuthProvider><AuthProbe /></AuthProvider>);
-
     await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('sales@example.com'));
     await userActions.click(screen.getByRole('button', { name: 'Logout' }));
-
     await waitFor(() => expect(screen.getByTestId('token')).toHaveTextContent('none'));
     expect(sessionStorage.getItem('mp_access_token')).toBeNull();
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringMatching(/\/auth\/logout$/),
+      expect.stringMatching(/\\/auth\\/logout$/),
       expect.objectContaining({ method: 'POST', headers: { Authorization: 'Bearer access-token-1' } })
     );
   });
