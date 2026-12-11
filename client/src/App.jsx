@@ -52,6 +52,7 @@ function Dashboard(){
  else if(activePage==='Campaigns')content=<CampaignsPage token={token}/>;
  else if(activePage==='Analytics')content=<AnalyticsPage token={token}/>;
  else if(activePage==='AI Copilot')content=<AICopilotPage token={token}/>;
+ else if(activePage==='Automations')content=<AutomationPage token={token} user={user}/>;
  else if(activePage==='Users')content=<UsersPage token={token} currentUserId={user.id}/>;
  else if(activePage==='Settings')content=<SettingsPage token={token} user={user} onPasswordChanged={logout}/>;
  else content=<TasksPage token={token}/>;
