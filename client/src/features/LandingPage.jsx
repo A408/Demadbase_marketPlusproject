@@ -79,10 +79,11 @@ function AccessWalkthrough() {
     <div className="access-cards">
       <article className="access-card">
         <div className="access-card-top"><span className="access-icon"><Users size={18}/></span><span className="access-tag">TEAM WORKSPACE</span></div>
-        <h3>Visitor & team sign in</h3>
+        <h3>Team member sign in</h3>
         <p>For invited sales and marketing team members.</p>
         <code>marketpulse-client.vercel.app/login</code>
-        <div className="access-demo-fields"><span>EMAIL / USER ID</span><strong>team.demo@example.test</strong><span>PASSWORD</span><strong>DemoOnly!2026 · sample only</strong></div>
+        <div className="access-demo-fields"><span>ACCOUNT TYPE</span><strong>Invited team member</strong><span>ACCOUNT SETUP</span><strong>Request access; an administrator approves it.</strong></div>
+        <a href="/register" className="access-link">Request team access <ArrowRight size={14}/></a>
         <a href="/login" className="access-link">Open team sign in <ArrowRight size={14}/></a>
       </article>
       <article className="access-card access-card-admin">
