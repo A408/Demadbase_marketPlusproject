@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'node:crypto';
 import { Session } from './session.model.js';
 import { PasswordReset } from './password-reset.model.js';
-import { ACCESS_TOKEN_TTL_SECONDS, createAccessToken } from './auth.tokens.js';
+import { ACCESS_TOKEN_TTL_SECONDS, REMEMBERED_SESSION_TTL_SECONDS, createAccessToken } from './auth.tokens.js';
 import { User } from '../users/user.model.js';
 import { env } from '../../config/env.js';
 import {
@@ -23,10 +23,11 @@ export async function login(req, res, next) {
     if (!user || !user.active || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
       return res.status(401).json({ error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect' } });
     }
-    const expiresAt = new Date(Date.now() + ACCESS_TOKEN_TTL_SECONDS * 1000);
+    const sessionTtlSeconds = parsed.data.rememberMe ? REMEMBERED_SESSION_TTL_SECONDS : ACCESS_TOKEN_TTL_SECONDS;
+    const expiresAt = new Date(Date.now() + sessionTtlSeconds * 1000);
     const session = await Session.create({ userId: user._id, expiresAt });
-    const accessToken = createAccessToken(user, session._id);
-    return res.json({ data: { user: safeUser(user), accessToken, tokenType: 'Bearer', expiresIn: ACCESS_TOKEN_TTL_SECONDS } });
+    const accessToken = createAccessToken(user, session._id, sessionTtlSeconds);
+    return res.json({ data: { user: safeUser(user), accessToken, tokenType: 'Bearer', expiresIn: sessionTtlSeconds } });
   } catch (error) { return next(error); }
 }
 

@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs';
 import { env } from '../../config/env.js';
 import { Session } from './session.model.js';
 import { PasswordReset } from './password-reset.model.js';
-import { ACCESS_TOKEN_TTL_SECONDS, createAccessToken, verifyAccessToken } from './auth.tokens.js';
+import { ACCESS_TOKEN_TTL_SECONDS, REMEMBERED_SESSION_TTL_SECONDS, createAccessToken, verifyAccessToken } from './auth.tokens.js';
 import { authenticate } from '../../middleware/authenticate.js';
 import { User } from '../users/user.model.js';
 import { changePassword, logout } from './auth.controller.js';
@@ -22,6 +22,13 @@ test('access tokens include the user, persisted session id and a 15-minute lifet
   assert.equal(payload.iss, 'marketpulse-api');
   assert.equal(payload.aud, 'marketpulse-workspace');
   assert.equal(payload.exp - payload.iat, ACCESS_TOKEN_TTL_SECONDS);
+});
+
+test('remembered access tokens use the 30-day session lifetime', () => {
+  const user = { _id: '507f1f77bcf86cd799439011', role: 'Sales Representative' };
+  const token = createAccessToken(user, '507f1f77bcf86cd799439022', REMEMBERED_SESSION_TTL_SECONDS);
+  const payload = verifyAccessToken(token);
+  assert.equal(payload.exp - payload.iat, 30 * 24 * 60 * 60);
 });
 
 test('access-token verification rejects a token signed with another secret', () => {

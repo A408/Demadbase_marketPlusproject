@@ -2,9 +2,22 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 const AuthContext = createContext(null);
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+const TOKEN_KEY = 'mp_access_token';
+
+function readStoredToken() {
+  return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+}
+function clearStoredToken() {
+  localStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
+}
+function storeToken(token, rememberMe) {
+  clearStoredToken();
+  (rememberMe ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
+}
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => sessionStorage.getItem('mp_access_token'));
+  const [token, setToken] = useState(readStoredToken);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(Boolean(token));
 
@@ -16,14 +29,14 @@ export function AuthProvider({ children }) {
         const payload = await response.json();
         setUser(payload.data.user);
       })
-      .catch(() => { sessionStorage.removeItem('mp_access_token'); setToken(null); setUser(null); })
+      .catch(() => { clearStoredToken(); setToken(null); setUser(null); })
       .finally(() => setLoading(false));
   }, [token]);
 
-  async function login(email, password, requiredRole) {
+  async function login(email, password, requiredRole, rememberMe = false) {
     const response = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password, rememberMe })
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error?.message || 'Unable to sign in');
@@ -35,35 +48,27 @@ export function AuthProvider({ children }) {
       (requiredRole === 'non-admin' && signedInUser.role === 'Admin');
 
     if (wrongPortal) {
-      // The API creates a persisted session before the client checks portal role.
-      // Revoke that session immediately so a rejected portal login cannot leave
-      // an otherwise valid bearer token/session active on the server.
       try {
         await fetch(`${API_BASE}/auth/logout`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${accessToken}` }
         });
-      } catch {
-        // Do not hide the portal-role error if the cleanup request cannot reach the API.
-      }
-
-      throw new Error(
-        requiredRole === 'Admin'
-          ? 'This account does not have administrator access. Use the visitor sign-in instead.'
-          : 'Administrator accounts must use the admin portal.'
-      );
+      } catch { /* Preserve the portal-role error if cleanup cannot reach the API. */ }
+      throw new Error(requiredRole === 'Admin'
+        ? 'This account does not have administrator access. Use the team sign-in instead.'
+        : 'Administrator accounts must use the admin portal.');
     }
 
-    sessionStorage.setItem('mp_access_token', accessToken);
+    storeToken(accessToken, rememberMe);
     setToken(accessToken);
     setUser(signedInUser);
   }
 
   async function logout() {
     if (token) {
-      try { await fetch(`${API_BASE}/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); } catch { /* local logout still proceeds */ }
+      try { await fetch(`${API_BASE}/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); } catch { /* Local logout still proceeds. */ }
     }
-    sessionStorage.removeItem('mp_access_token');
+    clearStoredToken();
     setToken(null);
     setUser(null);
   }

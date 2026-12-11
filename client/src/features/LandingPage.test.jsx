@@ -5,9 +5,13 @@ import { act, fireEvent, render, screen, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import LandingPage from './LandingPage.jsx';
 
+const { apiRequestMock } = vi.hoisted(() => ({ apiRequestMock: vi.fn() }));
+vi.mock('../services/api.js', () => ({ apiRequest: apiRequestMock }));
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  apiRequestMock.mockReset();
 });
 
 describe('public MarketPulse landing page', () => {
@@ -57,5 +61,54 @@ describe('public MarketPulse landing page', () => {
 
     act(() => { vi.advanceTimersByTime(3200); });
     expect(screen.getByText('Focus on the right opportunities')).toBeInTheDocument();
+  });
+});
+
+
+describe('landing registration form', () => {
+  it('submits valid details and displays the admin approval response', async () => {
+    apiRequestMock.mockResolvedValue({ data: { message: 'Your access request has been received. An administrator must approve your account before you can sign in.' } });
+    const user = userEvent.setup();
+    render(<LandingPage onSignIn={vi.fn()} onAdminSignIn={vi.fn()} />);
+    await user.type(screen.getByLabelText('Full name'), 'Taylor Team');
+    await user.type(screen.getByLabelText('Work email'), 'taylor@example.com');
+    await user.type(screen.getByLabelText('Password', { exact: true }), 'StrongPass123!');
+    await user.type(screen.getByLabelText('Confirm password'), 'StrongPass123!');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(apiRequestMock).toHaveBeenCalledWith('/auth/request-access', expect.objectContaining({
+      method: 'POST',
+      body: JSON.stringify({ name: 'Taylor Team', email: 'taylor@example.com', password: 'StrongPass123!' })
+    }));
+    expect(await screen.findByRole('status')).toHaveTextContent('administrator must approve');
+  });
+
+  it('rejects mismatched passwords without calling the API', async () => {
+    const user = userEvent.setup();
+    render(<LandingPage onSignIn={vi.fn()} onAdminSignIn={vi.fn()} />);
+    await user.type(screen.getByLabelText('Full name'), 'Taylor Team');
+    await user.type(screen.getByLabelText('Work email'), 'taylor@example.com');
+    await user.type(screen.getByLabelText('Password', { exact: true }), 'StrongPass123!');
+    await user.type(screen.getByLabelText('Confirm password'), 'DifferentPass123!');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('passwords do not match');
+    expect(apiRequestMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects passwords shorter than eight characters without calling the API', async () => {
+    const user = userEvent.setup();
+    render(<LandingPage onSignIn={vi.fn()} onAdminSignIn={vi.fn()} />);
+    await user.type(screen.getByLabelText('Full name'), 'Taylor Team');
+    await user.type(screen.getByLabelText('Work email'), 'taylor@example.com');
+    await user.type(screen.getByLabelText('Password', { exact: true }), 'short');
+    await user.type(screen.getByLabelText('Confirm password'), 'short');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('at least 8 characters');
+    expect(apiRequestMock).not.toHaveBeenCalled();
+  });
+
+  it('links the landing navigation directly to the registration section', () => {
+    render(<LandingPage onSignIn={vi.fn()} onAdminSignIn={vi.fn()} />);
+    expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute('href', '#register');
+    expect(document.getElementById('register')).toBeInTheDocument();
   });
 });

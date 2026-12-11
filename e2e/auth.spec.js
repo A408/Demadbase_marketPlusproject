@@ -9,10 +9,10 @@ const updatedWorkerPassword = `${workerPassword}-updated`;
 test('Admin can sign in, access protected workspace navigation and sign out', async ({ page }) => {
   await page.goto('/admin');
 
-  await expect(page.getByRole('heading', { name: 'Welcome, administrator' })).toBeVisible();
-  await page.getByLabel('Work email').fill(adminEmail);
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
+  await page.getByLabel('Email address').fill(adminEmail);
   await page.getByLabel('Password', { exact: true }).fill(adminPassword);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign In' }).click();
 
   await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Accounts' })).toBeVisible();
@@ -20,30 +20,30 @@ test('Admin can sign in, access protected workspace navigation and sign out', as
   await expect(page.getByRole('button', { name: 'Campaigns' })).toBeVisible();
 
   await page.getByTitle('Sign out').click();
-  await expect(page.getByRole('heading', { name: 'Welcome, administrator' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 });
 
 test('invalid credentials do not open the protected workspace', async ({ page }) => {
   await page.goto('/login');
 
-  await page.getByLabel('Work email').fill('missing-user@marketpulse.test');
+  await page.getByLabel('Email address').fill('missing-user@marketpulse.test');
   await page.getByLabel('Password', { exact: true }).fill('Wrong-Password-123!');
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign In' }).click();
 
   await expect(page.getByRole('alert')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Users' })).toHaveCount(0);
 });
 
 test('Admin login through the team portal revokes the rejected server session', async ({ page }) => {
   await page.goto('/login');
 
-  await page.getByLabel('Work email').fill(adminEmail);
+  await page.getByLabel('Email address').fill(adminEmail);
   await page.getByLabel('Password', { exact: true }).fill(adminPassword);
   const logoutResponsePromise = page.waitForResponse((response) =>
     response.url().endsWith('/auth/logout') && response.request().method() === 'POST'
   );
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign In' }).click();
 
   const logoutResponse = await logoutResponsePromise;
   expect(logoutResponse.status()).toBe(200);
@@ -54,9 +54,9 @@ test('Admin login through the team portal revokes the rejected server session', 
 
 test('Admin can create a team account from the admin workspace', async ({ page }) => {
   await page.goto('/admin');
-  await page.getByLabel('Work email').fill(adminEmail);
+  await page.getByLabel('Email address').fill(adminEmail);
   await page.getByLabel('Password', { exact: true }).fill(adminPassword);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign In' }).click();
   await page.getByRole('button', { name: 'Users' }).click();
 
   await page.getByRole('button', { name: 'Add user' }).click();
@@ -74,23 +74,23 @@ test('Landing page includes registration and team members can request an account
   await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
   await page.getByLabel('Full name').fill('Pending E2E Member');
   await page.getByLabel('Work email').fill('pending-e2e@marketpulse.test');
-  await page.getByLabel('Create password').fill(workerPassword);
+  await page.getByLabel('Password', { exact: true }).fill(workerPassword);
   await page.getByLabel('Confirm password').fill(workerPassword);
-  await page.getByRole('button', { name: 'Request team access' }).click();
+  await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page.getByRole('status')).toContainText('administrator must approve');
   await page.goto('/login');
-  await page.getByLabel('Work email').fill('pending-e2e@marketpulse.test');
+  await page.getByLabel('Email address').fill('pending-e2e@marketpulse.test');
   await page.getByLabel('Password', { exact: true }).fill(workerPassword);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page.getByRole('alert')).toContainText('Email or password is incorrect');
 });
 
 test('Worker can sign in and change their own password from Settings', async ({ page }) => {
   await page.goto('/login');
-  await page.getByLabel('Work email').fill(workerEmail);
+  await page.getByLabel('Email address').fill(workerEmail);
   await page.getByLabel('Password', { exact: true }).fill(workerPassword);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign In' }).click();
 
   await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -100,9 +100,9 @@ test('Worker can sign in and change their own password from Settings', async ({ 
   await page.locator('input[autocomplete="new-password"]').nth(1).fill(updatedWorkerPassword);
   await page.getByRole('button', { name: 'Update password' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
-  await page.getByLabel('Work email').fill(workerEmail);
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
+  await page.getByLabel('Email address').fill(workerEmail);
   await page.getByLabel('Password', { exact: true }).fill(updatedWorkerPassword);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
 });

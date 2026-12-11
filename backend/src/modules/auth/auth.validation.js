@@ -5,7 +5,8 @@ const normalizedEmail = z.string().trim().email().max(254).transform((value) => 
 
 export const loginSchema = z.object({
   email: normalizedEmail,
-  password: z.string().min(8).max(128)
+  password: z.string().min(8).max(128),
+  rememberMe: z.boolean().optional().default(false)
 });
 
 export const createUserSchema = z.object({
