@@ -69,7 +69,7 @@ test('Admin can create a team account from the admin workspace', async ({ page }
   await expect(page.getByText('created-from-admin@marketpulse.test')).toBeVisible();
 });
 
-test('Team members can request an account, but it stays inactive until admin approval', async ({ page }) => {
+test('Landing page includes registration and team members can request an account, but it stays inactive until admin approval', async ({ page }) => {
   await page.goto('/register');
   await expect(page.getByRole('heading', { name: 'Get started with MarketPulse' })).toBeVisible();
   await page.getByLabel('Full name').fill('Pending E2E Member');
