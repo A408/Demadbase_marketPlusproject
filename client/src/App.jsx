@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog, Sparkles } from 'lucide-react';
+import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, ShieldCheck, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog, Sparkles } from 'lucide-react';
 import { useAuth } from './auth/AuthContext.jsx';
 import Login from './auth/Login.jsx';
 import AccountsPage from './features/AccountsPage.jsx';
@@ -15,11 +15,13 @@ import AnalyticsPage from './features/AnalyticsPage.jsx';
 import AICopilotPage from './features/AICopilotPage.jsx';
 import LandingPage from './features/LandingPage.jsx';
 import SettingsPage from './features/SettingsPage.jsx';
+import AdminDashboardPage from './features/AdminDashboardPage.jsx';
 import RequestAccessPage from './auth/RequestAccessPage.jsx';
 import ForgotPasswordPage from './auth/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './auth/ResetPasswordPage.jsx';
 
 const navigation = [
+  { label:'Admin Dashboard', icon:ShieldCheck, roles:['Admin'] },
   { label:'Overview', icon:LayoutDashboard, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Accounts', icon:Building2, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Contacts', icon:UserRound, roles:['Admin','Sales Manager','Sales Representative'] },
@@ -34,12 +36,13 @@ const navigation = [
 
 function Dashboard(){
  const {user,token,logout}=useAuth();
- const [activePage,setActivePage]=useState('Overview');
+ const [activePage,setActivePage]=useState(user.role==='Admin'?'Admin Dashboard':'Overview');
  const date=new Intl.DateTimeFormat('en-IN',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date());
  const initials=user.name.split(' ').map(p=>p[0]).slice(0,2).join('').toUpperCase();
  const items=navigation.filter(item=>item.roles.includes(user.role));
  let content;
- if(activePage==='Overview')content=<OverviewPage token={token}/>;
+ if(activePage==='Admin Dashboard')content=<AdminDashboardPage token={token} onNavigate={setActivePage}/>;
+ else if(activePage==='Overview')content=<OverviewPage token={token}/>;
  else if(activePage==='Accounts')content=<AccountsPage token={token}/>;
  else if(activePage==='Contacts')content=<ContactsPage token={token}/>;
  else if(activePage==='Leads')content=<LeadsPage token={token}/>;
