@@ -95,8 +95,8 @@ test('Worker can sign in and change their own password from Settings', async ({ 
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByRole('heading', { name: 'Settings', level: 2 })).toBeVisible();
   await page.getByLabel('Current password').fill(workerPassword);
-  await page.getByLabel('New password').fill(updatedWorkerPassword);
-  await page.getByLabel('Confirm new password').fill(updatedWorkerPassword);
+  await page.locator('input[autocomplete="new-password"]').nth(0).fill(updatedWorkerPassword);
+  await page.locator('input[autocomplete="new-password"]').nth(1).fill(updatedWorkerPassword);
   await page.getByRole('button', { name: 'Update password' }).click();
 
   await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
