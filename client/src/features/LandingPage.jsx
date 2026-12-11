@@ -81,10 +81,10 @@ function AccessWalkthrough() {
       <article className="access-card">
         <div className="access-card-top"><span className="access-icon"><Users size={18}/></span><span className="access-tag">TEAM WORKSPACE</span></div>
         <h3>Team member sign in</h3>
-        <p>For invited sales and marketing team members.</p>
+        <p>For workers and sales or marketing team members.</p>
         <code>marketpulse-client.vercel.app/login</code>
-        <div className="access-demo-fields"><span>ACCOUNT TYPE</span><strong>Invited team member</strong><span>ACCOUNT SETUP</span><strong>Request access; an administrator approves it.</strong></div>
-        <a href="/register" className="access-link">Request team access <ArrowRight size={14}/></a>
+        <div className="access-demo-fields"><span>ACCOUNT TYPE</span><strong>Worker / team member</strong><span>ACCOUNT SETUP</span><strong>Register with email and password. Start immediately.</strong></div>
+        <a href="/register" className="access-link">Create worker account <ArrowRight size={14}/></a>
         <a href="/login" className="access-link">Open team sign in <ArrowRight size={14}/></a>
       </article>
       <article className="access-card access-card-admin">
@@ -115,6 +115,11 @@ function LandingRegistration() {
     setBusy(true);
     try {
       const result = await apiRequest('/auth/request-access', { method: 'POST', body: JSON.stringify({ name: form.name, email: form.email, password: form.password }) });
+      if (result.data.accessToken) {
+        localStorage.setItem('mp_access_token', result.data.accessToken);
+        window.location.assign('/');
+        return;
+      }
       setSuccess(result.data.message);
       setForm({ name: '', email: '', password: '', confirmPassword: '' });
     } catch (requestError) { setError(requestError.message); }
@@ -124,11 +129,11 @@ function LandingRegistration() {
     <div className="landing-register-copy">
       <span className="public-eyebrow"><span/> GET STARTED WITH MARKETPULSE</span>
       <h2>Your team’s next move<br/><em>starts right here.</em></h2>
-      <p>Create your team access request in less than a minute. An administrator reviews and activates every new account before sign-in.</p>
-      <div className="landing-register-points"><span><ShieldCheck size={16}/> Admin-approved access</span><span><LockKeyhole size={16}/> Password protected</span><span><Users size={16}/> Built for sales and marketing teams</span></div>
+      <p>Create a worker account with your email and password. Your account opens with the standard team-member role.</p>
+      <div className="landing-register-points"><span><ShieldCheck size={16}/> Role-based access</span><span><LockKeyhole size={16}/> Password protected</span><span><Users size={16}/> Built for sales and marketing teams</span></div>
     </div>
     <form className="landing-register-card" onSubmit={submit}>
-      <div className="landing-register-heading"><span className="landing-register-icon"><UserRound size={18}/></span><div><h3>Create your account</h3><p>Request access to your team workspace.</p></div></div>
+      <div className="landing-register-heading"><span className="landing-register-icon"><UserRound size={18}/></span><div><h3>Create your account</h3><p>Create your secure worker account.</p></div></div>
       <label htmlFor="landing-name">Full name</label>
       <input id="landing-name" autoComplete="name" minLength={2} maxLength={100} placeholder="Your full name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required/>
       <label htmlFor="landing-email">Work email</label>
@@ -139,8 +144,8 @@ function LandingRegistration() {
       <input id="landing-confirm-password" type={showPassword?'text':'password'} autoComplete="new-password" minLength={8} maxLength={128} placeholder="Enter password again" value={form.confirmPassword} onChange={e=>setForm({...form,confirmPassword:e.target.value})} required/>
       {error && <div className="landing-register-error" role="alert">{error}</div>}
       {success && <div className="landing-register-success" role="status">{success}</div>}
-      <button className="landing-register-submit" type="submit" disabled={busy}>{busy?'Submitting request…':'Create account'} <ArrowRight size={16}/></button>
-      <small>Already have an account? <a href="/login">Sign in</a>. Admin access is provisioned separately.</small>
+      <button className="landing-register-submit" type="submit" disabled={busy}>{busy?'Creating account…':'Create account'} <ArrowRight size={16}/></button>
+      <small>Already have an account? <a href="/login">Sign in</a>. Admin accounts are created by the project owner.</small>
     </form>
   </section>;
 }

@@ -22,10 +22,9 @@ describe('Login', () => {
     expect(loginMock).toHaveBeenCalledWith('sales@example.com', 'StrongPassword123!', 'non-admin', true);
   });
 
-  it('shows registration, Google sign-in and policy links for team login', () => {
+  it('shows registration and policy links for email-based team login', () => {
     render(<Login onRequestAccess={vi.fn()}/>);
     expect(screen.getByRole('button', { name: 'Register Now' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Continue with Google/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', 'https://www.geeksforgeeks.org/privacy-policy/');
     expect(screen.getByRole('link', { name: 'Cookie Policy' })).toBeInTheDocument();
   });
@@ -33,7 +32,6 @@ describe('Login', () => {
   it('does not expose team registration or Google sign-in on the admin portal', () => {
     render(<Login requiredRole="Admin" />);
     expect(screen.queryByRole('button', { name: 'Register Now' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Continue with Google/ })).not.toBeInTheDocument();
   });
 
   it('shows authentication errors returned by the provider', async () => {

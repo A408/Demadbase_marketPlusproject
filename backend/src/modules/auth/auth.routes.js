@@ -12,13 +12,17 @@ const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false,
   message: { error: { code: 'LOGIN_RATE_LIMIT', message: 'Too many login attempts. Try again later.' } }
 });
+const registrationLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false,
+  message: { error: { code: 'REGISTRATION_RATE_LIMIT', message: 'Too many registration attempts. Try again later.' } }
+});
 const recoveryLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false,
   message: { error: { code: 'PASSWORD_RECOVERY_RATE_LIMIT', message: 'Too many password recovery attempts. Try again later.' } }
 });
 
 router.post('/login', loginLimiter, login);
-router.post('/request-access', recoveryLimiter, requestAccess);
+router.post('/request-access', registrationLimiter, requestAccess);
 router.post('/forgot-password', recoveryLimiter, forgotPassword);
 router.post('/reset-password', recoveryLimiter, resetPassword);
 router.post('/logout', authenticate, logout);
