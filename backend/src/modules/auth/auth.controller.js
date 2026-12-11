@@ -1,12 +1,19 @@
 import bcrypt from 'bcryptjs';
+import { createHash, randomBytes } from 'node:crypto';
 import { Session } from './session.model.js';
+import { PasswordReset } from './password-reset.model.js';
 import { ACCESS_TOKEN_TTL_SECONDS, createAccessToken } from './auth.tokens.js';
 import { User } from '../users/user.model.js';
-import { changePasswordSchema, createUserSchema, loginSchema, requestAccessSchema } from './auth.validation.js';
+import { env } from '../../config/env.js';
+import {
+  changePasswordSchema, createUserSchema, loginSchema, requestAccessSchema,
+  forgotPasswordSchema, resetPasswordSchema
+} from './auth.validation.js';
 
 function safeUser(user) {
   return { id: user._id, name: user.name, email: user.email, role: user.role, active: user.active, managerId:user.managerId||null };
 }
+const hashResetToken = (token) => createHash('sha256').update(token).digest('hex');
 
 export async function login(req, res, next) {
   try {
@@ -46,60 +53,88 @@ export async function createUser(req, res, next) {
 export async function requestAccess(req, res, next) {
   try {
     const parsed = requestAccessSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Enter a name, valid email and password of at least 12 characters' } });
-    }
-
+    if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Enter a name, valid email and password of at least 12 characters' } });
     const exists = await User.exists({ email: parsed.data.email });
     if (!exists) {
       const passwordHash = await bcrypt.hash(parsed.data.password, 12);
-      await User.create({
-        name: parsed.data.name,
-        email: parsed.data.email,
-        passwordHash,
-        role: 'Sales Representative',
-        active: false,
-        managerId: null
-      });
+      await User.create({ name: parsed.data.name, email: parsed.data.email, passwordHash, role: 'Sales Representative', active: false, managerId: null });
     }
+    return res.status(202).json({ data: { message: 'Your access request has been received. An administrator must approve your account before you can sign in.' } });
+  } catch (error) { return next(error); }
+}
 
-    // Keep the response identical for existing and new addresses to avoid account enumeration.
-    return res.status(202).json({
-      data: { message: 'Your access request has been received. An administrator must approve your account before you can sign in.' }
+export async function forgotPassword(req, res, next) {
+  try {
+    const parsed = forgotPasswordSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Enter a valid email address.' } });
+    const genericMessage = 'If an active account exists for that email, password reset instructions will be sent shortly.';
+    const user = await User.findOne({ email: parsed.data.email, active: true });
+    // Never reveal whether an email is registered. Do not generate unusable links if mail is not configured.
+    if (user && env.RESEND_API_KEY && env.EMAIL_FROM) {
+      const rawToken = randomBytes(32).toString('hex');
+      await PasswordReset.deleteMany({ userId: user._id });
+      await PasswordReset.create({
+        userId: user._id,
+        tokenHash: hashResetToken(rawToken),
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000)
+      });
+      const resetUrl = new URL('/reset-password', env.APP_URL);
+      resetUrl.searchParams.set('token', rawToken);
+      const safeName = user.name.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+      const mailResponse = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: env.EMAIL_FROM,
+          to: [user.email],
+          subject: 'Reset your MarketPulse password',
+          html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#172b25"><div style="background:#12352c;padding:24px;color:#fff;border-radius:14px 14px 0 0"><h1 style="margin:0;font-size:22px">MarketPulse</h1><p style="margin:8px 0 0;color:#bce8d9">Account security</p></div><div style="padding:28px;border:1px solid #e4ece8;border-top:0;border-radius:0 0 14px 14px"><h2 style="font-size:20px">Reset your password</h2><p>Hello ${safeName}, we received a request to reset your MarketPulse password.</p><p><a href="${resetUrl.toString()}" style="display:inline-block;background:#0d967b;color:#fff;text-decoration:none;padding:13px 20px;border-radius:8px;font-weight:bold">Create a new password</a></p><p>This secure link expires in 15 minutes and can be used only once. If you did not request this, you can ignore this email.</p></div></div>`
+        })
+      });
+      if (!mailResponse.ok) {
+        await PasswordReset.deleteMany({ userId: user._id });
+        console.error('Password reset email delivery failed with status:', mailResponse.status);
+      }
+    }
+    return res.json({ data: { message: genericMessage } });
+  } catch (error) { return next(error); }
+}
+
+export async function resetPassword(req, res, next) {
+  try {
+    const parsed = resetPasswordSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'The reset link or new password is invalid.' } });
+    const reset = await PasswordReset.findOneAndDelete({
+      tokenHash: hashResetToken(parsed.data.token),
+      expiresAt: { $gt: new Date() }
     });
-  } catch (error) {
-    return next(error);
-  }
+    if (!reset) return res.status(400).json({ error: { code: 'RESET_LINK_INVALID', message: 'This reset link is invalid or has expired. Request a new one.' } });
+    const user = await User.findOne({ _id: reset.userId, active: true }).select('+passwordHash');
+    if (!user) return res.status(400).json({ error: { code: 'RESET_LINK_INVALID', message: 'This reset link is invalid or has expired. Request a new one.' } });
+    user.passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
+    await user.save();
+    await Promise.all([
+      Session.updateMany({ userId: user._id, revokedAt: null }, { $set: { revokedAt: new Date() } }),
+      PasswordReset.deleteMany({ userId: user._id })
+    ]);
+    return res.json({ data: { message: 'Your password has been reset. You can now sign in with your new password.' } });
+  } catch (error) { return next(error); }
 }
 
 export async function changePassword(req, res, next) {
   try {
     const parsed = changePasswordSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Password details are invalid', details: parsed.error.issues } });
-    }
+    if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Password details are invalid', details: parsed.error.issues } });
     const user = await User.findById(req.user._id).select('+passwordHash');
-    if (!user || !user.active) {
-      return res.status(401).json({ error: { code: 'INVALID_SESSION', message: 'This account is unavailable' } });
-    }
+    if (!user || !user.active) return res.status(401).json({ error: { code: 'INVALID_SESSION', message: 'This account is unavailable' } });
     const currentPasswordMatches = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
-    if (!currentPasswordMatches) {
-      return res.status(400).json({ error: { code: 'CURRENT_PASSWORD_INCORRECT', message: 'Current password is incorrect' } });
-    }
-
-    // Revoke sessions before changing the hash: if the password save fails,
-    // users can sign in again, but previously issued tokens cannot remain active.
-    await Session.updateMany(
-      { userId: user._id, revokedAt: null },
-      { $set: { revokedAt: new Date() } }
-    );
+    if (!currentPasswordMatches) return res.status(400).json({ error: { code: 'CURRENT_PASSWORD_INCORRECT', message: 'Current password is incorrect' } });
     user.passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
     await user.save();
-
+    await Session.updateMany({ userId: user._id, revokedAt: null }, { $set: { revokedAt: new Date() } });
+    await PasswordReset.deleteMany({ userId: user._id });
     return res.json({ data: { message: 'Password changed. Please sign in again on your devices.' } });
-  } catch (error) {
-    return next(error);
-  }
+  } catch (error) { return next(error); }
 }
 
 export function getCurrentUser(req, res) {
@@ -108,12 +143,7 @@ export function getCurrentUser(req, res) {
 
 export async function logout(req, res, next) {
   try {
-    await Session.updateOne(
-      { _id: req.authSessionId, userId: req.user._id, revokedAt: null },
-      { $set: { revokedAt: new Date() } }
-    );
+    await Session.updateOne({ _id: req.authSessionId, userId: req.user._id, revokedAt: null }, { $set: { revokedAt: new Date() } });
     return res.status(200).json({ data: { message: 'Session revoked successfully.' } });
-  } catch (error) {
-    return next(error);
-  }
+  } catch (error) { return next(error); }
 }
