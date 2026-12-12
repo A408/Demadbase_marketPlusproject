@@ -99,8 +99,10 @@ test('tracking resolves the contact and account from the hashed token, not the p
     assert.equal(savedEvent.siteDomain, 'acme.example');
     assert.equal(savedEvent.points, 5);
     assert.equal(res.statusCode, 202);
-    assert.equal(res.body.data.contactId, contactId);
-    assert.equal(res.body.data.intentScore, 5);
+    assert.equal(res.body.data.accepted, true);
+    assert.equal(res.body.data.anonymous, false);
+    assert.equal('contactId' in res.body.data, false);
+    assert.equal('intentScore' in res.body.data, false);
   } finally {
     Contact.findOne = originals.contactFindOne;
     Company.findById = originals.companyFindById;

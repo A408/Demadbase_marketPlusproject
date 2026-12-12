@@ -202,10 +202,8 @@ if (!sourceUri) {
     });
     assert.equal(first.response.status, 202);
     assert.equal(first.data.data.duplicate, false);
-    assert.equal(first.data.data.contactId, contact._id.toString());
-    assert.equal(first.data.data.pointsAdded, 5);
-    assert.equal(first.data.data.intentScore, 5);
-    assert.equal(first.data.data.intentBand, 'Low');
+    assert.equal(first.data.data.accepted, true);
+    assert.equal(first.data.data.anonymous, false);
 
     const stored = await Activity.findOne({ idempotencyKey: 'acme-homepage-001' });
     assert.ok(stored);
@@ -213,6 +211,7 @@ if (!sourceUri) {
     assert.equal(stored.contactId.toString(), contact._id.toString());
     assert.equal(stored.siteDomain, 'acme.example');
     assert.equal(stored.points, 5);
+    assert.equal((await Company.findById(company._id)).intentScore, 5);
 
     const duplicate = await request('/api/v1/tracking/events', {
       method: 'POST',
@@ -222,7 +221,6 @@ if (!sourceUri) {
     });
     assert.equal(duplicate.response.status, 202);
     assert.equal(duplicate.data.data.duplicate, true);
-    assert.equal(duplicate.data.data.pointsAdded, 0);
     assert.equal(await Activity.countDocuments({ idempotencyKey: 'acme-homepage-001' }), 1);
     assert.equal((await Company.findById(company._id)).intentScore, 5);
 
@@ -320,7 +318,7 @@ if (!sourceUri) {
       body: trackingPayload({ visitorId, sessionId: firstSession, eventType: 'homepage' })
     });
     assert.equal(first.response.status, 202);
-    assert.equal(first.data.data.intentScore, 5);
+    assert.equal((await Company.findById(company._id)).intentScore, 5);
 
     const second = await request('/api/v1/tracking/events', {
       method: 'POST',
@@ -329,10 +327,7 @@ if (!sourceUri) {
       body: trackingPayload({ visitorId, sessionId: secondSession, eventType: 'product', pagePath: '/products' })
     });
     assert.equal(second.response.status, 202);
-    assert.equal(second.data.data.pointsAdded, 20);
-    assert.equal(second.data.data.intentScore, 25);
-    assert.equal(second.data.data.breakdown.product.count, 1);
-    assert.equal(second.data.data.breakdown.repeat_visit.count, 1);
+    assert.equal((await Company.findById(company._id)).intentScore, 25);
     assert.equal(await Activity.countDocuments({ companyId: company._id, contactId: contact._id }), 3);
     assert.equal(await Activity.countDocuments({ companyId: company._id, contactId: contact._id, eventType: 'repeat_visit' }), 1);
     assert.equal(await IntentSnapshot.countDocuments({ companyId: company._id }), 2);

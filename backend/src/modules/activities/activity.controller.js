@@ -100,7 +100,6 @@ export async function receiveTrackingEvent(req, res, next) {
     const { contact, company, siteDomain } = resolved;
     const { visitorId, sessionId, eventType, pagePath } = parsed.data;
     let duplicate = false;
-    let pointsAdded = 0;
     const existing = await Activity.findOne({ idempotencyKey });
     if (existing) {
       const sameEvent = existing.companyId.toString() === company._id.toString() &&
@@ -119,7 +118,6 @@ export async function receiveTrackingEvent(req, res, next) {
           companyId: company._id, contactId: contact._id, siteDomain, visitorId, sessionId,
           eventType, pagePath, points: INTENT_POINTS[eventType], idempotencyKey
         });
-        pointsAdded = INTENT_POINTS[eventType];
       } catch (error) {
         if (error.code === 11000) {
           const raced = await Activity.findOne({ idempotencyKey });
@@ -140,8 +138,7 @@ export async function receiveTrackingEvent(req, res, next) {
       }
     }
 
-    const repeatBonus = await ensureRepeatBonus(company._id, contact._id, visitorId, sessionId, pagePath, siteDomain);
-    pointsAdded += repeatBonus;
+    await ensureRepeatBonus(company._id, contact._id, visitorId, sessionId, pagePath, siteDomain);
     const updated = await recalculateCompanyIntent(company._id);
     if (company.intentBand !== 'High' && updated.intentBand === 'High') {
       await createNotification({
@@ -156,7 +153,7 @@ export async function receiveTrackingEvent(req, res, next) {
     }
 
     return res.status(202).json({
-      data: { accepted: true, anonymous: false, duplicate, contactId: contact._id, pointsAdded, intentScore: updated.intentScore, intentBand: updated.intentBand, breakdown: updated.breakdown }
+      data: { accepted: true, anonymous: false, duplicate }
     });
   } catch (error) {
     return next(error);
