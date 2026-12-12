@@ -1211,3 +1211,111 @@
   .public-nav .public-admin-link,
   .public-nav .public-signin { font-size:11px !important; }
 }
+
+
+/* Landing-wide green typography system: clearer hierarchy and comfortable reading */
+.public-site {
+  font-family:'Manrope','DM Sans',sans-serif;
+  color:#183f32;
+}
+.public-site .public-eyebrow {
+  color:#24745d;
+  font-size:11px;
+  line-height:1.5;
+  font-weight:800;
+  letter-spacing:1.45px;
+}
+.public-site .public-hero-copy>p,
+.public-site .tour-copy>p,
+.public-site .public-section-intro>p,
+.public-site .workflow-intro>p,
+.public-site .access-intro>p,
+.public-site .landing-register-copy>p,
+.public-site .public-cta>p {
+  font-size:15px;
+  line-height:1.85;
+}
+.public-site .public-hero-copy>p,
+.public-site .tour-copy>p,
+.public-site .public-section-intro>p,
+.public-site .workflow-intro>p,
+.public-site .access-intro>p,
+.public-site .landing-register-copy>p {
+  color:#526f61;
+}
+.public-site .tour-copy h2,
+.public-site .public-section-intro h2,
+.public-site .workflow-intro h2,
+.public-site .access-intro h2,
+.public-site .landing-register-copy h2 {
+  color:#123b2e;
+  font-family:'Manrope',sans-serif;
+  font-weight:800;
+}
+.public-site .tour-copy h2 em,
+.public-site .public-section-intro h2 em,
+.public-site .workflow-intro h2 em,
+.public-site .access-intro h2 em,
+.public-site .landing-register-copy h2 em {
+  color:#07866d;
+  font-family:'DM Serif Display',serif;
+}
+.public-site .public-feature h3,
+.public-site .access-card h3,
+.public-site .landing-register-heading h3,
+.public-site .public-faq-list summary {
+  color:#174b39;
+  font-family:'Manrope',sans-serif;
+  font-size:16px;
+  line-height:1.45;
+  font-weight:800;
+}
+.public-site .public-feature p,
+.public-site .public-workflow li p,
+.public-site .access-card p,
+.public-site .access-security-note,
+.public-site .landing-register-points span,
+.public-site .public-faq-list details p {
+  color:#587467;
+  font-size:14px;
+  line-height:1.8;
+}
+.public-site .public-workflow li strong { color:#174b39; font-size:15px; }
+.public-site .public-workflow li>span { color:#07866d; }
+.public-site .access-link,
+.public-site .landing-register-card small a { color:#08785f; font-size:14px; }
+.public-site .landing-register-card label { color:#285542; font-size:13px; font-weight:750; }
+.public-site .landing-register-card input { font-family:'Manrope','DM Sans',sans-serif; font-size:14px; }
+.public-site .landing-register-heading p { color:#61796d; font-size:13px; }
+.public-site .public-cta h2 { color:#f6fcf8; }
+.public-site .public-cta h2 em { color:#74e1bd; }
+.public-site .public-cta>p { color:#d0e4d9; }
+.public-site .public-footer { color:#b6cec2; font-size:12px; }
+.public-site .public-footer .public-brand { color:#f5fbf7; }
+.public-site .public-footer .public-brand small { color:#b6d3c4; }
+.public-site .public-primary,
+.public-site .public-text-link,
+.public-site .tour-play,
+.public-site .landing-register-submit { font-family:'Manrope','DM Sans',sans-serif; font-size:13px; font-weight:800; }
+.public-site .public-proof-strip strong { color:#08785f; font-size:15px; }
+.public-site .public-proof-strip span { color:#587467; font-size:13px; }
+@media(max-width:560px) {
+  .public-site .public-eyebrow { font-size:10px; letter-spacing:1.1px; }
+  .public-site .public-hero-copy>p,
+  .public-site .tour-copy>p,
+  .public-site .public-section-intro>p,
+  .public-site .workflow-intro>p,
+  .public-site .access-intro>p,
+  .public-site .landing-register-copy>p,
+  .public-site .public-cta>p { font-size:14px; line-height:1.8; }
+  .public-site .public-feature h3,
+  .public-site .access-card h3,
+  .public-site .landing-register-heading h3,
+  .public-site .public-faq-list summary { font-size:15px; }
+  .public-site .public-feature p,
+  .public-site .public-workflow li p,
+  .public-site .access-card p,
+  .public-site .access-security-note,
+  .public-site .landing-register-points span,
+  .public-site .public-faq-list details p { font-size:13px; }
+}
