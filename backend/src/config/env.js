@@ -13,7 +13,7 @@ const envSchema = z.object({
   AI_BASE_URL: z.string().url().default('https://api.groq.com/openai/v1'),
   AI_API_KEY: z.string().trim().optional(),
   AI_GATEWAY_API_KEY: z.string().trim().optional(),
-  AI_MODEL: z.string().trim().min(1).default('llama-3.3-70b-versatile'),
+  AI_MODEL: z.string().trim().min(1).default('openai/gpt-oss-120b'),
   // Password recovery email is sent through Resend from the backend only.
   RESEND_API_KEY: z.string().trim().optional(),
   EMAIL_FROM: z.string().trim().optional(),
