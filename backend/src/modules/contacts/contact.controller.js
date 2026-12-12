@@ -1,4 +1,5 @@
 import { Contact } from './contact.model.js';
+import { createTrackingToken, hashTrackingToken } from './tracking-token.js';
 import { Company } from '../companies/company.model.js';
 import { Lead } from '../leads/lead.model.js';
 import { User } from '../users/user.model.js';
@@ -10,6 +11,19 @@ async function visibleCompanies(user) {
     ? [user._id, ...await User.find({ managerId: user._id, active: true }).distinct('_id')]
     : [user._id];
   return Company.find({ ownerId: { $in: owners } }).distinct('_id');
+}
+
+function normalizeContactDomain(value) {
+  const raw = String(value || '').trim().toLowerCase();
+  let domain = raw;
+  try {
+    if (raw.includes('://')) domain = new URL(raw).hostname;
+  } catch {
+    return raw;
+  }
+  if (domain.startsWith('www.')) domain = domain.slice(4);
+  if (domain.endsWith('.')) domain = domain.slice(0, -1);
+  return domain;
 }
 
 function escapeRegex(value) {
@@ -149,6 +163,51 @@ export async function deleteContact(req, res, next) {
 
     await contact.deleteOne();
     return res.status(204).send();
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+export async function createContactTrackingToken(req, res, next) {
+  try {
+    const ids = await visibleCompanies(req.user);
+    const filter = { _id: req.params.id, ...(ids ? { companyId: { $in: ids } } : {}) };
+    const contact = await Contact.findOne(filter);
+    if (!contact) return res.status(404).json({ error: { code: 'CONTACT_NOT_FOUND', message: 'Contact not found' } });
+    const company = await Company.findById(contact.companyId);
+    if (!company) return res.status(404).json({ error: { code: 'COMPANY_NOT_FOUND', message: 'Company not found' } });
+    if (!normalizeContactDomain(company.domain)) {
+      return res.status(409).json({ error: { code: 'COMPANY_DOMAIN_REQUIRED', message: 'Add the company website domain before creating a tracking link' } });
+    }
+
+    const token = createTrackingToken();
+    const createdAt = new Date();
+    contact.trackingTokenHash = hashTrackingToken(token);
+    contact.trackingTokenCreatedAt = createdAt;
+    contact.trackingTokenRevokedAt = null;
+    await contact.save();
+
+    // The raw token is shown once. Only its hash is stored in MongoDB.
+    return res.status(201).json({ data: { token, createdAt } });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function revokeContactTrackingToken(req, res, next) {
+  try {
+    const ids = await visibleCompanies(req.user);
+    const filter = { _id: req.params.id, ...(ids ? { companyId: { $in: ids } } : {}) };
+    const contact = await Contact.findOne(filter).select('+trackingTokenHash');
+    if (!contact) return res.status(404).json({ error: { code: 'CONTACT_NOT_FOUND', message: 'Contact not found' } });
+
+    const revoked = Boolean(contact.trackingTokenHash && !contact.trackingTokenRevokedAt);
+    contact.trackingTokenHash = undefined;
+    contact.trackingTokenRevokedAt = new Date();
+    await contact.save();
+
+    return res.json({ data: { revoked, revokedAt: contact.trackingTokenRevokedAt } });
   } catch (error) {
     return next(error);
   }

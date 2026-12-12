@@ -161,13 +161,35 @@ The backend sets ownership and initial intent score according to the authenticat
 
 | Method | Endpoint | Access |
 |---|---|---|
-| GET | `/contacts` | Authorized scope |
-| POST | `/contacts` | Authorized company scope |
-| GET | `/contacts/:id` | Authorized company scope |
-| PATCH | `/contacts/:id` | Authorized company scope |
-| DELETE | `/contacts/:id` | Admin/authorized manager; soft delete recommended |
+| GET | `/contacts` | Authenticated, role/owner scope |
+| POST | `/contacts` | Admin, Sales Manager, Sales Representative within company scope |
+| GET | `/contacts/:id` | Authenticated, role/owner scope |
+| PATCH | `/contacts/:id` | Admin, Sales Manager, Sales Representative within company scope |
+| DELETE | `/contacts/:id` | Admin, Sales Manager, Sales Representative within company scope |
+| POST | `/contacts/:id/tracking-token` | Admin, Sales Manager, Sales Representative within company scope |
+| DELETE | `/contacts/:id/tracking-token` | Admin, Sales Manager, Sales Representative within company scope |
 
-Filters: `companyId`, `search`, `designation`, pagination.
+Filters: `companyId`, `q`, and pagination.
+
+### Contact tracking-link lifecycle
+
+Generate a per-contact bearer token:
+
+```http
+POST /contacts/:contactId/tracking-token
+Authorization: Bearer <access-token>
+```
+
+The response returns the raw random token once. The database stores only its SHA-256 hash. Build a tracked website URL by adding the token as the `mp_token` query parameter, for example `https://customer.example/?mp_token=<raw-token>`. Do not put the token in logs, analytics, or public documentation.
+
+Revoke the current token:
+
+```http
+DELETE /contacts/:contactId/tracking-token
+Authorization: Bearer <access-token>
+```
+
+Revocation invalidates links immediately. Generate a new token to issue a replacement link.
 
 Create example:
 
@@ -214,34 +236,26 @@ The API validates that the contact belongs to the selected company. The currency
 
 | Method | Endpoint | Access |
 |---|---|---|
-| POST | `/activities/track` | Public tracking policy; rate-limited and payload-restricted |
-| GET | `/companies/:id/activities` | Authorized account scope |
+| POST | `/tracking/events` | Public, consent-required, rate-limited and token-validated |
+| GET | `/tracking/companies/:companyId` | Authenticated, authorized account scope |
 
-Tracking request example:
+Tracked event request:
 
 ```json
 {
-  "eventId": "evt_demo_000001",
-  "companyId": "000000000000000000000001",
-  "visitorId": "visitor_demo_123",
-  "sessionId": "session_demo_123",
-  "eventType": "pricing_view",
-  "page": "/pricing",
-  "occurredAt": "2026-12-08T06:00:00.000Z",
-  "metadata": {}
+  "consent": true,
+  "trackingToken": "<raw-contact-token>",
+  "visitorId": "123e4567-e89b-42d3-a456-426614174000",
+  "sessionId": "123e4567-e89b-42d3-a456-426614174001",
+  "eventType": "pricing",
+  "pagePath": "/pricing",
+  "siteDomain": "customer.example"
 }
 ```
 
-Allowed initial event types:
+Allowed event types: `homepage`, `product`, `pricing`, `brochure`, and `contact`. The browser must send an `X-Idempotency-Key` header.
 
-- `homepage_view`
-- `product_view`
-- `pricing_view`
-- `brochure_download`
-- `contact_enquiry`
-- `repeat_visit`
-
-The server validates the event, deduplicates by eventId, calculates points, and updates the company intent summary. Never accept a score or points value from the browser. The public endpoint must validate company association using a trusted campaign/demo mapping or another approved mechanism; do not trust arbitrary company IDs supplied by visitors.
+The server hashes the token, resolves the contact and company from the stored token, and requires the request Origin to match the company's registered website domain. Tracking is rejected until that domain is configured. Add the exact demo-site origin (including scheme and optional `www` host) to the backend `CORS_ORIGINS` allowlist. The browser cannot supply a company ID or intent score. Events without a contact token return an anonymous response and are not persisted or included in prospect intent scoring. Events require explicit visitor consent.
 
 ## 8. Campaign endpoints
 
