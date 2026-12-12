@@ -2245,3 +2245,38 @@
 @media(prefers-reduced-motion:reduce) {
   .public-site .related-platforms>a svg { transition:none; }
 }
+
+
+/* Product workflow and honest CRM comparison */
+.public-site .resource-compare-intro { margin:54px 0 22px;max-width:760px; }
+.public-site .resource-compare-intro h3 { margin:12px 0 8px;color:#263c30;font-size:clamp(23px,3vw,32px);letter-spacing:-1px;line-height:1.2; }
+.public-site .resource-compare-intro>p,.public-site .resource-compare-title>p { color:#748075;font-size:12px;line-height:1.85;max-width:700px; }
+.public-site .resource-workflow-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0 56px; }
+.public-site .resource-workflow-grid article { padding:20px 17px;background:#f2f5ef;border:1px solid #dfe7dc;min-width:0; }
+.public-site .resource-workflow-grid article>span { color:#66866d;font-size:9px;font-weight:800;letter-spacing:1.1px; }
+.public-site .resource-workflow-grid h4 { margin:10px 0;color:#263c30;font-size:15px;line-height:1.35; }
+.public-site .resource-workflow-grid p { margin:8px 0 0;color:#748075;font-size:10px;line-height:1.75; }
+.public-site .resource-workflow-grid p b { color:#385d42; }
+.public-site .resource-compare-table-wrap { margin:0 0 58px;padding:27px;background:#f5f7f2;border:1px solid #dfe6dc; }
+.public-site .resource-compare-title { display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:18px; }
+.public-site .resource-compare-title h3 { margin:10px 0 0;color:#263c30;font-size:24px;letter-spacing:-.8px; }
+.public-site .resource-compare-title>p { max-width:350px;margin:0 0 3px;font-size:10px; }
+.public-site .resource-compare-table-wrap { overflow-x:auto; }
+.public-site .resource-compare-table { width:100%;min-width:760px;border-collapse:collapse;background:#fff;text-align:left; }
+.public-site .resource-compare-table th,.public-site .resource-compare-table td { padding:14px 13px;border:1px solid #e3e9e1;vertical-align:top;font-size:10px;line-height:1.7;color:#68766b; }
+.public-site .resource-compare-table thead th { background:#1d4932;color:#fff;font-size:10px;letter-spacing:.3px; }
+.public-site .resource-compare-table tbody th { width:125px;background:#edf2eb;color:#2d4b36;font-weight:800; }
+.public-site .resource-compare-table tbody td:nth-child(2) { background:#f3f8f0;color:#315c3b;font-weight:600; }
+.public-site .resource-compare-footnote { margin:13px 0 0;color:#7b867c;font-size:9px;line-height:1.7; }
+.public-site .resource-compare-sources { display:flex;flex-wrap:wrap;gap:18px;margin-top:15px; }
+.public-site .resource-compare-sources a { display:inline-flex;align-items:center;gap:6px;color:#286344;font-size:10px;font-weight:800; }
+@media(max-width:900px) {
+ .public-site .resource-workflow-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .public-site .resource-compare-title { display:block; }
+ .public-site .resource-compare-title>p { margin-top:10px; }
+}
+@media(max-width:560px) {
+ .public-site .resource-workflow-grid { grid-template-columns:1fr; }
+ .public-site .resource-compare-table-wrap { padding:17px 12px; }
+ .public-site .resource-compare-sources { display:grid;gap:12px; }
+}
