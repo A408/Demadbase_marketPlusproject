@@ -1196,3 +1196,18 @@
   .public-nav nav { justify-content:space-between; gap:10px !important; }
   .public-nav nav a { font-size:11px !important; }
 }
+
+
+/* Slightly larger header typography for easier reading */
+.public-nav .public-brand { font-size:20px; }
+.public-nav .public-brand small { font-size:10px; letter-spacing:1.7px; }
+.public-nav nav a { font-size:14px !important; }
+.public-nav .public-admin-link { font-size:13px !important; }
+.public-nav .public-signin { font-size:13px !important; }
+@media (max-width: 520px) {
+  .public-nav .public-brand { font-size:16px; }
+  .public-nav .public-brand small { font-size:8px; }
+  .public-nav nav a { font-size:12px !important; }
+  .public-nav .public-admin-link,
+  .public-nav .public-signin { font-size:11px !important; }
+}
