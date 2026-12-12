@@ -455,3 +455,189 @@
 @media(prefers-reduced-motion:reduce) {
  .public-site *, .public-site *:before, .public-site *:after {scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Landing page alignment with the MarketPulse dashboard */
+.public-site {
+  --ink: #15372d;
+  --muted: #687b72;
+  --paper: #f5f8f6;
+  --white: #ffffff;
+  --line: #e0e9e4;
+  --accent: #18a783;
+  --accent-dark: #08765f;
+  --forest: #123b31;
+  color: var(--ink);
+  background: #f5f8f6;
+  font-family: 'Manrope', 'DM Sans', sans-serif;
+}
+.public-nav {
+  max-width: 100%;
+  padding-inline: clamp(22px, 5.2vw, 88px);
+  background: rgba(248, 250, 248, .94);
+  border-bottom: 1px solid #e3ebe6;
+}
+.public-brand { color: #15372d; }
+.public-brand-mark {
+  color: #fff;
+  background: linear-gradient(145deg, #1ab18d, #08765f);
+  border-radius: 10px;
+  box-shadow: 0 7px 18px rgba(8, 118, 95, .16);
+}
+.public-nav nav a { color: #60756b; font-weight: 650; }
+.public-nav nav a:hover, .public-admin-link:hover { color: #07866b; }
+.public-signin {
+  border: 1px solid #d5e3db;
+  border-radius: 9px;
+  background: #fff;
+  color: #174234;
+  font-weight: 700;
+}
+.public-signin:hover { background: #123b31; color: #fff; border-color: #123b31; }
+.public-hero {
+  max-width: 100%;
+  padding: clamp(64px, 7vw, 100px) clamp(24px, 7.2vw, 112px);
+  background: linear-gradient(180deg, #f7faf8 0%, #f0f6f2 100%);
+  gap: clamp(34px, 5vw, 78px);
+}
+.public-hero:before {
+  width: 540px; height: 540px; right: 1%; top: 0;
+  background: radial-gradient(circle, rgba(24,167,131,.11), transparent 68%);
+}
+.public-hero:after { border-color: rgba(18, 93, 71, .08); }
+.public-hero h1 {
+  color: #15372d;
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(46px, 5.1vw, 72px);
+  font-weight: 750;
+  line-height: 1.07;
+  letter-spacing: -.065em;
+}
+.public-hero h1 em { color: #07866b; }
+.public-hero-copy > p { color: #687b72; max-width: 510px; line-height: 1.85; }
+.public-eyebrow { color: #708278; }
+.public-eyebrow > span, .preview-dot { background: #18a783; }
+.public-primary, .tour-play, .landing-register-submit {
+  background: #176d53;
+  border-color: #176d53;
+  border-radius: 9px;
+  box-shadow: 0 8px 18px rgba(23, 109, 83, .15);
+}
+.public-primary:hover, .tour-play:hover, .landing-register-submit:hover {
+  background: #105940;
+  border-color: #105940;
+  transform: translateY(-2px);
+}
+.public-text-link { color: #365b4c; font-weight: 700; }
+.public-trust-note { color: #718178; }
+.public-trust-note svg { color: #138466; }
+.public-product-card {
+  background: #fff;
+  border: 1px solid #e0e9e4;
+  border-radius: 17px;
+  box-shadow: 0 18px 48px rgba(20, 62, 47, .10);
+  padding: 24px 25px 18px;
+}
+.public-product-card:before { border-color: #18a783; }
+.preview-heading strong { color: #173b30; }
+.preview-icon, .public-feature-icon, .access-icon, .landing-register-icon {
+  background: #e6f4ec;
+  color: #08765f;
+  border-radius: 10px;
+}
+.preview-tabs .selected { color: #08765f; border-color: #18a783; }
+.preview-row { border-color: #edf2ee; }
+.preview-row > span:first-child { color: #244638; }
+.status-active { color: #08765f; background: #e8f5ed; border-radius: 20px; }
+.status-review { border-radius: 20px; }
+.public-proof-strip {
+  max-width: 1180px;
+  border-color: #dfe9e3;
+}
+.public-proof-strip strong { color: #176d53; }
+.public-proof-strip > div { border-color: #e0e9e4; }
+.public-proof-strip span { color: #75867d; }
+.landing-register {
+  max-width: 1180px;
+  margin: 0 auto 108px;
+  padding: clamp(28px, 4.5vw, 58px);
+  border: 1px solid #e0e9e4;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #eaf5ee, #f7faf8 62%, #e5f2eb);
+  gap: clamp(28px, 5vw, 70px);
+}
+.landing-register-copy h2, .access-intro h2 {
+  color: #15372d;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 750;
+  letter-spacing: -.06em;
+}
+.landing-register-copy h2 em, .access-intro h2 em { color: #07866b; }
+.landing-register-card {
+  border: 1px solid #e2ebe5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 45px rgba(20, 62, 47, .09);
+}
+.landing-register-card input, .landing-password-wrap {
+  border-color: #dfe9e3;
+}
+.landing-register-card input:focus, .landing-password-wrap:focus-within {
+  border-color: #18a783;
+  box-shadow: 0 0 0 3px rgba(24, 167, 131, .12);
+}
+.landing-register-submit { min-height: 47px; }
+.public-tour { border-color: #dfe9e3; }
+.tour-screen, .access-card {
+  border: 1px solid #e0e9e4;
+  border-radius: 16px;
+  box-shadow: 0 18px 45px rgba(20, 62, 47, .08);
+}
+.tour-window-bar { background: #edf4ef; }
+.tour-sidebar { background: #123b31; }
+.tour-sidebar .tour-side-active { background: #23644f; }
+.tour-chart i { background: #55b99a; }
+.tour-step-tabs button.active { background: #eaf5ee; border-color: #d9e9df; }
+.public-feature { border-color: #dfe9e3; }
+.public-feature-icon { background: #e7f4ec; }
+.public-workflow {
+  background: #eaf3ed;
+  border-top: 1px solid #dfe9e3;
+  border-bottom: 1px solid #dfe9e3;
+}
+.public-workflow li { border-color: #d4e2d9; }
+.public-workflow li > span { color: #138466; }
+.public-cta {
+  background: radial-gradient(circle at 88% 15%, #267c67 0, transparent 35%), linear-gradient(115deg, #102e26, #1b5142);
+  border-radius: 18px;
+  box-shadow: 0 20px 55px rgba(16, 54, 42, .16);
+}
+.public-cta h2 em { color: #79dfbf; }
+.public-cta .public-primary {
+  background: #fff;
+  border-color: #fff;
+  color: #164535;
+}
+.public-cta .public-primary:hover { background: #eaf5ee; }
+.public-faq-list details { border-color: #dfe9e3; }
+.public-faq-list summary { color: #1d4033; }
+.public-faq-list details p { color: #687b72; }
+.public-footer { border-color: #dfe9e3; color: #718178; }
+.public-site a:focus-visible, .public-site button:focus-visible {
+  outline: 3px solid rgba(24, 167, 131, .5);
+  outline-offset: 3px;
+}
+@media (max-width: 1180px) {
+  .landing-register { margin-left: 5%; margin-right: 5%; }
+}
+@media (max-width: 800px) {
+  .public-hero { padding: 62px 6% 70px; }
+  .landing-register { margin: 0 5% 78px; padding: 28px; }
+}
+@media (max-width: 560px) {
+  .public-nav { padding-inline: 14px; }
+  .public-hero { padding: 48px 6% 58px; }
+  .public-product-card { padding: 17px 13px 14px; }
+  .landing-register { margin: 0 6% 65px; padding: 21px 16px; border-radius: 15px; }
+  .public-cta { border-radius: 15px; }
+}
