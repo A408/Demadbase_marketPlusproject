@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, ShieldCheck, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog, Sparkles } from 'lucide-react';
+import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, ShieldCheck, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog, Sparkles, Zap } from 'lucide-react';
 import { useAuth } from './auth/AuthContext.jsx';
 import Login from './auth/Login.jsx';
 import AccountsPage from './features/AccountsPage.jsx';
@@ -16,6 +16,7 @@ import AICopilotPage from './features/AICopilotPage.jsx';
 import LandingPage from './features/LandingPage.jsx';
 import SettingsPage from './features/SettingsPage.jsx';
 import AdminDashboardPage from './features/AdminDashboardPage.jsx';
+import AutomationPage from './features/AutomationPage.jsx';
 import RequestAccessPage from './auth/RequestAccessPage.jsx';
 import ForgotPasswordPage from './auth/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './auth/ResetPasswordPage.jsx';
@@ -30,6 +31,7 @@ const navigation = [
   { label:'Campaigns', icon:Megaphone, roles:['Admin','Marketing Manager'] },
   { label:'Analytics', icon:ChartNoAxesCombined, roles:['Admin','Sales Manager','Marketing Manager'] },
   { label:'AI Copilot', icon:Sparkles, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
+  { label:'Automations', icon:Zap, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Tasks', icon:CheckSquare, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Users', icon:UserCog, roles:['Admin'] }
 ];
@@ -50,6 +52,7 @@ function Dashboard(){
  else if(activePage==='Campaigns')content=<CampaignsPage token={token}/>;
  else if(activePage==='Analytics')content=<AnalyticsPage token={token}/>;
  else if(activePage==='AI Copilot')content=<AICopilotPage token={token}/>;
+ else if(activePage==='Automations')content=<AutomationPage token={token} user={user}/>;
  else if(activePage==='Users')content=<UsersPage token={token} currentUserId={user.id}/>;
  else if(activePage==='Settings')content=<SettingsPage token={token} user={user} onPasswordChanged={logout}/>;
  else content=<TasksPage token={token}/>;

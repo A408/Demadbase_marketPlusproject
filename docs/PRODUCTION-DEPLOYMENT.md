@@ -75,6 +75,6 @@ The AI Copilot calls the OpenAI-compatible Vercel AI Gateway Chat Completions en
 ## Operational limitations to address before launch
 
 - Login rate limiting currently uses the process-local memory store. For multiple backend replicas, use a shared rate-limit store or ensure requests are consistently routed.
-- The reminder scheduler is process-local. Run a single scheduler instance or introduce a distributed lease/queue before horizontally scaling the backend.
+- The task reminder and workflow automation schedulers are process-local. Run a single API scheduler instance or introduce a distributed lease/queue before horizontally scaling the backend.
 - Configure centralized logs, error reporting, uptime monitoring, alerting and a tested backup/restore process.
 - Do not mark the system production-ready until a real deployment and smoke test have succeeded.

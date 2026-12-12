@@ -16,6 +16,7 @@ import notificationRoutes from './modules/notifications/notification.routes.js';
 import intentRoutes from './modules/intent/intent.routes.js';
 import analyticsRoutes from './modules/analytics/analytics.routes.js';
 import aiRoutes from './modules/ai/ai.routes.js';
+import automationRoutes from './modules/automation/automation.routes.js';
 
 export const app = express();
 // Railway terminates the public connection at its trusted proxy before forwarding requests.
@@ -53,5 +54,6 @@ app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/intent', intentRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/ai', aiRoutes);
+app.use('/api/v1/automation', automationRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
