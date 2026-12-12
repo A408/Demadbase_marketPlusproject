@@ -2082,3 +2082,110 @@
   }
   .public-site .public-nav nav a:first-child { display:inline-flex !important; }
 }
+
+
+/* Brand and team sign-in visibility: prevent flex clipping at every breakpoint. */
+.public-site .public-nav .public-brand {
+  display:inline-flex !important;
+  flex:0 0 auto !important;
+  align-items:center !important;
+  gap:11px !important;
+  min-width:max-content !important;
+  max-width:none !important;
+  overflow:visible !important;
+  white-space:nowrap !important;
+  color:#153b2b !important;
+  font-size:19px !important;
+  font-weight:750 !important;
+  line-height:1.1 !important;
+}
+.public-site .public-nav .public-brand > span:last-child {
+  display:block !important;
+  flex:0 0 auto !important;
+  min-width:max-content !important;
+  white-space:nowrap !important;
+  overflow:visible !important;
+}
+.public-site .public-nav .public-brand-mark {
+  display:grid !important;
+  flex:0 0 40px !important;
+  width:40px !important;
+  height:40px !important;
+  place-items:center !important;
+  border-radius:11px !important;
+  color:#d9f99a !important;
+  background:linear-gradient(145deg,#176744,#0b3425) !important;
+  box-shadow:0 7px 18px rgba(9,52,37,.2) !important;
+  font-size:24px !important;
+  line-height:1 !important;
+}
+.public-site .public-nav .public-brand small {
+  display:block !important;
+  margin-top:4px !important;
+  color:#667d70 !important;
+  font-size:8px !important;
+  font-weight:800 !important;
+  letter-spacing:1.65px !important;
+  line-height:1.2 !important;
+  white-space:nowrap !important;
+}
+.public-site .public-nav .public-signin {
+  display:inline-flex !important;
+  flex:0 0 auto !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:9px !important;
+  min-width:132px !important;
+  min-height:44px !important;
+  padding:0 17px !important;
+  border:1px solid #0b3929 !important;
+  border-radius:10px !important;
+  background:linear-gradient(135deg,#164d36,#0b3425) !important;
+  color:#fff !important;
+  font-family:'Manrope','DM Sans',sans-serif !important;
+  font-size:12px !important;
+  font-weight:800 !important;
+  line-height:1 !important;
+  letter-spacing:.1px !important;
+  white-space:nowrap !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  box-shadow:0 5px 14px rgba(11,57,41,.16) !important;
+}
+.public-site .public-nav .public-signin svg {
+  display:block !important;
+  flex:0 0 15px !important;
+  width:15px !important;
+  height:15px !important;
+}
+.public-site .public-nav .public-signin:hover {
+  background:linear-gradient(135deg,#1d704b,#10563b) !important;
+  border-color:#10563b !important;
+  color:#fff !important;
+  transform:translateY(-1px);
+  box-shadow:0 8px 18px rgba(11,57,41,.2) !important;
+}
+@media(max-width:1050px) {
+  .public-site .public-nav .public-brand { font-size:17px !important; }
+  .public-site .public-nav .public-brand-mark { flex-basis:36px !important;width:36px !important;height:36px !important; }
+  .public-site .public-nav .public-signin { min-width:126px !important;min-height:42px !important;padding:0 13px !important;font-size:11px !important; }
+}
+@media(max-width:700px) {
+  .public-site .public-nav .public-brand {
+    flex:0 0 100% !important;
+    justify-content:center !important;
+    min-width:0 !important;
+    margin:2px auto 5px !important;
+    font-size:18px !important;
+  }
+  .public-site .public-nav .public-brand > span:last-child { min-width:0 !important; }
+  .public-site .public-nav .public-brand-mark { flex-basis:38px !important;width:38px !important;height:38px !important; }
+  .public-site .public-nav .public-brand small { font-size:8px !important; }
+  .public-site .public-nav-actions { flex:1 0 100% !important;justify-content:center !important; }
+  .public-site .public-nav .public-signin { min-width:138px !important;min-height:42px !important;font-size:12px !important; }
+}
+@media(max-width:380px) {
+  .public-site .public-nav .public-brand { font-size:17px !important; }
+  .public-site .public-nav .public-brand-mark { flex-basis:35px !important;width:35px !important;height:35px !important; }
+  .public-site .public-nav .public-brand small { font-size:7px !important;letter-spacing:1.35px !important; }
+}
