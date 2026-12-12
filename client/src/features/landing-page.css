@@ -898,3 +898,138 @@
     transition-duration:.01ms!important;scroll-behavior:auto!important;
   }
 }
+
+
+/* Motion system: restrained, purposeful and accessible */
+.public-site {
+  scroll-behavior:smooth;
+  --mp-ease:cubic-bezier(.22,1,.36,1);
+}
+.public-nav nav a,
+.public-admin-link,
+.public-brand,
+.public-signin,
+.public-primary,
+.public-text-link,
+.access-link,
+.tour-step-tabs button {
+  transition:color .22s ease,background-color .22s ease,border-color .22s ease,
+    box-shadow .22s ease,transform .22s var(--mp-ease),opacity .22s ease;
+}
+.public-nav nav a { position:relative; }
+.public-nav nav a:after {
+  content:"";position:absolute;left:0;right:0;bottom:-8px;height:2px;
+  border-radius:4px;background:#5ce0b8;transform:scaleX(0);
+  transform-origin:left;transition:transform .25s var(--mp-ease);
+}
+.public-nav nav a:hover:after,.public-nav nav a:focus-visible:after { transform:scaleX(1); }
+.public-hero {
+  background-size:100% 100%,100% 100%,180% 180%;
+  animation:mpHeroAtmosphere 18s ease-in-out infinite alternate;
+}
+.public-hero:before { animation:mpGridDrift 32s linear infinite; }
+.public-hero-copy .public-eyebrow { animation:mpFadeUp .7s .05s both; }
+.public-hero h1 { animation:mpFadeUp .8s .14s both; }
+.hero-rotating-word {
+  display:inline-block;
+  animation:mpWordSwap .55s var(--mp-ease) both;
+  transform-origin:left center;
+}
+.public-hero-copy>p { animation:mpFadeUp .8s .25s both; }
+.public-hero-actions { animation:mpFadeUp .8s .34s both; }
+.public-trust-note { animation:mpFadeUp .8s .43s both; }
+.public-product-card {
+  transform-style:preserve-3d;
+  transition:transform .45s var(--mp-ease),box-shadow .45s var(--mp-ease);
+}
+.public-product-card:hover {
+  transform:perspective(1200px) rotateY(0deg) rotateX(0deg) translateY(-5px);
+  box-shadow:0 40px 100px rgba(3,20,14,.35),0 8px 20px rgba(3,20,14,.12);
+}
+.preview-row { transition:background-color .2s ease,transform .2s var(--mp-ease); }
+.preview-row:not(.preview-row-head):hover {
+  background:#f2f8f4;transform:translateX(4px);
+}
+.public-feature { will-change:transform; }
+.public-feature-icon { transition:transform .35s var(--mp-ease),background .25s ease; }
+.public-feature:hover .public-feature-icon { transform:translateY(-3px) rotate(-5deg);background:#d9f1e5; }
+.tour-play:hover,.public-primary:hover,.public-signin:hover { transform:translateY(-2px); }
+.tour-step-tabs button { transition:background .2s ease,border-color .2s ease,transform .2s var(--mp-ease); }
+.tour-step-tabs button:hover { transform:translateY(-2px); }
+.tour-screen.is-playing .tour-chart i {
+  animation:mpBarPulse 1.1s ease-in-out infinite alternate;
+  animation-delay:calc(var(--bar-index) * 55ms);
+}
+.tour-screen.is-playing .tour-content-head,
+.tour-screen.is-playing .tour-kpis,
+.tour-screen.is-playing .tour-chart-card {
+  animation:mpTourContentIn .55s var(--mp-ease) both;
+}
+.tour-screen.is-playing .tour-kpis { animation-delay:.07s; }
+.tour-screen.is-playing .tour-chart-card { animation-delay:.14s; }
+.public-workflow li { transition:transform .28s var(--mp-ease),border-color .25s ease; }
+.public-workflow li:hover { transform:translateX(5px);border-color:#8fcab0; }
+.access-card { transition:transform .32s var(--mp-ease),box-shadow .32s ease,border-color .25s ease; }
+.access-card:hover { transform:translateY(-5px);box-shadow:0 22px 48px rgba(20,62,47,.11);border-color:#b8dfcd; }
+.landing-register-card input { transition:border-color .2s ease,box-shadow .2s ease; }
+.landing-register-submit { transition:transform .22s var(--mp-ease),box-shadow .22s ease,background .2s ease; }
+.landing-register-submit:not(:disabled):hover { transform:translateY(-2px);box-shadow:0 10px 24px rgba(23,109,83,.2); }
+.public-cta { position:relative;overflow:hidden;isolation:isolate; }
+.public-cta:after {
+  content:"";position:absolute;z-index:-1;width:260px;height:260px;right:-80px;bottom:-150px;
+  border:1px solid rgba(130,238,199,.22);border-radius:50%;
+  box-shadow:0 0 0 28px rgba(130,238,199,.045),0 0 0 58px rgba(130,238,199,.035);
+  transition:transform .7s var(--mp-ease);
+}
+.public-cta:hover:after { transform:scale(1.16) translate(-10px,-12px); }
+.public-faq-list details { transition:background .2s ease,padding .2s ease; }
+.public-faq-list details[open] { background:rgba(231,245,237,.55);padding-inline:12px; }
+.public-footer .public-brand-mark { transition:transform .3s var(--mp-ease); }
+.public-footer .public-brand:hover .public-brand-mark { transform:rotate(-8deg) scale(1.06); }
+
+/* Intersection-based reveals only activate after the observer is available. */
+.public-site.mp-motion-ready .mp-reveal {
+  opacity:0;transform:translate3d(0,26px,0);
+  transition:opacity .72s var(--mp-ease),transform .72s var(--mp-ease);
+  transition-delay:var(--mp-reveal-delay,0ms);
+}
+.public-site.mp-motion-ready .mp-reveal.mp-is-visible {
+  opacity:1;transform:translate3d(0,0,0);
+}
+.public-site.mp-motion-ready .public-product-card.mp-reveal { animation:none; }
+@keyframes mpHeroAtmosphere {
+  0% { background-position:0 0,0 0,0% 50%; }
+  100% { background-position:0 0,0 0,100% 50%; }
+}
+@keyframes mpGridDrift { from { background-position:0 0; } to { background-position:54px 54px; } }
+@keyframes mpFadeUp {
+  from { opacity:0;transform:translateY(18px); }
+  to { opacity:1;transform:translateY(0); }
+}
+@keyframes mpWordSwap {
+  from { opacity:0;transform:translateY(13px) rotateX(-16deg);filter:blur(5px); }
+  to { opacity:1;transform:translateY(0) rotateX(0);filter:blur(0); }
+}
+@keyframes mpBarPulse { from { opacity:.58;filter:saturate(.8); } to { opacity:1;filter:saturate(1.25); } }
+@keyframes mpTourContentIn {
+  from { opacity:.35;transform:translateY(8px); }
+  to { opacity:1;transform:translateY(0); }
+}
+@media(max-width:800px) {
+  .public-hero { animation:none; }
+  .public-hero:before { animation-duration:55s; }
+  .public-product-card:hover { transform:none; }
+  .public-site.mp-motion-ready .mp-reveal { transform:translate3d(0,18px,0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .public-site,.public-site *,.public-site *:before,.public-site *:after {
+    scroll-behavior:auto!important;
+    animation:none!important;
+    transition:none!important;
+    transform:none!important;
+    filter:none!important;
+  }
+  .public-site.mp-motion-ready .mp-reveal {
+    opacity:1!important;transform:none!important;
+  }
+}
