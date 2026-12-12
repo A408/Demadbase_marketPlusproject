@@ -162,6 +162,37 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const root = document.querySelector('.public-site');
+    if (!root || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const targets = root.querySelectorAll(
+      '.public-hero-copy, .public-product-card, .public-proof-strip > div, .tour-copy, .tour-screen, .public-section-intro, .public-feature, .workflow-intro, .public-workflow li, .access-card, .landing-register-copy, .landing-register-card, .public-cta, .public-faq-list details'
+    );
+    if (!('IntersectionObserver' in window)) return undefined;
+    root.classList.add('mp-motion-ready');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('mp-is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14, rootMargin: '0px 0px -36px 0px' });
+    targets.forEach((element, index) => {
+      element.classList.add('mp-reveal');
+      element.style.setProperty('--mp-reveal-delay', `${Math.min(index % 4, 3) * 85}ms`);
+      observer.observe(element);
+    });
+    return () => {
+      observer.disconnect();
+      root.classList.remove('mp-motion-ready');
+      targets.forEach((element) => {
+        element.classList.remove('mp-reveal', 'mp-is-visible');
+        element.style.removeProperty('--mp-reveal-delay');
+      });
+    };
+  }, []);
+
   return <main className="public-site">
     <header className="public-nav">
       <a className="public-brand" href="#top" aria-label="MarketPulse home"><span className="public-brand-mark">M</span><span>MarketPulse<small>REVENUE INTELLIGENCE</small></span></a>
