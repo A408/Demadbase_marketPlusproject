@@ -5,6 +5,7 @@ import { once } from 'node:events';
 
 const sourceUri = process.env.TEST_MONGODB_URI;
 const sourceDatabase = sourceUri ? new URL(sourceUri).pathname.replace(/^\//, '') : '';
+const TRACKING_TOKEN = 'integration-contact-token-12345678901234567890';
 
 if (!sourceUri) {
   test('activity integration suite requires TEST_MONGODB_URI', {
@@ -25,7 +26,7 @@ if (!sourceUri) {
     'http://localhost:5174',
     'https://acme.example',
     'https://www.acme.example',
-    'https://unknown.example'
+    'https://outside.example'
   ].join(',');
 
   const mongooseModule = await import('mongoose');
@@ -36,7 +37,6 @@ if (!sourceUri) {
   const { Company } = await import('../../src/modules/companies/company.model.js');
   const { Contact } = await import('../../src/modules/contacts/contact.model.js');
   const { hashTrackingToken } = await import('../../src/modules/contacts/tracking-token.js');
-  const { Contact } = await import('../../src/modules/contacts/contact.model.js');
   const { Activity } = await import('../../src/modules/activities/activity.model.js');
   const { IntentSnapshot } = await import('../../src/modules/intent/intent-snapshot.model.js');
   const { Notification } = await import('../../src/modules/notifications/notification.model.js');
@@ -119,8 +119,30 @@ if (!sourceUri) {
     return { user, token: login.data.data.accessToken };
   }
 
-  function trackingPayload({ visitorId, sessionId, eventType, siteDomain = 'acme.example', consent = true, pagePath = '/' }) {
-    return { consent, visitorId, sessionId, eventType, siteDomain, pagePath };
+  async function createTrackedContact(company, token = TRACKING_TOKEN, firstName = 'Asha') {
+    return Contact.create({
+      companyId: company._id,
+      firstName,
+      email: `${firstName.toLowerCase()}@example.com`,
+      trackingTokenHash: hashTrackingToken(token),
+      trackingTokenCreatedAt: new Date(),
+      trackingTokenRevokedAt: null
+    });
+  }
+
+  function trackingPayload({
+    visitorId, sessionId, eventType, trackingToken = TRACKING_TOKEN,
+    siteDomain = 'acme.example', consent = true, pagePath = '/'
+  }) {
+    return {
+      consent,
+      ...(trackingToken ? { trackingToken } : {}),
+      visitorId,
+      sessionId,
+      eventType,
+      siteDomain,
+      pagePath
+    };
   }
 
   test('tracking rejects events without explicit visitor consent', async () => {
@@ -135,13 +157,30 @@ if (!sourceUri) {
         consent: false
       })
     });
-
     assert.equal(result.response.status, 400);
     assert.equal(result.data.error.code, 'VALIDATION_ERROR');
     assert.equal(await Activity.countDocuments(), 0);
   });
 
-  test('registered Origin domain is resolved, events persist once, and idempotency reuse is checked', async () => {
+  test('events without a contact token stay anonymous and do not change intent', async () => {
+    const result = await request('/api/v1/tracking/events', {
+      method: 'POST',
+      origin: 'https://acme.example',
+      idempotencyKey: 'anonymous-homepage-event',
+      body: trackingPayload({
+        visitorId: '123e4567-e89b-42d3-a456-426614174000',
+        sessionId: '123e4567-e89b-42d3-a456-426614174001',
+        eventType: 'homepage',
+        trackingToken: null
+      })
+    });
+    assert.equal(result.response.status, 202);
+    assert.equal(result.data.data.anonymous, true);
+    assert.equal(result.data.data.accepted, false);
+    assert.equal(await Activity.countDocuments(), 0);
+  });
+
+  test('the contact token resolves the correct account, persists once, and protects idempotency', async () => {
     const owner = await createAuthenticatedUser({
       role: 'Sales Representative', name: 'Account Owner', email: 'owner@example.com'
     });
@@ -150,6 +189,7 @@ if (!sourceUri) {
       domain: 'acme.example',
       ownerId: owner.user._id
     });
+    const contact = await createTrackedContact(company);
     const visitorId = '123e4567-e89b-42d3-a456-426614174000';
     const sessionId = '123e4567-e89b-42d3-a456-426614174001';
     const payload = trackingPayload({ visitorId, sessionId, eventType: 'homepage' });
@@ -162,6 +202,7 @@ if (!sourceUri) {
     });
     assert.equal(first.response.status, 202);
     assert.equal(first.data.data.duplicate, false);
+    assert.equal(first.data.data.contactId, contact._id.toString());
     assert.equal(first.data.data.pointsAdded, 5);
     assert.equal(first.data.data.intentScore, 5);
     assert.equal(first.data.data.intentBand, 'Low');
@@ -169,6 +210,7 @@ if (!sourceUri) {
     const stored = await Activity.findOne({ idempotencyKey: 'acme-homepage-001' });
     assert.ok(stored);
     assert.equal(stored.companyId.toString(), company._id.toString());
+    assert.equal(stored.contactId.toString(), contact._id.toString());
     assert.equal(stored.siteDomain, 'acme.example');
     assert.equal(stored.points, 5);
 
@@ -195,15 +237,78 @@ if (!sourceUri) {
     assert.equal(await Activity.countDocuments(), 1);
   });
 
-  test('repeat visits in a new session add one repeat-visit bonus to the intent score', async () => {
+  test('tokens cannot attribute visits to another account and revoked tokens stop working', async () => {
     const owner = await createAuthenticatedUser({
-      role: 'Sales Representative', name: 'Account Owner', email: 'owner@example.com'
+      role: 'Sales Representative', name: 'Account Owner', email: 'multi-account-owner@example.com'
+    });
+    const companyA = await Company.create({ name: 'Account A', domain: 'acme.example', ownerId: owner.user._id });
+    const companyB = await Company.create({ name: 'Account B', domain: 'outside.example', ownerId: owner.user._id });
+    const contactA = await createTrackedContact(companyA, 'contact-a-token-12345678901234567890', 'Asha');
+    const contactB = await createTrackedContact(companyB, 'contact-b-token-12345678901234567890', 'Ben');
+
+    const wrongOrigin = await request('/api/v1/tracking/events', {
+      method: 'POST',
+      origin: 'https://outside.example',
+      idempotencyKey: 'wrong-account-origin',
+      body: trackingPayload({
+        trackingToken: 'contact-a-token-12345678901234567890',
+        visitorId: '123e4567-e89b-42d3-a456-426614174010',
+        sessionId: '123e4567-e89b-42d3-a456-426614174011',
+        eventType: 'pricing',
+        siteDomain: 'outside.example'
+      })
+    });
+    assert.equal(wrongOrigin.response.status, 403);
+    assert.equal(await Activity.countDocuments(), 0);
+
+    const validB = await request('/api/v1/tracking/events', {
+      method: 'POST',
+      origin: 'https://outside.example',
+      idempotencyKey: 'valid-account-b',
+      body: trackingPayload({
+        trackingToken: 'contact-b-token-12345678901234567890',
+        visitorId: '123e4567-e89b-42d3-a456-426614174012',
+        sessionId: '123e4567-e89b-42d3-a456-426614174013',
+        eventType: 'product',
+        siteDomain: 'outside.example'
+      })
+    });
+    assert.equal(validB.response.status, 202);
+    const activityB = await Activity.findOne({ idempotencyKey: 'valid-account-b' });
+    assert.equal(activityB.companyId.toString(), companyB._id.toString());
+    assert.equal(activityB.contactId.toString(), contactB._id.toString());
+    assert.notEqual(activityB.contactId.toString(), contactA._id.toString());
+
+    contactB.trackingTokenHash = undefined;
+    contactB.trackingTokenRevokedAt = new Date();
+    await contactB.save();
+    const revoked = await request('/api/v1/tracking/events', {
+      method: 'POST',
+      origin: 'https://outside.example',
+      idempotencyKey: 'revoked-token-event',
+      body: trackingPayload({
+        trackingToken: 'contact-b-token-12345678901234567890',
+        visitorId: '123e4567-e89b-42d3-a456-426614174014',
+        sessionId: '123e4567-e89b-42d3-a456-426614174015',
+        eventType: 'pricing',
+        siteDomain: 'outside.example'
+      })
+    });
+    assert.equal(revoked.response.status, 404);
+    assert.equal(revoked.data.error.code, 'INVALID_TRACKING_TOKEN');
+    assert.equal(await Activity.countDocuments(), 1);
+  });
+
+  test('repeat visits add one contact-specific repeat-visit bonus', async () => {
+    const owner = await createAuthenticatedUser({
+      role: 'Sales Representative', name: 'Account Owner', email: 'repeat-owner@example.com'
     });
     const company = await Company.create({
       name: 'Repeat Visitor Account',
       domain: 'acme.example',
       ownerId: owner.user._id
     });
+    const contact = await createTrackedContact(company);
     const visitorId = '123e4567-e89b-42d3-a456-426614174010';
     const firstSession = '123e4567-e89b-42d3-a456-426614174011';
     const secondSession = '123e4567-e89b-42d3-a456-426614174012';
@@ -228,48 +333,12 @@ if (!sourceUri) {
     assert.equal(second.data.data.intentScore, 25);
     assert.equal(second.data.data.breakdown.product.count, 1);
     assert.equal(second.data.data.breakdown.repeat_visit.count, 1);
-    assert.equal(await Activity.countDocuments({ companyId: company._id }), 3);
-    assert.equal(await Activity.countDocuments({ companyId: company._id, eventType: 'repeat_visit' }), 1);
+    assert.equal(await Activity.countDocuments({ companyId: company._id, contactId: contact._id }), 3);
+    assert.equal(await Activity.countDocuments({ companyId: company._id, contactId: contact._id, eventType: 'repeat_visit' }), 1);
     assert.equal(await IntentSnapshot.countDocuments({ companyId: company._id }), 2);
   });
 
-  test('tracking rejects mismatched and unregistered website domains', async () => {
-    const owner = await createAuthenticatedUser({
-      role: 'Admin', name: 'Platform Admin', email: 'admin@example.com'
-    });
-    await Company.create({ name: 'Registered Account', domain: 'acme.example', ownerId: owner.user._id });
-
-    const mismatch = await request('/api/v1/tracking/events', {
-      method: 'POST',
-      origin: 'https://acme.example',
-      idempotencyKey: 'domain-mismatch-event',
-      body: trackingPayload({
-        visitorId: '123e4567-e89b-42d3-a456-426614174020',
-        sessionId: '123e4567-e89b-42d3-a456-426614174021',
-        eventType: 'pricing',
-        siteDomain: 'other.example'
-      })
-    });
-    assert.equal(mismatch.response.status, 403);
-    assert.equal(mismatch.data.error.code, 'TRACKING_DOMAIN_MISMATCH');
-
-    const unknown = await request('/api/v1/tracking/events', {
-      method: 'POST',
-      origin: 'https://unknown.example',
-      idempotencyKey: 'unknown-domain-event',
-      body: trackingPayload({
-        visitorId: '123e4567-e89b-42d3-a456-426614174030',
-        sessionId: '123e4567-e89b-42d3-a456-426614174031',
-        eventType: 'product',
-        siteDomain: 'unknown.example'
-      })
-    });
-    assert.equal(unknown.response.status, 404);
-    assert.equal(unknown.data.error.code, 'TRACKING_DOMAIN_NOT_REGISTERED');
-    assert.equal(await Activity.countDocuments(), 0);
-  });
-
-  test('activity timeline is visible to the owner team but hidden from unrelated representatives', async () => {
+  test('activity timeline remains restricted to the owner team and hidden from unrelated representatives', async () => {
     const manager = await createAuthenticatedUser({
       role: 'Sales Manager', name: 'Team Manager', email: 'manager@example.com'
     });
@@ -287,6 +356,7 @@ if (!sourceUri) {
     });
     await Activity.create({
       companyId: teamCompany._id,
+      contactId: (await createTrackedContact(teamCompany, 'team-contact-token-12345678901234567890'))._id,
       siteDomain: 'acme.example',
       visitorId: '123e4567-e89b-42d3-a456-426614174040',
       sessionId: '123e4567-e89b-42d3-a456-426614174041',
@@ -297,6 +367,7 @@ if (!sourceUri) {
     });
     await Activity.create({
       companyId: outsideCompany._id,
+      contactId: (await createTrackedContact(outsideCompany, 'outside-contact-token-12345678901234567890', 'Zoe'))._id,
       siteDomain: 'outside.example',
       visitorId: '123e4567-e89b-42d3-a456-426614174050',
       sessionId: '123e4567-e89b-42d3-a456-426614174051',
