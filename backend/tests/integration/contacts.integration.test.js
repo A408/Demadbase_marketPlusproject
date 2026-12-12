@@ -220,7 +220,7 @@ if (!sourceUri) {
     const admin = await createAuthenticatedUser({
       role: 'Admin', name: 'Platform Admin', email: 'tracking-admin@example.com'
     });
-    const company = await Company.create({ name: 'Tracked Account', ownerId: admin.user._id });
+    const company = await Company.create({ name: 'Tracked Account', domain: 'tracked.example', ownerId: admin.user._id });
     const contact = await Contact.create({ companyId: company._id, firstName: 'Riya' });
 
     const generated = await request(`/api/v1/contacts/${contact._id}/tracking-token`, {

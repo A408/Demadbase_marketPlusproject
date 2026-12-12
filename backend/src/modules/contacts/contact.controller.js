@@ -13,6 +13,19 @@ async function visibleCompanies(user) {
   return Company.find({ ownerId: { $in: owners } }).distinct('_id');
 }
 
+function normalizeContactDomain(value) {
+  const raw = String(value || '').trim().toLowerCase();
+  let domain = raw;
+  try {
+    if (raw.includes('://')) domain = new URL(raw).hostname;
+  } catch {
+    return raw;
+  }
+  if (domain.startsWith('www.')) domain = domain.slice(4);
+  if (domain.endsWith('.')) domain = domain.slice(0, -1);
+  return domain;
+}
+
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -162,6 +175,11 @@ export async function createContactTrackingToken(req, res, next) {
     const filter = { _id: req.params.id, ...(ids ? { companyId: { $in: ids } } : {}) };
     const contact = await Contact.findOne(filter);
     if (!contact) return res.status(404).json({ error: { code: 'CONTACT_NOT_FOUND', message: 'Contact not found' } });
+    const company = await Company.findById(contact.companyId);
+    if (!company) return res.status(404).json({ error: { code: 'COMPANY_NOT_FOUND', message: 'Company not found' } });
+    if (!normalizeContactDomain(company.domain)) {
+      return res.status(409).json({ error: { code: 'COMPANY_DOMAIN_REQUIRED', message: 'Add the company website domain before creating a tracking link' } });
+    }
 
     const token = createTrackingToken();
     const createdAt = new Date();

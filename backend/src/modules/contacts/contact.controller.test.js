@@ -161,8 +161,10 @@ test('contact deletion is blocked while leads reference the contact', async () =
 
 test('tracking-token creation stores only a hash and returns the raw token once', async () => {
   const originalFindOne = Contact.findOne;
+  const originalCompanyFindById = Company.findById;
   const contact = {
     _id: '507f1f77bcf86cd799439011',
+    companyId: '507f1f77bcf86cd799439022',
     save: async () => {}
   };
   try {
@@ -170,6 +172,7 @@ test('tracking-token creation stores only a hash and returns the raw token once'
       assert.deepEqual(filter, { _id: contact._id });
       return contact;
     };
+    Company.findById = async () => ({ domain: 'acme.example' });
     const res = response();
     await createContactTrackingToken({
       params: { id: contact._id }, user: { role: 'Admin' }
@@ -182,6 +185,28 @@ test('tracking-token creation stores only a hash and returns the raw token once'
     assert.equal(contact.trackingTokenRevokedAt, null);
   } finally {
     Contact.findOne = originalFindOne;
+    Company.findById = originalCompanyFindById;
+  }
+});
+
+test('tracking-token creation requires a registered company domain', async () => {
+  const originalFindOne = Contact.findOne;
+  const originalCompanyFindById = Company.findById;
+  try {
+    Contact.findOne = async () => ({
+      _id: '507f1f77bcf86cd799439011',
+      companyId: '507f1f77bcf86cd799439022'
+    });
+    Company.findById = async () => ({ domain: '' });
+    const res = response();
+    await createContactTrackingToken({
+      params: { id: '507f1f77bcf86cd799439011' }, user: { role: 'Admin' }
+    }, res, (error) => { throw error; });
+    assert.equal(res.statusCode, 409);
+    assert.equal(res.body.error.code, 'COMPANY_DOMAIN_REQUIRED');
+  } finally {
+    Contact.findOne = originalFindOne;
+    Company.findById = originalCompanyFindById;
   }
 });
 
