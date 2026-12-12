@@ -35,6 +35,8 @@ if (!sourceUri) {
   const { Session } = await import('../../src/modules/auth/session.model.js');
   const { Company } = await import('../../src/modules/companies/company.model.js');
   const { Contact } = await import('../../src/modules/contacts/contact.model.js');
+  const { hashTrackingToken } = await import('../../src/modules/contacts/tracking-token.js');
+  const { Contact } = await import('../../src/modules/contacts/contact.model.js');
   const { Activity } = await import('../../src/modules/activities/activity.model.js');
   const { IntentSnapshot } = await import('../../src/modules/intent/intent-snapshot.model.js');
   const { Notification } = await import('../../src/modules/notifications/notification.model.js');
