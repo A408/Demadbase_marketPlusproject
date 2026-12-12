@@ -1033,3 +1033,11 @@
     opacity:1!important;transform:none!important;
   }
 }
+
+
+/* Keep the complete hero headline, including its rotating final word, white */
+.public-hero h1,
+.public-hero h1 em,
+.public-hero h1 .hero-rotating-word {
+  color:#ffffff;
+}
