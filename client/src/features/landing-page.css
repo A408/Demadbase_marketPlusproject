@@ -1319,3 +1319,45 @@
   .public-site .landing-register-points span,
   .public-site .public-faq-list details p { font-size:13px; }
 }
+
+
+/* Product-tour revenue workspace: carry the MarketPulse green identity through every preview surface. */
+.tour-screen .tour-window-bar {
+  background: #e8f0e8;
+  border-bottom-color: #d4e1d5;
+  color: #496650;
+}
+.tour-screen .tour-window-bar > div i { background: #9bb79f; }
+.tour-screen .tour-window-live { color: #2f7049; }
+.tour-screen .tour-content {
+  background: linear-gradient(145deg, #f7fbf6 0%, #eef5ed 100%);
+}
+.tour-screen .tour-date {
+  border-color: #d4e2d5;
+  background: #f8fcf7;
+  color: #42684b;
+}
+.tour-screen .tour-kpis > div {
+  border-color: #dce9dc;
+  background: rgba(255,255,255,.82);
+}
+.tour-screen .tour-kpis strong { color: #28583a; }
+.tour-screen .tour-kpis em { color: #4c8158; }
+.tour-screen .tour-chart-card {
+  border-color: #dce8dc;
+  background: rgba(255,255,255,.88);
+}
+.tour-screen .tour-chart-title { color: #315d3d; }
+.tour-screen .tour-chart {
+  border-bottom-color: #dce8dc;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 21px, #e8f0e7 22px);
+}
+.tour-screen .tour-chart i { background: linear-gradient(180deg, #83b78c, #397b50); }
+.tour-screen .tour-foot { color: #58775d; }
+.tour-screen .tour-foot span:last-child { color: #39734b; }
+.tour-screen .tour-screen-caption {
+  background: #eaf3e9;
+  border-top-color: #d8e5d8;
+  color: #496d50;
+}
+.tour-screen .tour-caption-dot { background: #3f8a55; }
