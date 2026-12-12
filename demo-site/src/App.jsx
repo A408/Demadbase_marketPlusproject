@@ -34,7 +34,8 @@ function visitorIds() {
 function sendActivity(eventType, pagePath) {
   if (localStorage.getItem('mp_tracking_consent') !== 'accepted') return;
   const trackingToken = localStorage.getItem(TRACKING_TOKEN_KEY);
-  // Without a contact token, the API treats this visit as anonymous and does not score a prospect.
+  // Do not create or send visitor identifiers unless a consented contact link is present.
+  if (!trackingToken) return;
   const { visitorId, sessionId } = visitorIds();
   fetch(API_BASE + '/tracking/events', {
     method: 'POST',

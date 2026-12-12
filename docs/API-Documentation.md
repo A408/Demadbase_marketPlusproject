@@ -255,7 +255,7 @@ Tracked event request:
 
 Allowed event types: `homepage`, `product`, `pricing`, `brochure`, and `contact`. The browser must send an `X-Idempotency-Key` header.
 
-The server hashes the token, resolves the contact and company from the stored token, and checks the request Origin against the company's registered domain when one is configured. The browser cannot supply a company ID or intent score. Events without a contact token return an anonymous response and are not persisted or included in prospect intent scoring. Events require explicit visitor consent.
+The server hashes the token, resolves the contact and company from the stored token, and requires the request Origin to match the company's registered website domain. Tracking is rejected until that domain is configured. Add the exact demo-site origin (including scheme and optional `www` host) to the backend `CORS_ORIGINS` allowlist. The browser cannot supply a company ID or intent score. Events without a contact token return an anonymous response and are not persisted or included in prospect intent scoring. Events require explicit visitor consent.
 
 ## 8. Campaign endpoints
 

@@ -206,3 +206,28 @@ test('activity timeline remains restricted to companies visible to the current u
     Activity.countDocuments = originalActivityCount;
   }
 });
+
+test('tracking requires a registered company domain before contact attribution', async () => {
+  const originalContactFindOne = Contact.findOne;
+  const originalCompanyFindById = Company.findById;
+  try {
+    Contact.findOne = async () => ({ _id: '507f1f77bcf86cd799439033', companyId: '507f1f77bcf86cd799439011' });
+    Company.findById = async () => ({
+      _id: '507f1f77bcf86cd799439011', domain: ''
+    });
+    const res = response();
+    await receiveTrackingEvent(request({
+      consent: true,
+      trackingToken: 'a-valid-contact-tracking-token-123456789',
+      visitorId: '123e4567-e89b-42d3-a456-426614174000',
+      sessionId: '123e4567-e89b-42d3-a456-426614174001',
+      eventType: 'pricing'
+    }), res, (error) => { throw error; });
+    assert.equal(res.statusCode, 409);
+    assert.equal(res.body.error.code, 'TRACKING_DOMAIN_NOT_CONFIGURED');
+  } finally {
+    Contact.findOne = originalContactFindOne;
+    Company.findById = originalCompanyFindById;
+  }
+});
+

@@ -41,7 +41,8 @@ async function resolveTrackingContact(req, trackingToken, requestedDomain) {
   if (!company) return { error: 'INVALID_TRACKING_TOKEN' };
 
   const registeredDomain = normalizeDomain(company.domain);
-  if (registeredDomain && registeredDomain !== originDomain) {
+  if (!registeredDomain) return { error: 'TRACKING_DOMAIN_NOT_CONFIGURED' };
+  if (registeredDomain !== originDomain) {
     return { error: 'TRACKING_DOMAIN_MISMATCH' };
   }
 
@@ -91,6 +92,7 @@ export async function receiveTrackingEvent(req, res, next) {
     const resolved = await resolveTrackingContact(req, parsed.data.trackingToken, parsed.data.siteDomain);
     if (resolved.error) {
       const status = resolved.error === 'TRACKING_DOMAIN_MISMATCH' ? 403 :
+        resolved.error === 'TRACKING_DOMAIN_NOT_CONFIGURED' ? 409 :
         resolved.error === 'TRACKING_ORIGIN_REQUIRED' ? 400 : 404;
       return res.status(status).json({
         error: { code: resolved.error, message: 'This tracked link is invalid for this website' }

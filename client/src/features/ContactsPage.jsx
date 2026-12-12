@@ -3,6 +3,18 @@ import { Users, Plus, Search, Eye, Pencil, Trash2, X, Copy, Link2, ShieldCheck }
 import { apiRequest } from '../services/api.js';
 
 const emptyForm = { companyId: '', firstName: '', lastName: '', title: '', email: '', phone: '', consent: false, source: 'Manual' };
+function normalizeHost(value) {
+  const raw = String(value || '').trim().toLowerCase();
+  let host = raw;
+  try {
+    if (raw.includes('://')) host = new URL(raw).hostname;
+  } catch {
+    return raw;
+  }
+  if (host.startsWith('www.')) host = host.slice(4);
+  if (host.endsWith('.')) host = host.slice(0, -1);
+  return host;
+}
 
 export default function ContactsPage({ token }) {
   const [contacts, setContacts] = useState([]);
@@ -145,6 +157,10 @@ export default function ContactsPage({ token }) {
 
   function getTrackedUrl() {
     const url = new URL(trackingSiteUrl);
+    const registeredDomain = normalizeHost(selected?.contact?.companyId?.domain);
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Use an HTTP or HTTPS website URL.');
+    if (!registeredDomain) throw new Error('Add a website domain to this company before creating a tracking link.');
+    if (normalizeHost(url.hostname) !== registeredDomain) throw new Error('The link URL must use the website domain registered on this company.');
     if (!trackingToken) throw new Error('Generate a new tracking token first.');
     url.searchParams.set('mp_token', trackingToken);
     return url.toString();
@@ -216,9 +232,10 @@ export default function ContactsPage({ token }) {
             <div>
               <h4><Link2 size={15} /> Website tracking link</h4>
               <p className="empty-copy">Create a unique link for this contact. Their visits are attributed only after they accept the website's consent banner.</p>
+              {!selected.contact.companyId?.domain && <p className="inline-error">Add the company's website domain in its account details before creating a tracking link.</p>}
               <label>Website URL<input type="url" placeholder="https://your-website.example/" value={trackingSiteUrl} onChange={(event) => setTrackingSiteUrl(event.target.value)} /></label>
               <div className="form-actions">
-                <button className="primary-action" type="button" onClick={createTrackingLink}><Link2 size={14} />Generate new link</button>
+                <button className="primary-action" type="button" disabled={!selected.contact.companyId?.domain} onClick={createTrackingLink}><Link2 size={14} />Generate new link</button>
                 {selected.contact.trackingTokenCreatedAt && !selected.contact.trackingTokenRevokedAt && (
                   <button className="secondary-action" type="button" onClick={revokeTrackingLink}>Revoke active link</button>
                 )}
