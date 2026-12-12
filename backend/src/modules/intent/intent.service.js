@@ -30,7 +30,7 @@ export function calculateIntentBreakdown(totals = {}) {
 
 export async function recalculateCompanyIntent(companyId) {
   const [totals] = await Activity.aggregate([
-    { $match: { companyId } },
+    { $match: { companyId, contactId: { $ne: null } } },
     { $group: {
       _id: null,
       totalPoints: { $sum: '$points' },

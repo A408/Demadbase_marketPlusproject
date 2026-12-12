@@ -43,11 +43,14 @@ test('intent recalculation atomically protects the maximum score and upserts a u
   };
   const companyId = '507f1f77bcf86cd799439011';
   let updatePipeline;
+  let aggregatePipeline;
   let snapshotFilter;
   let snapshotUpdate;
   let snapshotOptions;
   try {
-    Activity.aggregate = async () => [{
+    Activity.aggregate = async (pipeline) => {
+      aggregatePipeline = pipeline;
+      return [{
       totalPoints: 60,
       homepageCount: 2,
       productCount: 1,
@@ -56,6 +59,7 @@ test('intent recalculation atomically protects the maximum score and upserts a u
       contactCount: 0,
       repeat_visitCount: 0
     }];
+    };
     Company.updateOne = async (filter, pipeline) => {
       assert.equal(filter._id, companyId);
       updatePipeline = pipeline;
@@ -70,6 +74,7 @@ test('intent recalculation atomically protects the maximum score and upserts a u
     };
 
     const result = await recalculateCompanyIntent(companyId);
+    assert.deepEqual(aggregatePipeline[0], { $match: { companyId, contactId: { $ne: null } } });
     assert.equal(result.intentScore, 60);
     assert.equal(result.intentBand, 'Medium');
     assert.deepEqual(result.breakdown.pricing, { count: 2, points: 40 });
@@ -95,7 +100,10 @@ test('intent snapshot duplicate-key races are treated as an already-recorded sna
     snapshotUpdate: IntentSnapshot.updateOne
   };
   try {
-    Activity.aggregate = async () => [{ totalPoints: 5, homepageCount: 1 }];
+    Activity.aggregate = async (pipeline) => {
+      assert.deepEqual(pipeline[0], { $match: { companyId: '507f1f77bcf86cd799439011', contactId: { $ne: null } } });
+      return [{ totalPoints: 5, homepageCount: 1 }];
+    };
     Company.updateOne = async () => ({ modifiedCount: 1 });
     Company.findById = () => ({ select: async () => ({ intentScore: 5, intentBand: 'Low' }) });
     IntentSnapshot.updateOne = async () => { const error = new Error('duplicate'); error.code = 11000; throw error; };
