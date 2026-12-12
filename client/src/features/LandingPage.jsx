@@ -241,6 +241,32 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
         <div><span className="public-eyebrow"><span/> MARKETPULSE / RESOURCES</span><h2>Learn the workflow.<br/><em>Make better moves.</em></h2></div>
         <p>Practical guides, walkthrough videos and a look at the wider CRM ecosystem for teams building a more connected revenue process.</p>
       </div>
+      <div className="resource-compare-intro">
+        <span className="public-eyebrow">UNDERSTAND THE DIFFERENCE</span>
+        <h3>What does MarketPulse capture, manage and help you act on?</h3>
+        <p>Use this guide to understand the information that moves through a revenue workspace, then compare the product focus with established CRM platforms.</p>
+      </div>
+      <div className="resource-workflow-grid">
+        <article><span>01 / CAPTURE</span><h4>Bring customer information together</h4><p><b>Accounts:</b> company context, account status, ownership and recent activity.</p><p><b>Leads & contacts:</b> prospect details and the people connected to each opportunity.</p><p><b>Campaigns:</b> campaign records and the activity associated with them.</p></article>
+        <article><span>02 / EDIT & ORGANISE</span><h4>Keep records useful and up to date</h4><p>Teams can work with account, lead, contact, campaign and activity records in their workspace, update relevant details and keep ownership and status clear.</p><p>Role-based access separates team work from restricted administrator functions.</p></article>
+        <article><span>03 / TRACK</span><h4>See what is happening next</h4><p>Review lead stages, tasks, recent activity, campaign progress and workspace analytics to understand where attention is needed.</p></article>
+        <article><span>04 / ASSIST</span><h4>Use AI as a supporting copilot</h4><p>Ask the AI Copilot to help explore and understand sales and marketing information. Treat suggestions as assistance; review records and confirm any action yourself.</p></article>
+      </div>
+      <div className="resource-compare-table-wrap">
+        <div className="resource-compare-title"><div><span className="public-eyebrow">PLATFORM COMPARISON</span><h3>Different platforms. Different strengths.</h3></div><p>A high-level product-positioning guide, not a feature-by-feature guarantee. Capabilities vary by plan, configuration and integrations.</p></div>
+        <table className="resource-compare-table">
+          <thead><tr><th>Area</th><th>MarketPulse</th><th>Salesforce</th><th>HubSpot</th><th>Zoho CRM</th></tr></thead>
+          <tbody>
+            <tr><th>Primary focus</th><td>B2B revenue workspace for account, lead, campaign and team activity visibility.</td><td>Broad sales CRM and sales automation ecosystem.</td><td>CRM platform connecting marketing, sales, service and customer tools.</td><td>Customisable CRM for sales processes and customer relationship management.</td></tr>
+            <tr><th>Customer records</th><td>Accounts, leads and contacts in a shared workspace.</td><td>Leads, accounts, contacts and opportunities.</td><td>Contacts, companies, deals and related CRM objects.</td><td>Leads, contacts, accounts and deals.</td></tr>
+            <tr><th>Workflow & activity</th><td>Campaigns, tasks, activities and team ownership visibility.</td><td>Sales workflows, activity management and configurable automation.</td><td>Sales pipelines, task management and workflow tools.</td><td>Sales processes, task management and workflow automation.</td></tr>
+            <tr><th>Insights</th><td>Workspace analytics and AI-assisted information exploration.</td><td>Sales reporting, dashboards and broader analytics options.</td><td>Reporting and analytics across connected customer activity.</td><td>Reports, dashboards and analytics.</td></tr>
+            <tr><th>Best understood as</th><td>A focused workspace for connected B2B revenue operations.</td><td>A broad, highly extensible CRM platform.</td><td>An integrated customer platform spanning go-to-market teams.</td><td>A configurable CRM with a wide range of sales capabilities.</td></tr>
+          </tbody>
+        </table>
+        <p className="resource-compare-footnote">MarketPulse descriptions reflect the current project scope. Competitor descriptions are summaries of their official product information; this page does not claim identical feature depth, integrations, automation or pricing.</p>
+        <div className="resource-compare-sources"><a href="https://www.salesforce.com/in/sales/cloud/" target="_blank" rel="noreferrer">Salesforce official overview <ArrowRight size={13}/></a><a href="https://www.hubspot.com/products/crm" target="_blank" rel="noreferrer">HubSpot CRM overview <ArrowRight size={13}/></a><a href="https://www.zoho.com/crm/" target="_blank" rel="noreferrer">Zoho CRM overview <ArrowRight size={13}/></a></div>
+      </div>
       <div className="resources-video-grid">
         <article className="resource-video-card">
           <div className="resource-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/HkStTuVWmdk" title="What is lead management and how does it work? Salesforce Explained" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/></div>
