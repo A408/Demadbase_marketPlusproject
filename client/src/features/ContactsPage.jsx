@@ -93,6 +93,8 @@ export default function ContactsPage({ token }) {
     setTrackingNotice('');
     try {
       const result = await apiRequest('/contacts/' + contactId, { token });
+      const domain = result.data.contact.companyId?.domain;
+      setTrackingSiteUrl(domain ? (domain.startsWith('http') ? domain : 'https://' + domain) : '');
       setSelected(result.data);
     } catch (requestError) {
       setError(requestError.message);

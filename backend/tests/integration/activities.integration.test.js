@@ -34,6 +34,7 @@ if (!sourceUri) {
   const { User } = await import('../../src/modules/users/user.model.js');
   const { Session } = await import('../../src/modules/auth/session.model.js');
   const { Company } = await import('../../src/modules/companies/company.model.js');
+  const { Contact } = await import('../../src/modules/contacts/contact.model.js');
   const { Activity } = await import('../../src/modules/activities/activity.model.js');
   const { IntentSnapshot } = await import('../../src/modules/intent/intent-snapshot.model.js');
   const { Notification } = await import('../../src/modules/notifications/notification.model.js');
@@ -43,7 +44,7 @@ if (!sourceUri) {
   before(async () => {
     await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 });
     await Promise.all([
-      User.init(), Session.init(), Company.init(), Activity.init(),
+      User.init(), Session.init(), Company.init(), Contact.init(), Activity.init(),
       IntentSnapshot.init(), Notification.init()
     ]);
     server = app.listen(0, '127.0.0.1');
@@ -62,6 +63,7 @@ if (!sourceUri) {
         Notification.deleteMany({}),
         IntentSnapshot.deleteMany({}),
         Activity.deleteMany({}),
+        Contact.deleteMany({}),
         Company.deleteMany({}),
         Session.deleteMany({}),
         User.deleteMany({})
@@ -75,6 +77,7 @@ if (!sourceUri) {
       Notification.deleteMany({}),
       IntentSnapshot.deleteMany({}),
       Activity.deleteMany({}),
+      Contact.deleteMany({}),
       Company.deleteMany({}),
       Session.deleteMany({}),
       User.deleteMany({})
