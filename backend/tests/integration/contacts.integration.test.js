@@ -28,6 +28,7 @@ if (!sourceUri) {
   const { Session } = await import('../../src/modules/auth/session.model.js');
   const { Company } = await import('../../src/modules/companies/company.model.js');
   const { Contact } = await import('../../src/modules/contacts/contact.model.js');
+  const { hashTrackingToken } = await import('../../src/modules/contacts/tracking-token.js');
   const { Lead } = await import('../../src/modules/leads/lead.model.js');
   let server;
   let baseUrl;
@@ -215,4 +216,35 @@ if (!sourceUri) {
     assert.equal(deleted.response.status, 204);
     assert.equal(await Contact.exists({ _id: contact._id }), null);
   });
+  test('contact tracking links are one-time secrets and can be revoked', async () => {
+    const admin = await createAuthenticatedUser({
+      role: 'Admin', name: 'Platform Admin', email: 'tracking-admin@example.com'
+    });
+    const company = await Company.create({ name: 'Tracked Account', ownerId: admin.user._id });
+    const contact = await Contact.create({ companyId: company._id, firstName: 'Riya' });
+
+    const generated = await request(`/api/v1/contacts/${contact._id}/tracking-token`, {
+      method: 'POST',
+      token: admin.token
+    });
+    assert.equal(generated.response.status, 201);
+    assert.equal(typeof generated.data.data.token, 'string');
+    assert.ok(generated.data.data.token.length >= 32);
+
+    const stored = await Contact.findById(contact._id).select('+trackingTokenHash');
+    assert.equal(stored.trackingTokenHash, hashTrackingToken(generated.data.data.token));
+    assert.notEqual(stored.trackingTokenHash, generated.data.data.token);
+
+    const revoked = await request(`/api/v1/contacts/${contact._id}/tracking-token`, {
+      method: 'DELETE',
+      token: admin.token
+    });
+    assert.equal(revoked.response.status, 200);
+    assert.equal(revoked.data.data.revoked, true);
+
+    const afterRevoke = await Contact.findById(contact._id).select('+trackingTokenHash');
+    assert.equal(afterRevoke.trackingTokenHash, undefined);
+    assert.ok(afterRevoke.trackingTokenRevokedAt instanceof Date);
+  });
+
 }

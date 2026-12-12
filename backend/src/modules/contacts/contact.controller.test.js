@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { Contact } from './contact.model.js';
 import { Company } from '../companies/company.model.js';
 import { Lead } from '../leads/lead.model.js';
-import { listContacts, getContact, createContact, updateContact, deleteContact } from './contact.controller.js';
+import {
+  listContacts, getContact, createContact, updateContact, deleteContact,
+  createContactTrackingToken, revokeContactTrackingToken
+} from './contact.controller.js';
+import { hashTrackingToken } from './tracking-token.js';
 
 function response() {
   return {
@@ -152,5 +156,54 @@ test('contact deletion is blocked while leads reference the contact', async () =
   } finally {
     Contact.findOne = originalFindOne;
     Lead.exists = originalLeadExists;
+  }
+});
+
+test('tracking-token creation stores only a hash and returns the raw token once', async () => {
+  const originalFindOne = Contact.findOne;
+  const contact = {
+    _id: '507f1f77bcf86cd799439011',
+    save: async () => {}
+  };
+  try {
+    Contact.findOne = async (filter) => {
+      assert.deepEqual(filter, { _id: contact._id });
+      return contact;
+    };
+    const res = response();
+    await createContactTrackingToken({
+      params: { id: contact._id }, user: { role: 'Admin' }
+    }, res, (error) => { throw error; });
+    assert.equal(res.statusCode, 201);
+    assert.equal(typeof res.body.data.token, 'string');
+    assert.ok(res.body.data.token.length >= 32);
+    assert.equal(contact.trackingTokenHash, hashTrackingToken(res.body.data.token));
+    assert.notEqual(contact.trackingTokenHash, res.body.data.token);
+    assert.equal(contact.trackingTokenRevokedAt, null);
+  } finally {
+    Contact.findOne = originalFindOne;
+  }
+});
+
+test('tracking-token revocation clears the hash', async () => {
+  const originalFindOne = Contact.findOne;
+  const contact = {
+    _id: '507f1f77bcf86cd799439011',
+    trackingTokenHash: hashTrackingToken('existing-test-token-value-123456789'),
+    trackingTokenRevokedAt: null,
+    select() { return Promise.resolve(this); },
+    save: async () => {}
+  };
+  try {
+    Contact.findOne = () => ({ select: async () => contact });
+    const res = response();
+    await revokeContactTrackingToken({
+      params: { id: contact._id }, user: { role: 'Admin' }
+    }, res, (error) => { throw error; });
+    assert.equal(res.body.data.revoked, true);
+    assert.equal(contact.trackingTokenHash, undefined);
+    assert.ok(contact.trackingTokenRevokedAt instanceof Date);
+  } finally {
+    Contact.findOne = originalFindOne;
   }
 });

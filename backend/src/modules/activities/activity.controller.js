@@ -1,6 +1,8 @@
-import { env } from '../../config/env.js';
+import { createHash } from 'node:crypto';
 import { Company } from '../companies/company.model.js';
+import { Contact } from '../contacts/contact.model.js';
 import { User } from '../users/user.model.js';
+import { hashTrackingToken } from '../contacts/tracking-token.js';
 import { Activity } from './activity.model.js';
 import { trackingEventSchema } from './activity.validation.js';
 import { INTENT_POINTS, recalculateCompanyIntent } from '../intent/intent.service.js';
@@ -22,38 +24,45 @@ function getOriginDomain(req) {
   }
 }
 
-async function resolveTrackingCompany(req, requestedDomain) {
+async function resolveTrackingContact(req, trackingToken, requestedDomain) {
   const originDomain = getOriginDomain(req);
   const payloadDomain = normalizeDomain(requestedDomain);
 
-  if (originDomain && payloadDomain && originDomain !== payloadDomain) {
+  if (!originDomain) return { error: 'TRACKING_ORIGIN_REQUIRED' };
+  if (payloadDomain && payloadDomain !== originDomain) return { error: 'TRACKING_DOMAIN_MISMATCH' };
+
+  const contact = await Contact.findOne({
+    trackingTokenHash: hashTrackingToken(trackingToken),
+    trackingTokenRevokedAt: null
+  });
+  if (!contact) return { error: 'INVALID_TRACKING_TOKEN' };
+
+  const company = await Company.findById(contact.companyId);
+  if (!company) return { error: 'INVALID_TRACKING_TOKEN' };
+
+  const registeredDomain = normalizeDomain(company.domain);
+  if (registeredDomain && registeredDomain !== originDomain) {
     return { error: 'TRACKING_DOMAIN_MISMATCH' };
   }
 
-  const domain = originDomain || payloadDomain;
-  if (domain && domain !== 'localhost' && domain !== '127.0.0.1') {
-    const company = await Company.findOne({ domain });
-    return company ? { company, siteDomain: domain } : { error: 'TRACKING_DOMAIN_NOT_REGISTERED' };
-  }
-
-  if (env.DEMO_COMPANY_ID && /^[a-f\d]{24}$/i.test(env.DEMO_COMPANY_ID)) {
-    const company = await Company.findById(env.DEMO_COMPANY_ID);
-    if (company) return { company, siteDomain: domain };
-  }
-  return { error: 'TRACKING_NOT_CONFIGURED' };
+  return { contact, company, siteDomain: originDomain };
 }
 
-async function ensureRepeatBonus(companyId, visitorId, sessionId, pagePath, siteDomain) {
-  const previousVisit = await Activity.exists({ companyId, visitorId, sessionId: { $ne: sessionId } });
+async function ensureRepeatBonus(companyId, contactId, visitorId, sessionId, pagePath, siteDomain) {
+  const previousVisit = await Activity.exists({
+    companyId, contactId, visitorId, sessionId: { $ne: sessionId }
+  });
   if (!previousVisit) return 0;
 
-  const repeatKey = `repeat:${companyId}:${visitorId}:${sessionId}`;
+  const repeatDigest = createHash('sha256')
+    .update([companyId, contactId, visitorId, sessionId].map((value) => String(value)).join(':'))
+    .digest('hex');
   try {
     await Activity.create({
-      companyId, siteDomain, visitorId, sessionId,
+      companyId, contactId, siteDomain, visitorId, sessionId,
       eventType: 'repeat_visit', pagePath,
       points: INTENT_POINTS.repeat_visit,
-      idempotencyKey: repeatKey
+      idempotencyKey: `repeat:${repeatDigest}`
     });
     return INTENT_POINTS.repeat_visit;
   } catch (error) {
@@ -62,7 +71,6 @@ async function ensureRepeatBonus(companyId, visitorId, sessionId, pagePath, site
   }
 }
 
-
 export async function receiveTrackingEvent(req, res, next) {
   try {
     const parsed = trackingEventSchema.safeParse(req.body);
@@ -70,27 +78,33 @@ export async function receiveTrackingEvent(req, res, next) {
       return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Tracking event is invalid or consent is missing', details: parsed.error.issues } });
     }
 
-    const resolved = await resolveTrackingCompany(req, parsed.data.siteDomain);
-    if (resolved.error) {
-      const status = resolved.error === 'TRACKING_DOMAIN_MISMATCH' ? 403 :
-        resolved.error === 'TRACKING_DOMAIN_NOT_REGISTERED' ? 404 : 503;
-      return res.status(status).json({
-        error: { code: resolved.error, message: 'This website is not registered for MarketPulse tracking' }
-      });
-    }
-
-    const { company, siteDomain } = resolved;
-    const { visitorId, sessionId, eventType, pagePath } = parsed.data;
     const idempotencyKey = req.get('x-idempotency-key');
     if (!idempotencyKey || idempotencyKey.length > 120) {
       return res.status(400).json({ error: { code: 'IDEMPOTENCY_KEY_REQUIRED', message: 'A unique event idempotency key is required' } });
     }
 
+    // Without a per-contact token, the event remains anonymous and never changes prospect intent.
+    if (!parsed.data.trackingToken) {
+      return res.status(202).json({ data: { accepted: false, anonymous: true, reason: 'CONTACT_TOKEN_REQUIRED' } });
+    }
+
+    const resolved = await resolveTrackingContact(req, parsed.data.trackingToken, parsed.data.siteDomain);
+    if (resolved.error) {
+      const status = resolved.error === 'TRACKING_DOMAIN_MISMATCH' ? 403 :
+        resolved.error === 'TRACKING_ORIGIN_REQUIRED' ? 400 : 404;
+      return res.status(status).json({
+        error: { code: resolved.error, message: 'This tracked link is invalid for this website' }
+      });
+    }
+
+    const { contact, company, siteDomain } = resolved;
+    const { visitorId, sessionId, eventType, pagePath } = parsed.data;
     let duplicate = false;
     let pointsAdded = 0;
     const existing = await Activity.findOne({ idempotencyKey });
     if (existing) {
       const sameEvent = existing.companyId.toString() === company._id.toString() &&
+        String(existing.contactId || '') === contact._id.toString() &&
         existing.visitorId === visitorId &&
         existing.sessionId === sessionId &&
         existing.eventType === eventType &&
@@ -102,7 +116,7 @@ export async function receiveTrackingEvent(req, res, next) {
     } else {
       try {
         await Activity.create({
-          companyId: company._id, siteDomain, visitorId, sessionId,
+          companyId: company._id, contactId: contact._id, siteDomain, visitorId, sessionId,
           eventType, pagePath, points: INTENT_POINTS[eventType], idempotencyKey
         });
         pointsAdded = INTENT_POINTS[eventType];
@@ -111,6 +125,7 @@ export async function receiveTrackingEvent(req, res, next) {
           const raced = await Activity.findOne({ idempotencyKey });
           const sameEvent = raced &&
             raced.companyId.toString() === company._id.toString() &&
+            String(raced.contactId || '') === contact._id.toString() &&
             raced.visitorId === visitorId &&
             raced.sessionId === sessionId &&
             raced.eventType === eventType &&
@@ -125,7 +140,7 @@ export async function receiveTrackingEvent(req, res, next) {
       }
     }
 
-    const repeatBonus = await ensureRepeatBonus(company._id, visitorId, sessionId, pagePath, siteDomain);
+    const repeatBonus = await ensureRepeatBonus(company._id, contact._id, visitorId, sessionId, pagePath, siteDomain);
     pointsAdded += repeatBonus;
     const updated = await recalculateCompanyIntent(company._id);
     if (company.intentBand !== 'High' && updated.intentBand === 'High') {
@@ -141,7 +156,7 @@ export async function receiveTrackingEvent(req, res, next) {
     }
 
     return res.status(202).json({
-      data: { accepted: true, duplicate, pointsAdded, intentScore: updated.intentScore, intentBand: updated.intentBand, breakdown: updated.breakdown }
+      data: { accepted: true, anonymous: false, duplicate, contactId: contact._id, pointsAdded, intentScore: updated.intentScore, intentBand: updated.intentBand, breakdown: updated.breakdown }
     });
   } catch (error) {
     return next(error);
@@ -173,12 +188,13 @@ export async function listCompanyActivities(req, res, next) {
       if (visitorId.length > 80) return res.status(400).json({ error: { code: 'INVALID_VISITOR_FILTER', message: 'Visitor filter is invalid' } });
       filter.visitorId = visitorId;
     }
+    if (req.query.contactId) filter.contactId = req.query.contactId;
 
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 30));
     const [data, total] = await Promise.all([
       Activity.find(filter).sort({ occurredAt: -1 }).skip((page - 1) * limit).limit(limit)
-        .select('siteDomain visitorId sessionId eventType pagePath points occurredAt'),
+        .select('contactId siteDomain visitorId sessionId eventType pagePath points occurredAt'),
       Activity.countDocuments(filter)
     ]);
     return res.json({ data, meta: { page, limit, total, pages: Math.ceil(total / limit), company } });

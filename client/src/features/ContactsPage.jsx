@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Users, Plus, Search, Eye, Pencil, Trash2, X } from 'lucide-react';
+import { Users, Plus, Search, Eye, Pencil, Trash2, X, Copy, Link2, ShieldCheck } from 'lucide-react';
 import { apiRequest } from '../services/api.js';
 
 const emptyForm = { companyId: '', firstName: '', lastName: '', title: '', email: '', phone: '', consent: false, source: 'Manual' };
@@ -14,6 +14,9 @@ export default function ContactsPage({ token }) {
   const [selected, setSelected] = useState(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [trackingSiteUrl, setTrackingSiteUrl] = useState('');
+  const [trackingToken, setTrackingToken] = useState('');
+  const [trackingNotice, setTrackingNotice] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -86,11 +89,71 @@ export default function ContactsPage({ token }) {
 
   async function view(contactId) {
     setError('');
+    setTrackingToken('');
+    setTrackingNotice('');
     try {
       const result = await apiRequest('/contacts/' + contactId, { token });
       setSelected(result.data);
     } catch (requestError) {
       setError(requestError.message);
+    }
+  }
+
+  async function createTrackingLink() {
+    if (!selected?.contact?._id) return;
+    setError('');
+    setTrackingNotice('');
+    try {
+      const result = await apiRequest('/contacts/' + selected.contact._id + '/tracking-token', {
+        token, method: 'POST'
+      });
+      setTrackingToken(result.data.token);
+      setSelected((current) => ({
+        ...current,
+        contact: {
+          ...current.contact,
+          trackingTokenCreatedAt: result.data.createdAt,
+          trackingTokenRevokedAt: null
+        }
+      }));
+      setTrackingNotice('Token created. Copy the tracked link and share it with this contact.');
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  async function revokeTrackingLink() {
+    if (!selected?.contact?._id) return;
+    setError('');
+    setTrackingNotice('');
+    try {
+      await apiRequest('/contacts/' + selected.contact._id + '/tracking-token', {
+        token, method: 'DELETE'
+      });
+      setTrackingToken('');
+      setSelected((current) => ({
+        ...current,
+        contact: { ...current.contact, trackingTokenRevokedAt: new Date().toISOString() }
+      }));
+      setTrackingNotice('The previous tracking link has been revoked.');
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  function getTrackedUrl() {
+    const url = new URL(trackingSiteUrl);
+    if (!trackingToken) throw new Error('Generate a new tracking token first.');
+    url.searchParams.set('mp_token', trackingToken);
+    return url.toString();
+  }
+
+  async function copyTrackedUrl() {
+    try {
+      await navigator.clipboard.writeText(getTrackedUrl());
+      setTrackingNotice('Tracked link copied. Share it with the contact.');
+    } catch (copyError) {
+      setError(copyError.message || 'Enter a valid website URL and allow clipboard access.');
     }
   }
 
@@ -148,6 +211,24 @@ export default function ContactsPage({ token }) {
             <div><small>Consent</small><strong>{selected.contact.consent ? 'Recorded' : 'Not recorded'}</strong></div>
           </div>
           <div className="account-related-grid">
+            <div>
+              <h4><Link2 size={15} /> Website tracking link</h4>
+              <p className="empty-copy">Create a unique link for this contact. Their visits are attributed only after they accept the website's consent banner.</p>
+              <label>Website URL<input type="url" placeholder="https://your-website.example/" value={trackingSiteUrl} onChange={(event) => setTrackingSiteUrl(event.target.value)} /></label>
+              <div className="form-actions">
+                <button className="primary-action" type="button" onClick={createTrackingLink}><Link2 size={14} />Generate new link</button>
+                {selected.contact.trackingTokenCreatedAt && !selected.contact.trackingTokenRevokedAt && (
+                  <button className="secondary-action" type="button" onClick={revokeTrackingLink}>Revoke active link</button>
+                )}
+              </div>
+              {trackingToken && (
+                <div className="form-actions">
+                  <code>{trackingToken}</code>
+                  <button className="secondary-action" type="button" onClick={copyTrackedUrl}><Copy size={14} />Copy tracked link</button>
+                </div>
+              )}
+              {trackingNotice && <p className="empty-copy" role="status"><ShieldCheck size={14} />{trackingNotice}</p>}
+            </div>
             <div><h4>Linked leads ({selected.summary?.leads ?? selected.leads?.length ?? 0})</h4>{selected.leads?.length ? selected.leads.map((lead) => <article className="related-record" key={lead._id}><strong>{lead.status}</strong><small>{lead.companyId?.name || 'Company'} · {lead.ownerId?.name || 'Unassigned'}</small></article>) : <p className="empty-copy">No leads linked to this contact.</p>}</div>
           </div>
         </section>
@@ -162,7 +243,7 @@ export default function ContactsPage({ token }) {
         <table className="data-table">
           <thead><tr><th>Contact</th><th>Company</th><th>Job title</th><th>Email</th><th>Consent</th><th>Actions</th></tr></thead>
           <tbody>
-            {contacts.length === 0 ? <tr><td colSpan="6" className="table-empty"><Users size={22} /><strong>No contacts found</strong><span>Add a contact to an account you can access.</span></td></tr> :
+            {contacts.length === 0 ? <tr><td colSpan="6" className="table-empty"><Users size={22} /><strong>No contacts found</strong><span>Add a contact to an account you can access.</span></td> :
               contacts.map((contact) => (
                 <tr key={contact._id}>
                   <td><strong>{contact.firstName} {contact.lastName}</strong></td>
