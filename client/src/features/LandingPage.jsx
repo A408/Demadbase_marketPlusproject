@@ -188,12 +188,13 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
       </div>
     </section>
     <div className="public-proof-strip" aria-label="Platform principles"><div><strong>01 / Context</strong><span>Shared account history</span></div><div><strong>02 / Focus</strong><span>Prioritised next steps</span></div><div><strong>03 / Momentum</strong><span>Connected team activity</span></div></div>
-    <LandingRegistration/><ProductTour/><AccessWalkthrough/>
+    <ProductTour/>
     <section className="public-capabilities" id="platform">
       <div className="public-section-intro"><span className="public-eyebrow">THE PLATFORM / WHAT'S INSIDE</span><h2>Everything connected.<br/><em>Nothing buried.</em></h2><p>Manage B2B accounts and contacts, qualify leads, monitor buying-intent signals, coordinate campaigns and tasks, and review performance analytics from one connected workspace.</p></div>
       <div className="public-feature-grid">{capabilities.map(({icon:Icon,title,text}, index)=><article className="public-feature" key={title}><span className="feature-index">0{index + 1}</span><span className="public-feature-icon"><Icon size={19}/></span><h3>{title}</h3><p>{text}</p></article>)}</div>
     </section>
     <section className="public-workflow" id="workflow"><div className="workflow-intro"><span className="public-eyebrow">A CLEARER WORKFLOW / FOUR STEPS</span><h2>From scattered signals<br/>to <em>confident action.</em></h2><p>Connect customer and account context with practical sales operations: identify opportunities, assign follow-ups, coordinate marketing activity and learn from your pipeline data.</p></div><ol><li><span>01</span><div><strong>Understand</strong><p>Review accounts, contacts and engagement history.</p></div></li><li><span>02</span><div><strong>Prioritise</strong><p>Use lead stages and intent signals to focus attention.</p></div></li><li><span>03</span><div><strong>Coordinate</strong><p>Manage campaigns, tasks and team responsibilities.</p></div></li><li><span>04</span><div><strong>Learn</strong><p>Review analytics and refine your revenue workflow.</p></div></li></ol></section>
+    <AccessWalkthrough/><LandingRegistration/>
     <section className="public-cta"><div><span className="public-eyebrow">MARKETPULSE / YOUR TEAM'S WORKSPACE</span><h2>Make the next move<br/><em>with the full picture.</em></h2><p>Sign in to continue to your MarketPulse workspace.</p></div><button className="public-primary" onClick={onSignIn}>Sign in to MarketPulse <ArrowRight size={17}/></button></section>
     <section className="public-faq" id="faq">
       <div className="public-section-intro"><span className="public-eyebrow">MARKETPULSE / COMMON QUESTIONS</span><h2>Clear answers.<br/><em>Confident decisions.</em></h2><p>Learn how the MarketPulse B2B revenue intelligence workspace supports everyday sales and marketing operations.</p></div>
