@@ -202,6 +202,7 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
         <a href="#platform" onClick={() => setMobileMenuOpen(false)}>Platform</a>
         <a href="#tour" onClick={() => setMobileMenuOpen(false)}>Product tour</a>
         <a href="#workflow" onClick={() => setMobileMenuOpen(false)}>How it works</a>
+        <a href="#insights" onClick={() => setMobileMenuOpen(false)}>Resources</a>
       </nav>
       <div className="public-nav-actions">
         <a className="public-admin-link" href="#register" onClick={() => setMobileMenuOpen(false)}>Create account</a>
@@ -235,6 +236,37 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
       <div className="public-feature-grid">{capabilities.map(({icon:Icon,title,text}, index)=><article className="public-feature" key={title}><span className="feature-index">0{index + 1}</span><span className="public-feature-icon"><Icon size={19}/></span><h3>{title}</h3><p>{text}</p></article>)}</div>
     </section>
     <section className="public-workflow" id="workflow"><div className="workflow-intro"><span className="public-eyebrow">A CLEARER WORKFLOW / FOUR STEPS</span><h2>From scattered signals<br/>to <em>confident action.</em></h2><p>Connect customer and account context with practical sales operations: identify opportunities, assign follow-ups, coordinate marketing activity and learn from your pipeline data.</p></div><ol><li><span>01</span><div><strong>Understand</strong><p>Review accounts, contacts and engagement history.</p></div></li><li><span>02</span><div><strong>Prioritise</strong><p>Use lead stages and intent signals to focus attention.</p></div></li><li><span>03</span><div><strong>Coordinate</strong><p>Manage campaigns, tasks and team responsibilities.</p></div></li><li><span>04</span><div><strong>Learn</strong><p>Review analytics and refine your revenue workflow.</p></div></li></ol></section>
+    <section className="public-resources" id="insights">
+      <div className="resources-heading">
+        <div><span className="public-eyebrow"><span/> MARKETPULSE / RESOURCES</span><h2>Learn the workflow.<br/><em>Make better moves.</em></h2></div>
+        <p>Practical guides, walkthrough videos and a look at the wider CRM ecosystem for teams building a more connected revenue process.</p>
+      </div>
+      <div className="resources-video-grid">
+        <article className="resource-video-card">
+          <div className="resource-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/HkStTuVWmdk" title="What is lead management and how does it work? Salesforce Explained" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/></div>
+          <div className="resource-video-copy"><span>VIDEO GUIDE / LEAD MANAGEMENT</span><h3>From new lead to qualified opportunity</h3><p>Learn the core stages of capturing, tracking, qualifying and nurturing leads. Third-party educational video by Salesforce.</p><a href="https://www.youtube.com/watch?v=HkStTuVWmdk" target="_blank" rel="noreferrer">Watch on YouTube <ArrowRight size={14}/></a></div>
+        </article>
+        <article className="resource-video-card">
+          <div className="resource-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/RGhfH6K9jYM" title="Manage Leads in Sales Cloud - Salesforce Support" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/></div>
+          <div className="resource-video-copy"><span>PRODUCT WALKTHROUGH / CRM</span><h3>See lead records and conversion in practice</h3><p>A vendor walkthrough showing lead records, adding a lead and lead conversion in Sales Cloud.</p><a href="https://www.youtube.com/watch?v=RGhfH6K9jYM" target="_blank" rel="noreferrer">Watch on YouTube <ArrowRight size={14}/></a></div>
+        </article>
+      </div>
+      <div className="resources-lower-grid">
+        <div className="resource-articles">
+          <div className="resource-subheading"><span className="public-eyebrow">THE MARKETPULSE FIELD NOTES</span><h3>Ideas worth putting to work.</h3></div>
+          <article className="resource-article"><span>01 / ACCOUNT INTELLIGENCE · 5 MIN READ</span><h4>Why account context should come before outreach</h4><p>Before a team sends another message, it should know who owns the account, what has happened recently and which relationships already exist. Shared context makes every follow-up more relevant.</p><details><summary>Read the key takeaways</summary><ul><li>Keep ownership and company details easy to find.</li><li>Review contact history before starting a new conversation.</li><li>Record the next action so the whole team can follow progress.</li></ul></details></article>
+          <article className="resource-article"><span>02 / LEAD PRIORITISATION · 4 MIN READ</span><h4>Turn lead activity into a clear next step</h4><p>A useful pipeline is more than a list of names. Teams need consistent stages, clear qualification notes and follow-up ownership to move opportunities forward.</p><details><summary>Read the key takeaways</summary><ul><li>Use shared definitions for each lead stage.</li><li>Prioritise using available engagement and intent signals.</li><li>Assign a specific owner and a practical next step.</li></ul></details></article>
+          <article className="resource-article"><span>03 / REVENUE OPERATIONS · 6 MIN READ</span><h4>Bring sales and marketing activity into one rhythm</h4><p>When campaigns, tasks and account updates are disconnected, teams lose the story behind results. A shared operating rhythm helps people coordinate and learn from the same activity.</p><details><summary>Read the key takeaways</summary><ul><li>Agree on the account and lead information both teams need.</li><li>Coordinate campaign activity with sales follow-ups.</li><li>Review outcomes regularly and improve the process.</li></ul></details></article>
+        </div>
+        <aside className="related-platforms">
+          <span className="public-eyebrow">EXPLORE THE CRM LANDSCAPE</span><h3>Compare ideas from familiar platforms.</h3><p>These established products offer useful reference points for CRM, sales and marketing workflows. Explore their official sites when evaluating tools for your team.</p>
+          <a href="https://www.salesforce.com/sales/" target="_blank" rel="noreferrer"><span><b>Salesforce</b><small>Sales Cloud and account management</small></span><ArrowRight size={16}/></a>
+          <a href="https://www.hubspot.com/products/crm" target="_blank" rel="noreferrer"><span><b>HubSpot</b><small>CRM, sales pipeline and marketing</small></span><ArrowRight size={16}/></a>
+          <a href="https://www.zoho.com/crm/" target="_blank" rel="noreferrer"><span><b>Zoho CRM</b><small>Customer relationship management</small></span><ArrowRight size={16}/></a>
+          <p className="related-note">MarketPulse is presented as its own B2B revenue workspace. This is a learning list, not a verified feature or pricing comparison.</p>
+        </aside>
+      </div>
+    </section>
     <AccessWalkthrough/><LandingRegistration/>
     <section className="public-cta"><div><span className="public-eyebrow">MARKETPULSE / YOUR TEAM'S WORKSPACE</span><h2>Make the next move<br/><em>with the full picture.</em></h2><p>Sign in to continue to your MarketPulse workspace.</p></div><button className="public-primary" onClick={onSignIn}>Sign in to MarketPulse <ArrowRight size={17}/></button></section>
     <section className="public-faq" id="faq">
