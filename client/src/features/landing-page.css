@@ -1041,3 +1041,16 @@
 .public-hero h1 .hero-rotating-word {
   color:#ffffff;
 }
+
+
+/* Hard override: keep every character in the landing hero headline pure white. */
+.public-hero .public-hero-copy h1,
+.public-hero .public-hero-copy h1 *,
+.public-hero .public-hero-copy h1 em,
+.public-hero .public-hero-copy h1 .hero-rotating-word {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: none !important;
+  background-image: none !important;
+  text-shadow: none !important;
+}
