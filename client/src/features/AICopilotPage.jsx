@@ -70,7 +70,7 @@ export default function AICopilotPage({ token }) {
       };
       const handleFrame = (frame) => {
         let dataText = '';
-        for (const line of frame.split(/\\r?\\n/)) {
+        for (const line of frame.split(/\r?\n/)) {
           if (line.startsWith('event:')) eventName = line.slice(6).trim();
           else if (line.startsWith('data:')) dataText += line.slice(5).trim();
         }
@@ -94,7 +94,7 @@ export default function AICopilotPage({ token }) {
         const { value: chunk, done } = await reader.read();
         if (done) break;
         buffer += decoder.decode(chunk, { stream: true });
-        const frames = buffer.split(/\\r?\\n\\r?\\n/);
+        const frames = buffer.split(/\r?\n\r?\n/);
         buffer = frames.pop() || '';
         for (const frame of frames) handleFrame(frame);
       }
