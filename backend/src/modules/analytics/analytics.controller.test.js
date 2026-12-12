@@ -141,3 +141,55 @@ test('analytics rejects unsupported reporting periods', async () => {
   assert.equal(res.statusCode, 400);
   assert.equal(res.body.error.code, 'INVALID_ANALYTICS_PERIOD');
 });
+
+
+test('Sales Representative analytics is limited to records owned by that representative', async () => {
+  const originals = {
+    companyFind: Company.find, companyCount: Company.countDocuments,
+    companyAggregate: Company.aggregate, contactCount: Contact.countDocuments,
+    leadAggregate: Lead.aggregate, taskCount: Task.countDocuments,
+    activityAggregate: Activity.aggregate, campaignFind: Campaign.find
+  };
+  const repId = '507f1f77bcf86cd799439044';
+  let companyFilter;
+  let leadFilter;
+  let taskFilter;
+  try {
+    Company.find = (filter) => {
+      companyFilter = filter;
+      return { distinct: async () => ['507f1f77bcf86cd799439055'] };
+    };
+    Company.countDocuments = async () => 3;
+    Company.aggregate = async () => [{ _id: 'High', count: 1 }];
+    Contact.countDocuments = async () => 2;
+    Lead.aggregate = async (pipeline) => {
+      leadFilter = pipeline[0].$match;
+      return [{ _id: 'New', count: 2, value: 400 }];
+    };
+    Task.countDocuments = async (filter) => { taskFilter = filter; return 1; };
+    Activity.aggregate = async () => [];
+    Campaign.find = () => { throw new Error('Sales representatives must not read campaign analytics'); };
+
+    const res = response();
+    await getAnalyticsOverview({
+      query: { period: '30' },
+      user: { _id: repId, role: 'Sales Representative' }
+    }, res, (error) => { throw error; });
+
+    assert.deepEqual(companyFilter.ownerId.$in, [repId]);
+    assert.deepEqual(leadFilter.ownerId.$in, [repId]);
+    assert.deepEqual(taskFilter.$or[0].assignedTo.$in, [repId]);
+    assert.equal(res.body.data.kpis.companies, 3);
+    assert.equal(res.body.data.kpis.leads, 2);
+    assert.equal(res.body.data.kpis.campaigns, 0);
+  } finally {
+    Company.find = originals.companyFind;
+    Company.countDocuments = originals.companyCount;
+    Company.aggregate = originals.companyAggregate;
+    Contact.countDocuments = originals.contactCount;
+    Lead.aggregate = originals.leadAggregate;
+    Task.countDocuments = originals.taskCount;
+    Activity.aggregate = originals.activityAggregate;
+    Campaign.find = originals.campaignFind;
+  }
+});

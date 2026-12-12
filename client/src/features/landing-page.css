@@ -396,3 +396,62 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-rotating-word { animation: none; }
 }
+
+
+/* MarketPulse 2026 visual system: shared emerald identity + purposeful motion */
+.public-site {
+  --ink:#15382d; --muted:#64796f; --paper:#f4f8f5; --white:#ffffff;
+  --line:#dce9e1; --accent:#159b78; --accent-dark:#087a61; --forest:#123d31;
+  background:var(--paper); color:var(--ink);
+}
+.public-nav {background:rgba(244,248,245,.92);border-color:var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.public-brand-mark {background:#153f33;border-radius:10px;box-shadow:0 8px 18px #153f3326}
+.public-nav nav a,.public-admin-link,.public-text-link {transition:color .22s ease,transform .22s ease}
+.public-nav nav a:hover,.public-admin-link:hover {color:#0b9876}
+.public-signin {border-radius:10px;border-color:#c8ddd1}
+.public-signin:hover {background:#123d31;border-color:#123d31}
+.public-hero {position:relative;isolation:isolate}
+.public-hero:before {content:"";position:absolute;z-index:-1;width:520px;height:520px;right:2%;top:3%;border-radius:50%;background:radial-gradient(circle,#18a47a12 0,transparent 68%);pointer-events:none}
+.public-hero h1 {color:#15382d;letter-spacing:-.055em}
+.public-hero h1 em,.public-section-intro h2 em,.workflow-intro h2 em,.public-cta h2 em,.tour-copy h2 em {color:#188568}
+.public-primary,.tour-play,.landing-register-submit {background:linear-gradient(135deg,#176d53,#0c8a6b);border-color:#176d53;border-radius:10px;box-shadow:0 10px 24px #116b5026;transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+.public-primary:hover,.tour-play:hover,.landing-register-submit:hover {background:linear-gradient(135deg,#12583f,#08765b);transform:translateY(-3px);box-shadow:0 15px 30px #116b5030}
+.public-product-card,.tour-screen,.landing-register-card,.access-card,.public-feature {border-radius:18px;border-color:#dce9e1;box-shadow:0 18px 50px #163d2d0d}
+.public-product-card {animation:mpFloatIn .9s .12s both,mpSoftFloat 7s 1.2s ease-in-out infinite}
+.public-product-card:before {border-color:#159b78;border-radius:0 12px 0 0}
+.preview-icon,.public-feature-icon,.access-icon,.landing-register-icon {background:#e5f4ec;color:#087a61;border-radius:11px}
+.preview-tabs .selected {color:#087a61;border-color:#159b78}
+.preview-dot,.public-eyebrow>span {background:#159b78;box-shadow:0 0 0 5px #159b7817}
+.status-active {color:#087a61;background:#e5f5ed;border-radius:20px}
+.status-review {border-radius:20px}
+.public-proof-strip {border-color:var(--line)}
+.public-proof-strip strong {color:#176d53}
+.tour-play {border-radius:9px}
+.tour-step-tabs button.active {border-color:#d7e9df;border-radius:9px}
+.tour-screen {box-shadow:0 20px 55px #153d2c12}
+.landing-register {background:linear-gradient(135deg,#eaf5ee,#f7faf8 58%,#e9f4ee)}
+.landing-register-copy h2 em {color:#128365}
+.landing-register-card {box-shadow:0 24px 70px #163d2d12}
+.landing-register-submit {min-height:48px}
+.access-card {transition:transform .25s ease,box-shadow .25s ease}
+.access-card:hover,.public-feature:hover {transform:translateY(-5px);box-shadow:0 22px 50px #163d2d16}
+.public-feature {transition:transform .25s ease,box-shadow .25s ease}
+.public-footer {border-color:var(--line)}
+.public-site a:focus-visible,.public-site button:focus-visible {outline-color:#159b78}
+@keyframes mpSoftFloat {0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes mpFadeUp {from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.public-proof-strip,.public-tour,.access-walkthrough,.public-capabilities,.public-workflow,.public-cta,.landing-register {animation:mpFadeUp .75s both}
+.public-proof-strip{animation-delay:.08s}.public-tour{animation-delay:.12s}.landing-register{animation-delay:.04s}
+@media (hover:hover) {
+ .preview-row:not(.preview-row-head){transition:background .2s ease,transform .2s ease}
+ .preview-row:not(.preview-row-head):hover{background:#f1f8f4;transform:translateX(3px)}
+ .tour-step-tabs button:hover{background:#eef7f1;border-radius:9px}
+}
+@media(max-width:820px) {
+ .public-hero{padding-top:68px;padding-bottom:70px}
+ .public-product-card{animation:none}
+ .public-proof-strip{margin-bottom:65px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .public-site *, .public-site *:before, .public-site *:after {scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
