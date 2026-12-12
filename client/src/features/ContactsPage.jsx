@@ -245,7 +245,7 @@ export default function ContactsPage({ token }) {
         <table className="data-table">
           <thead><tr><th>Contact</th><th>Company</th><th>Job title</th><th>Email</th><th>Consent</th><th>Actions</th></tr></thead>
           <tbody>
-            {contacts.length === 0 ? <tr><td colSpan="6" className="table-empty"><Users size={22} /><strong>No contacts found</strong><span>Add a contact to an account you can access.</span></td> :
+            {contacts.length === 0 ? <tr><td colSpan="6" className="table-empty"><Users size={22} /><strong>No contacts found</strong><span>Add a contact to an account you can access.</span></td></tr> :
               contacts.map((contact) => (
                 <tr key={contact._id}>
                   <td><strong>{contact.firstName} {contact.lastName}</strong></td>
