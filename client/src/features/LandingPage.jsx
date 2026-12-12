@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Activity, Building2, ChartNoAxesCombined, Crosshair, Layers3, ShieldCheck, Target, Users, Zap, Play, Pause, TrendingUp, MousePointer2, LockKeyhole, UserRound } from 'lucide-react';
+import { ArrowRight, Activity, Building2, ChartNoAxesCombined, Crosshair, Layers3, ShieldCheck, Target, Users, Zap, Play, Pause, TrendingUp, MousePointer2, LockKeyhole, UserRound, Menu, X } from 'lucide-react';
 import './landing-page.css';
 import { apiRequest } from '../services/api.js';
 
@@ -153,6 +153,7 @@ function LandingRegistration() {
 export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.location.assign('/admin'); } }) {
   const headlineOptions = ['the full picture.', 'the right signal.', 'the next move.'];
   const [headlineIndex, setHeadlineIndex] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -195,9 +196,18 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
 
   return <main className="public-site">
     <header className="public-nav">
-      <a className="public-brand" href="#top" aria-label="MarketPulse home"><span className="public-brand-mark">M</span><span>MarketPulse<small>REVENUE INTELLIGENCE</small></span></a>
-      <nav aria-label="Main navigation"><a href="#platform">Platform</a><a href="#tour">Product tour</a><a href="#workflow">How it works</a></nav>
-      <div className="public-nav-actions"><a className="public-admin-link" href="#register">Create account</a><button className="public-signin" onClick={onSignIn}>Team sign in <ArrowRight size={15}/></button><button className="public-admin-link" onClick={onAdminSignIn}>Admin</button></div>
+      <a className="public-brand" href="#top" aria-label="MarketPulse home" onClick={() => setMobileMenuOpen(false)}><span className="public-brand-mark">M</span><span>MarketPulse<small>REVENUE INTELLIGENCE</small></span></a>
+      <button className="public-mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen} aria-controls="marketpulse-main-navigation" onClick={() => setMobileMenuOpen(open => !open)}>{mobileMenuOpen ? <X size={21}/> : <Menu size={21}/>}</button>
+      <nav id="marketpulse-main-navigation" className={mobileMenuOpen ? 'is-open' : ''} aria-label="Main navigation">
+        <a href="#platform" onClick={() => setMobileMenuOpen(false)}>Platform</a>
+        <a href="#tour" onClick={() => setMobileMenuOpen(false)}>Product tour</a>
+        <a href="#workflow" onClick={() => setMobileMenuOpen(false)}>How it works</a>
+      </nav>
+      <div className="public-nav-actions">
+        <a className="public-admin-link" href="#register" onClick={() => setMobileMenuOpen(false)}>Create account</a>
+        <button className="public-signin" onClick={() => { setMobileMenuOpen(false); onSignIn(); }}>Team sign in <ArrowRight size={15}/></button>
+        <button className="public-admin-link" onClick={() => { setMobileMenuOpen(false); onAdminSignIn(); }}>Admin</button>
+      </div>
     </header>
     <section className="public-hero" id="top">
       <div className="public-hero-copy">
