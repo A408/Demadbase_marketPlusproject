@@ -290,12 +290,15 @@ if (!sourceUri) {
     assert.equal(result.data.data.kpis.attributedRevenue, 15000);
   });
 
-  test('Sales Representatives are not authorized to access analytics', async () => {
+  test('Sales Representatives can access analytics scoped to their own records', async () => {
     const representative = await createAuthenticatedUser({
       role: 'Sales Representative', name: 'Sales Rep', email: 'rep@example.com'
     });
-    const result = await request('/api/v1/analytics/overview', { token: representative.token });
-    assert.equal(result.response.status, 403);
+    const result = await request('/api/v1/analytics/overview?period=30', { token: representative.token });
+    assert.equal(result.response.status, 200);
+    assert.equal(result.data.data.kpis.companies, 0);
+    assert.equal(result.data.data.kpis.leads, 0);
+    assert.equal(result.data.data.kpis.campaigns, 0);
   });
 
   test('analytics rejects unsupported reporting periods', async () => {
