@@ -399,3 +399,30 @@ body{background:var(--mp-canvas);color:var(--mp-ink)}
 .admin-kpi-grid .metric-card>span svg{color:#2f7654}
 .admin-stage-track i{background:#4f8b68}
 .settings-security-card{border-color:#e0ebe3}
+
+/* MarketPulse workspace motion and accessibility baseline */
+.app-shell .main-area{animation:mpWorkspaceEnter .42s ease-out both}
+.app-shell .sidebar{transition:background .25s ease,box-shadow .25s ease}
+.app-shell .nav-link{transition:background .2s ease,color .2s ease,transform .2s ease}
+.app-shell .nav-link:hover{transform:translateX(3px)}
+.app-shell .metric-card,.app-shell .panel,.app-shell .welcome,.app-shell .data-table-wrap,.app-shell .campaign-card{animation:mpWorkspaceEnter .48s ease both}
+.app-shell .metric-grid>.metric-card:nth-child(2){animation-delay:.04s}
+.app-shell .metric-grid>.metric-card:nth-child(3){animation-delay:.08s}
+.app-shell .metric-grid>.metric-card:nth-child(4){animation-delay:.12s}
+.app-shell .primary-action,.app-shell .icon-action,.app-shell .sign-in-button,.app-shell .logout-button{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.app-shell .primary-action:hover,.app-shell .sign-in-button:hover{transform:translateY(-2px);box-shadow:0 12px 25px #176d532b}
+.app-shell button:focus-visible,.app-shell a:focus-visible{outline:3px solid #159b7866;outline-offset:3px}
+@keyframes mpWorkspaceEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.app-shell *,.app-shell *:before,.app-shell *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Search-friendly FAQ section */
+.public-faq{max-width:1180px;margin:0 auto 110px;padding:72px 0;border-top:1px solid #dce9e1;display:grid;grid-template-columns:.8fr 1.2fr;gap:8%;align-items:start}
+.public-faq .public-section-intro h2{font-size:clamp(34px,4vw,48px);line-height:1.12;letter-spacing:-1.8px;margin:18px 0}
+.public-faq-list{display:grid;gap:10px}
+.public-faq-list details{border:1px solid #dce9e1;border-radius:13px;background:#fff;padding:0 18px;transition:border-color .2s ease,box-shadow .2s ease}
+.public-faq-list details[open]{border-color:#9bcbb3;box-shadow:0 10px 25px #163d2d0b}
+.public-faq-list summary{padding:17px 22px 17px 0;cursor:pointer;color:#183c2f;font-size:14px;font-weight:700;list-style:none;position:relative}
+.public-faq-list summary::-webkit-details-marker{display:none}
+.public-faq-list summary:after{content:"+";position:absolute;right:0;color:#128365;font-size:20px;top:12px}
+.public-faq-list details[open] summary:after{content:"−"}
+.public-faq-list details p{margin:0;padding:0 0 18px;color:#64796f;font-size:13px;line-height:1.8}
+@media(max-width:820px){.public-faq{grid-template-columns:1fr;padding:55px 22px;margin-bottom:65px;gap:25px}}
