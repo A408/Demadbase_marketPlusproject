@@ -9,7 +9,6 @@ ENV PORT=5000
 COPY package.json package-lock.json ./
 COPY backend/package.json ./backend/package.json
 COPY client/package.json ./client/package.json
-COPY demo-site/package.json ./demo-site/package.json
 RUN npm ci --omit=dev --workspace=backend --include-workspace-root=false
 
 COPY backend ./backend
