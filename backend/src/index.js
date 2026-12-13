@@ -5,6 +5,7 @@ import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { env } from './config/env.js';
 import { sweepTaskReminders } from './modules/notifications/notification.service.js';
 import { runAutomationSweep } from './modules/automation/automation.service.js';
+import { recalculateAllCompanyIntent } from './modules/intent/intent.service.js';
 import { configureRealtime } from './realtime/socket.js';
 import { registerGracefulShutdown } from './lifecycle/graceful-shutdown.js';
 
@@ -21,6 +22,15 @@ try {
     }
   });
 
+  const intentDecayTask = cron.schedule('15 2 * * *', async () => {
+    try {
+      const result = await recalculateAllCompanyIntent();
+      console.info('Daily intent decay recalculation completed:', result);
+    } catch (error) {
+      console.error('Daily intent decay recalculation failed:', error.message);
+    }
+  });
+
   const automationTask = cron.schedule('*/15 * * * *', async () => {
     try {
       const result = await runAutomationSweep();
@@ -32,7 +42,7 @@ try {
 
   const server = createServer(app);
   const realtimeServer = configureRealtime(server);
-  registerGracefulShutdown({ reminderTask, automationTask, realtimeServer, disconnectDatabase });
+  registerGracefulShutdown({ reminderTask, automationTask, intentDecayTask, realtimeServer, disconnectDatabase });
 
   server.listen(env.PORT, () => {
     console.info(`MarketPulse API and realtime gateway listening on port ${env.PORT}`);
