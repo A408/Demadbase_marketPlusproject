@@ -1,6 +1,7 @@
 export function registerGracefulShutdown({
   reminderTask,
   automationTask,
+  intentDecayTask,
   realtimeServer,
   disconnectDatabase,
   processRef = process,
@@ -15,7 +16,7 @@ export function registerGracefulShutdown({
       logger.info(`Received ${signal}; starting graceful shutdown.`);
       const failures = [];
 
-      for (const task of [reminderTask, automationTask].filter(Boolean)) {
+      for (const task of [reminderTask, automationTask, intentDecayTask].filter(Boolean)) {
         try {
           await task.destroy();
         } catch (error) {
