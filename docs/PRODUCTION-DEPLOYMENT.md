@@ -33,7 +33,7 @@ Configure these values in the persistent hosting provider's secret/environment s
 | `CORS_ORIGINS` | Comma-separated exact HTTPS origins for the client and demo site |
 | `DEMO_COMPANY_ID` | Optional ObjectId for the demo company's activity attribution |
 | `AI_API_KEY` | Preferred provider key; keep secret on the backend |\n| `AI_GATEWAY_API_KEY` | Optional legacy fallback; keep secret on the backend |
-| `AI_MODEL` | Optional Gateway model ID; defaults to `openai/gpt-6.1-terra` |
+| `AI_MODEL` | Optional model ID; defaults to `openai/gpt-oss-120b` |
 
 The backend refuses production startup when the MongoDB URI, JWT secret or CORS origins are missing, when the development JWT fallback is used, or when CORS origins are not exact HTTPS origins.
 
