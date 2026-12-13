@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Building2, Plus, Search, RefreshCw, Eye, X } from 'lucide-react';
+import { Building2, Plus, Search, RefreshCw, Eye, X, Sparkles, LoaderCircle } from 'lucide-react';
 import { apiRequest } from '../services/api.js';
 
 const lifecycles = ['Prospect', 'Customer', 'Partner', 'Inactive'];
@@ -15,6 +15,9 @@ export default function AccountsPage({ token }) {
   const [saving, setSaving] = useState(false);
   const [selected, setSelected] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [intelligence, setIntelligence] = useState(null);
+  const [intelligenceLoading, setIntelligenceLoading] = useState(false);
+  const [intelligenceError, setIntelligenceError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,6 +54,8 @@ export default function AccountsPage({ token }) {
   }
 
   async function openDetails(companyId) {
+    setIntelligence(null);
+    setIntelligenceError('');
     setDetailLoading(true);
     setError('');
     try {
@@ -60,6 +65,21 @@ export default function AccountsPage({ token }) {
       setError(requestError.message);
     } finally {
       setDetailLoading(false);
+    }
+  }
+
+
+  async function generateIntelligence() {
+    if (!selected?.company?._id || intelligenceLoading) return;
+    setIntelligenceLoading(true);
+    setIntelligenceError('');
+    try {
+      const result = await apiRequest('/ai/accounts/' + selected.company._id + '/intelligence?periodDays=30', { token });
+      setIntelligence(result.data);
+    } catch (requestError) {
+      setIntelligenceError(requestError.message);
+    } finally {
+      setIntelligenceLoading(false);
     }
   }
 
@@ -133,6 +153,12 @@ export default function AccountsPage({ token }) {
               <div><h4>Leads</h4>{selected.leads?.length ? selected.leads.map((lead) => <article className="related-record" key={lead._id}><strong>{lead.status}</strong><small>{lead.contactId ? lead.contactId.firstName + ' ' + lead.contactId.lastName : 'No contact linked'} · {lead.ownerId?.name || 'Unassigned'}</small></article>) : <p className="empty-copy">No leads linked yet.</p>}</div>
             </div>
           )}
+
+          <section className="account-intelligence-panel">
+            <div className="account-intelligence-heading"><div><span className="page-kicker">AI ACCOUNT INTELLIGENCE</span><h4>Account brief</h4><p>Evidence-based summary from this account's permitted CRM signals.</p></div><button type="button" className="primary-action" onClick={generateIntelligence} disabled={intelligenceLoading}>{intelligenceLoading ? <LoaderCircle size={15} className="spin"/> : <Sparkles size={15}/>} {intelligenceLoading ? 'Analysing…' : intelligence ? 'Refresh brief' : 'Generate AI brief'}</button></div>
+            {intelligenceError && <div className="inline-error" role="alert">{intelligenceError}</div>}
+            {intelligence && <div className="account-intelligence-result"><div className="account-intelligence-meta">Based on {intelligence.reportingPeriodDays} days · {intelligence.model}</div><p>{intelligence.insight}</p><small>AI-generated analysis can be incomplete. Verify recommendations against your CRM records.</small></div>}
+          </section>
         </section>
       )}
 
