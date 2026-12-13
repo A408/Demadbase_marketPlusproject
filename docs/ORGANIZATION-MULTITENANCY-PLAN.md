@@ -67,3 +67,15 @@ Proposed initial policy for review: 30-day half-life, with contribution = event 
 5. Documentation and setup updates; open a PR for review.
 
 Do not merge or deploy this work as part of this implementation unless separately approved.
+
+
+## Migration inventory command
+
+A read-only production-data inventory is available before any mapping is selected:
+
+```bash
+cd backend
+npm run organization:migration:report
+```
+
+It reports document counts and records missing `organizationId` for each tenant-owned collection. It does not create organizations, assign memberships, modify CRM records, or create indexes. Review the output and prepare an explicit mapping before writing any migration. The command intentionally does not infer tenants from prospect companies or global user roles.
