@@ -1,89 +1,10 @@
-import { useEffect, useState } from 'react';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
-const TRACKING_TOKEN_KEY = 'mp_tracking_token';
-
-function removeTokenFromAddressBar() {
-  const url = new URL(window.location.href);
-  if (!url.searchParams.has('mp_token')) return;
-  url.searchParams.delete('mp_token');
-  window.history.replaceState({}, '', url.pathname + url.search + url.hash);
-}
-
-function acceptLinkTokenAfterConsent() {
-  const url = new URL(window.location.href);
-  const token = url.searchParams.get('mp_token');
-  if (token) localStorage.setItem(TRACKING_TOKEN_KEY, token);
-  removeTokenFromAddressBar();
-}
-
-function visitorIds() {
-  let visitorId = localStorage.getItem('mp_visitor_id');
-  if (!visitorId) {
-    visitorId = crypto.randomUUID();
-    localStorage.setItem('mp_visitor_id', visitorId);
-  }
-  let sessionId = sessionStorage.getItem('mp_session_id');
-  if (!sessionId) {
-    sessionId = crypto.randomUUID();
-    sessionStorage.setItem('mp_session_id', sessionId);
-  }
-  return { visitorId, sessionId };
-}
-
-function sendActivity(eventType, pagePath) {
-  if (localStorage.getItem('mp_tracking_consent') !== 'accepted') return;
-  const trackingToken = localStorage.getItem(TRACKING_TOKEN_KEY);
-  // Do not create or send visitor identifiers unless a consented contact link is present.
-  if (!trackingToken) return;
-  const { visitorId, sessionId } = visitorIds();
-  fetch(API_BASE + '/tracking/events', {
-    method: 'POST',
-    keepalive: true,
-    headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': crypto.randomUUID() },
-    body: JSON.stringify({
-      consent: true,
-      ...(trackingToken ? { trackingToken } : {}),
-      visitorId,
-      sessionId,
-      eventType,
-      pagePath,
-      siteDomain: window.location.hostname
-    })
-  }).catch(() => {});
-}
-
-export default function App() {
-  const [consent, setConsent] = useState(() => localStorage.getItem('mp_tracking_consent') === 'accepted');
-
-  useEffect(() => {
-    if (!consent) return;
-    // A tracked link is not stored or used until the visitor has already accepted consent.
-    acceptLinkTokenAfterConsent();
-    sendActivity('homepage', '/');
-  }, [consent]);
-
-  function acceptTracking() {
-    acceptLinkTokenAfterConsent();
-    localStorage.setItem('mp_tracking_consent', 'accepted');
-    setConsent(true);
-  }
-
-  function rejectTracking() {
-    localStorage.setItem('mp_tracking_consent', 'rejected');
-    localStorage.removeItem(TRACKING_TOKEN_KEY);
-    removeTokenFromAddressBar();
-    setConsent(false);
-  }
-
-  return <main><nav><div className="logo">JewelFlow<span>ERP</span></div><div className="navlinks"><a href="#platform" onClick={() => sendActivity('product', '#platform')}>Platform</a><a href="#features" onClick={() => sendActivity('product', '#features')}>Features</a><a href="#pricing" onClick={() => sendActivity('pricing', '#pricing')}>Pricing</a><a href="#brochure" onClick={() => sendActivity('brochure', '#brochure')}>Brochure</a><a href="#contact" onClick={() => sendActivity('contact', '#contact')}>Contact</a></div><a className="nav-cta" href="#contact" onClick={() => sendActivity('contact', '#contact')}>Book a demo</a></nav>
-    <section className="hero"><div className="hero-copy"><span className="eyebrow">JEWELLERY BUSINESS, SIMPLIFIED</span><h1>One platform.<br/><em>Every sparkle</em><br/>in control.</h1><p>Manage inventory, sales, purchases and customer relationships with jewellery ERP software built for the way your business works.</p><a className="primary" href="#features" onClick={() => sendActivity('product', '#features')}>Explore the platform <span>↗</span></a><div className="trust">Designed for retailers, wholesalers and manufacturers.</div></div><div className="hero-art"><div className="art-glow"/><div className="jewel-card"><div className="jewel-gem">✧</div><span>JEWELFLOW INTELLIGENCE</span><strong>Clarity in<br/>every karat.</strong><small>Inventory · Orders · Insights</small></div><div className="float-tag tag-a">Inventory visibility</div><div className="float-tag tag-b">Live business insights</div></div></section>
-    <section id="platform" className="strip"><div><strong>01</strong><span>Know your stock</span></div><div><strong>02</strong><span>Manage every order</span></div><div><strong>03</strong><span>Grow with insight</span></div></section>
-    <section id="features" className="features"><span className="eyebrow">THE PLATFORM</span><h2>Run your jewellery business<br/>with confidence.</h2><div className="feature-grid"><article><b>01 / INVENTORY</b><h3>Stock that stays in sync.</h3><p>Track pieces, purity, weight and movement across your business.</p></article><article><b>02 / OPERATIONS</b><h3>From order to delivery.</h3><p>Bring purchasing, billing and daily workflows together.</p></article><article><b>03 / INTELLIGENCE</b><h3>See what moves growth.</h3><p>Understand performance and make decisions with clear reporting.</p></article></div></section>
-    <section id="pricing" className="pricing"><div><span className="eyebrow">FLEXIBLE FOR YOUR BUSINESS</span><h2>Pricing built around<br/>your operations.</h2><p>Get a tailored walkthrough and a quote based on your locations, workflows and team size.</p></div><a className="primary" href="#contact" onClick={() => sendActivity('pricing', '#pricing')}>Request pricing ↗</a></section>
-    <section id="brochure" className="features brochure-section"><span className="eyebrow">PRODUCT BROCHURE</span><h2>A clearer view of your jewellery operations.</h2><p>Explore inventory, order management and business intelligence in one connected workspace.</p><a className="primary" href="#features" onClick={() => sendActivity('brochure', '#brochure')}>Explore the product overview ↗</a></section>
-    <section id="contact" className="contact"><div><span className="eyebrow">LET'S TALK</span><h2>See JewelFlow in action.</h2><p>Request a walkthrough of a connected jewellery ERP workflow.</p></div><a className="primary" href="mailto:hello@example.com" onClick={() => sendActivity('contact', '#contact')}>Request a demo ↗</a></section>
-    <footer>JewelFlow ERP <span>Illustrative demonstration website for MarketPulse.</span></footer>
-    {consent ? null : <aside className="consent-banner"><div><strong>Website activity and contact attribution</strong><p>With your permission, we collect minimal website activity such as pages viewed. If you opened a unique link shared with you, that link may associate your visits with the relevant business contact and account. Tracking starts only after you accept. We do not collect form contents, passwords or payment details.</p><a href="#privacy">Learn more</a></div><div className="consent-actions"><button onClick={rejectTracking} className="consent-reject">Decline</button><button onClick={acceptTracking} className="consent-accept">Accept</button></div></aside>}
-  </main>;
-}
+import { useState } from 'react';
+const APP_URL='https://marketpulse-web-production-5f59e6e5.up.railway.app';
+const accounts=[{name:'Northstar Systems',industry:'Technology',score:92,band:'High',owner:'A. Sharma',activity:'Pricing page viewed'},{name:'Vertex Cloud',industry:'Software',score:78,band:'High',owner:'R. Mehta',activity:'Product pages viewed'},{name:'BluePeak Analytics',industry:'Business services',score:54,band:'Medium',owner:'K. Patel',activity:'Repeat website visit'}];
+export default function App(){const [menu,setMenu]=useState(false);return <main><nav><a className="brand" href="#top"><span className="brand-mark">M</span>market<span>pulse</span></a><button className="mobile-menu" onClick={()=>setMenu(!menu)} aria-label="Toggle navigation">{menu?'✕':'☰'}</button><div className={menu?'navlinks open':'navlinks'}><a href="#platform" onClick={()=>setMenu(false)}>Platform</a><a href="#workflow" onClick={()=>setMenu(false)}>How it works</a><a href="#intelligence" onClick={()=>setMenu(false)}>Intelligence</a></div><a className="nav-cta" href={APP_URL}>Team sign in <span>↗</span></a></nav>
+<section className="hero" id="top"><div className="hero-copy"><div className="eyebrow"><i className="pulse-dot"/> B2B REVENUE INTELLIGENCE WORKSPACE</div><h1>Turn account signals into <em>smarter moves.</em></h1><p>MarketPulse brings accounts, contacts, visitor activity, intent signals and team actions into one clear workspace — so your team knows what to do next.</p><div className="hero-actions"><a className="primary" href={APP_URL}>Explore MarketPulse <span>↗</span></a><a className="secondary" href="#platform">See the platform ↓</a></div><div className="trust-row"><span>ACCOUNT INTELLIGENCE</span><i/> <span>TEAM WORKFLOWS</span><i/> <span>CONSENT-FIRST TRACKING</span></div></div>
+<div className="dashboard-wrap"><div className="dashboard-glow"/><div className="dashboard"><div className="dash-top"><div className="dash-brand"><span className="brand-mark small">M</span> MarketPulse</div><span className="demo-label">ILLUSTRATIVE DATA</span></div><div className="dash-heading"><div><small>REVENUE WORKSPACE</small><h3>Account overview</h3></div><span className="period">Last 30 days⌄</span></div><div className="metric-grid"><div className="metric"><span>Accounts tracked</span><strong>128</strong><small>Across your pipeline</small></div><div className="metric"><span>High-intent accounts</span><strong>16</strong><small>Priority signals</small></div><div className="metric"><span>Team activities</span><strong>240</strong><small>Recent actions</small></div></div><div className="dash-section-title"><strong>Priority accounts</strong><span>Sample workspace</span></div><div className="account-list">{accounts.map(a=><div className="account-row" key={a.name}><div className="account-avatar">{a.name[0]}</div><div className="account-info"><strong>{a.name}</strong><small>{a.industry} · {a.owner}</small></div><div className="intent"><b>{a.score}</b><span className={a.band==='High'?'high':'medium'}>{a.band} intent</span></div></div>)}</div><div className="dash-foot"><span><i/> Account signals at a glance</span><span>Preview only</span></div></div><div className="floating-note"><span className="note-icon">✦</span><div><strong>Next best action</strong><small>Prioritise high-intent accounts</small></div></div></div></section>
+<section className="proof-strip"><div><strong>01</strong><span>See account activity</span></div><div><strong>02</strong><span>Understand buying signals</span></div><div><strong>03</strong><span>Coordinate the next action</span></div></section>
+<section className="platform-section" id="platform"><div className="section-intro"><div className="eyebrow">ONE CONNECTED WORKSPACE</div><h2>Everything your revenue team needs.<br/><em>Nothing lost between tools.</em></h2><p>Move from scattered customer information to a shared, actionable view of every account.</p></div><div className="feature-grid"><article><span className="feature-no">01 / ACCOUNT MANAGEMENT</span><div className="feature-icon">◫</div><h3>Every account in context.</h3><p>Keep company details, ownership, contacts, leads and activity connected in one place.</p></article><article><span className="feature-no">02 / VISITOR ATTRIBUTION</span><div className="feature-icon">⌁</div><h3>Connect visits to people.</h3><p>Use consent-first tracking to understand relevant contact and account engagement.</p></article><article id="intelligence"><span className="feature-no">03 / AI ACCOUNT INTELLIGENCE</span><div className="feature-icon">✧</div><h3>Turn signals into a brief.</h3><p>Generate an account summary from permitted CRM context and recent engagement signals.</p></article></div></section>
+<section className="workflow-section" id="workflow"><div><div className="eyebrow">A CLEARER WAY TO WORK</div><h2>From first signal<br/>to next step.</h2><p>Give sales and marketing a common view of account activity, intent and ownership.</p><a className="primary" href={APP_URL}>Open the workspace ↗</a></div><div className="workflow-steps"><div><b>01</b><span><strong>Capture</strong><small>Collect activity with clear consent and connect it to known contacts.</small></span></div><div><b>02</b><span><strong>Understand</strong><small>Review intent signals, account context and recent team activity.</small></span></div><div><b>03</b><span><strong>Act together</strong><small>Assign ownership, follow up and track progress in one workspace.</small></span></div></div></section>
+<section className="closing-cta"><div><div className="eyebrow">MAKE EVERY ACCOUNT COUNT</div><h2>Good decisions start with<br/><em>a clearer picture.</em></h2><p>Explore the MarketPulse workspace and see how connected account intelligence can support your team.</p></div><a className="primary light" href={APP_URL}>Go to MarketPulse ↗</a></section><footer><a className="brand" href="#top"><span className="brand-mark">M</span>market<span>pulse</span></a><span>Account intelligence for modern revenue teams.</span><span>© 2026 MarketPulse</span></footer></main>}
