@@ -168,5 +168,5 @@ export function buildAccountIntelligencePrompt(context) {
     'If leads are marked unavailable, do not infer lead pipeline details.',
     'Business account context JSON:',
     JSON.stringify(context)
-  ].join('\\n');
+  ].join('\n');
 }
