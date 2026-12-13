@@ -100,3 +100,23 @@ export async function recalculateCompanyIntent(companyId, now = new Date()) {
     halfLifeDays: INTENT_HALF_LIFE_DAYS
   };
 }
+
+
+export async function recalculateAllCompanyIntent(now = new Date(), batchSize = 100) {
+  const cursor = Company.find({}).select('_id').lean().cursor();
+  let batch = [];
+  let processed = 0;
+  for await (const company of cursor) {
+    batch.push(company._id);
+    if (batch.length >= batchSize) {
+      await Promise.all(batch.map((id) => recalculateCompanyIntent(id, now)));
+      processed += batch.length;
+      batch = [];
+    }
+  }
+  if (batch.length) {
+    await Promise.all(batch.map((id) => recalculateCompanyIntent(id, now)));
+    processed += batch.length;
+  }
+  return { processed, calculatedAt: now };
+}
