@@ -1,6 +1,6 @@
 # MarketPulse — Production Deployment Runbook
 
-**Status:** Backend container and production environment validation are implemented and CI-verified. A Vercel project named `marketpulse-client` has been created and linked to `A408/Demadbase_marketPlusproject` with root directory `client`; no deployment has been created yet. The persistent backend host and production MongoDB database still need to be connected and configured.
+**Status (13 December 2026):** A Railway production environment is already running. The `marketpulse-web` frontend, `marketpulse-api` backend and MongoDB service have successful latest deployments from `main` commit `b3e5e67723b46b21313e5dc4f370c1abc4669b1b` (12 December 2026). The frontend is served at `https://marketpulse-web-production-5f59e6e5.up.railway.app`; the API is served at `https://marketpulse-api-production-cb01fa2b.up.railway.app` with `/api/v1/ready` configured as its health check. The MongoDB service has a persistent `/data/db` volume. The separate `demo-site/` application is not yet deployed as its own public site. Draft PRs #112–#115 are not part of the production deployment.
 
 ## Recommended topology
 
@@ -51,7 +51,7 @@ Suggested Vercel project settings:
 - Client project: `marketpulse-client`; root directory `client`; build command `npm run build`; output directory `dist`.
 - Demo site project root directory: `demo-site`; build command `npm run build`; output directory `dist`.
 
-The client project is linked but has not been deployed. The demo-site project has not yet been created.
+The authenticated client is currently deployed on Railway. A separate deployment for `demo-site/` has not been verified; create it as a separate static project before advertising the consent-aware tracking demo publicly. Do not infer a public demo URL from the authenticated client URL.
 
 ## AI Copilot configuration
 
@@ -78,3 +78,9 @@ The AI Copilot calls the OpenAI-compatible Vercel AI Gateway Chat Completions en
 - The task reminder and workflow automation schedulers are process-local. Run a single API scheduler instance or introduce a distributed lease/queue before horizontally scaling the backend.
 - Configure centralized logs, error reporting, uptime monitoring, alerting and a tested backup/restore process.
 - Do not mark the system production-ready until a real deployment and smoke test have succeeded.
+
+## Release boundary for the current feature work
+
+The draft feature branches #112–#115 are not deployed. Production currently runs `main` at the commit recorded above. Do not deploy a feature branch or merge the draft PR chain until organisation-level tenant isolation, migration safety and cross-tenant tests are complete.
+
+The Railway deployment configuration exposes the expected environment variable *names*, but secret values are not displayed in this runbook. Verify secret presence and validity in Railway's environment settings without copying values into GitHub or documentation. Confirm the actual AI provider key and model with a controlled authenticated smoke test before declaring AI features available.
