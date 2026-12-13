@@ -54,3 +54,11 @@ The context is built from MongoDB on the server for every request. It contains a
 - `AI_TIMEOUT` (504): model did not respond within 25 seconds.
 
 The UI stores conversation messages only in client memory; no conversation history is persisted.
+
+## Account intelligence
+
+The account detail view includes a **Generate AI brief** action backed by:
+
+`GET /api/v1/ai/accounts/:companyId/intelligence?periodDays=30`
+
+The endpoint accepts 7, 30 or 90 days, is authenticated and rate-limited per user. It verifies the account against the caller's existing owner/team visibility before loading signals. The model receives account-level aggregates, recent allowlisted website event metadata and counts—not contact names, emails, phone numbers, or raw lead notes. Marketing Managers receive no lead-stage or pipeline data. The response is read-only and labels website activity as signals rather than proof of buying intent. AI provider credentials remain backend-only.

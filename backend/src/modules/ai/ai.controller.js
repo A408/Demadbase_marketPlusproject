@@ -1,5 +1,5 @@
 import { env } from '../../config/env.js';
-import { buildBusinessContext, buildAssistantSystemPrompt } from './ai.service.js';
+import { buildBusinessContext, buildAssistantSystemPrompt, buildAccountIntelligenceContext, buildAccountIntelligencePrompt } from './ai.service.js';
 import { askCopilotSchema } from './ai.validation.js';
 import { resolveAIProviderConfig } from './ai.provider-config.js';
 
@@ -138,6 +138,60 @@ export async function askCopilot(req, res, next) {
     if (res.headersSent) {
       sendEvent(res, 'stream_error', { message: 'The AI service could not complete this request.' });
       return res.end();
+    }
+    return next(error);
+  }
+}
+
+
+export async function getAccountIntelligence(req, res, next) {
+  try {
+    if (!/^[a-f\d]{24}$/i.test(String(req.params.companyId || ''))) {
+      return res.status(400).json({ error: { code: 'INVALID_COMPANY_ID', message: 'A valid account ID is required.' } });
+    }
+    const periodDays = Number(req.query.periodDays || 30);
+    if (![7, 30, 90].includes(periodDays)) {
+      return res.status(400).json({ error: { code: 'INVALID_REPORTING_PERIOD', message: 'Choose a reporting period of 7, 30 or 90 days.' } });
+    }
+
+    const data = await buildAccountIntelligenceContext(req.user, req.params.companyId, periodDays);
+    if (!data) {
+      return res.status(404).json({ error: { code: 'COMPANY_NOT_FOUND', message: 'Account not found in your permitted workspace.' } });
+    }
+
+    const { apiKey, baseUrl, model } = resolveAIProviderConfig(env);
+    if (!apiKey) {
+      return res.status(503).json({ error: { code: 'AI_NOT_CONFIGURED', message: 'Configure AI_API_KEY on the backend to generate account intelligence.' } });
+    }
+
+    const upstream = await fetch(baseUrl.replace(/\/+$/, '') + '/chat/completions', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: 'system', content: buildAccountIntelligencePrompt(data) }],
+        temperature: 0.3,
+        max_completion_tokens: 1200,
+        stream: false
+      }),
+      signal: AbortSignal.timeout(45000)
+    });
+
+    if (!upstream.ok) {
+      if (upstream.status === 429) return res.status(503).json({ error: { code: 'AI_RATE_LIMITED', message: 'The AI service is busy. Try again shortly.' } });
+      console.error('MarketPulse account intelligence provider failed with status:', upstream.status);
+      return res.status(502).json({ error: { code: 'AI_PROVIDER_ERROR', message: 'Account intelligence could not be generated. Check provider access and limits.' } });
+    }
+
+    const payload = await upstream.json();
+    const insight = payload.choices?.[0]?.message?.content;
+    if (typeof insight !== 'string' || !insight.trim()) {
+      return res.status(502).json({ error: { code: 'AI_EMPTY_RESPONSE', message: 'The AI provider returned an empty account brief.' } });
+    }
+    return res.json({ data: { insight: insight.trim(), model: payload.model || model, reportingPeriodDays: periodDays, account: data.company } });
+  } catch (error) {
+    if (error.name === 'TimeoutError' || error.name === 'AbortError') {
+      return res.status(504).json({ error: { code: 'AI_TIMEOUT', message: 'Account intelligence took too long. Please try again.' } });
     }
     return next(error);
   }
