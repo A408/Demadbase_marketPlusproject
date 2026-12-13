@@ -85,9 +85,11 @@ export async function recalculateCompanyIntent(companyId, now = new Date()) {
 
   const fingerprint = `${Object.entries(breakdown).map(([eventType, value]) => `${eventType}:${value.count}`).join('|')}|asOf:${Math.floor(now.getTime() / (60 * 60 * 1000))}`;
   try {
-    await IntentSnapshot.create({
-      companyId, fingerprint, score: company.intentScore, band: company.intentBand, breakdown
-    });
+    await IntentSnapshot.updateOne(
+      { companyId, fingerprint },
+      { $set: { score: company.intentScore, band: company.intentBand, breakdown } },
+      { upsert: true }
+    );
   } catch (error) {
     if (error.code !== 11000) throw error;
   }
