@@ -106,7 +106,7 @@ test('intent recalculation treats duplicate snapshot keys as already recorded', 
     aggregate: Activity.aggregate,
     updateOne: Company.updateOne,
     findById: Company.findById,
-    snapshotCreate: IntentSnapshot.create
+    snapshotUpdate: IntentSnapshot.updateOne
   };
   try {
     Activity.aggregate = async () => [{ totalPoints: 5, homepageCount: 1, homepagePoints: 5 }];
@@ -119,6 +119,6 @@ test('intent recalculation treats duplicate snapshot keys as already recorded', 
     Activity.aggregate = originals.aggregate;
     Company.updateOne = originals.updateOne;
     Company.findById = originals.findById;
-    IntentSnapshot.create = originals.snapshotCreate;
+    IntentSnapshot.updateOne = originals.snapshotUpdate;
   }
 });
