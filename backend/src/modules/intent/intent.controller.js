@@ -1,6 +1,7 @@
 import { Company } from '../companies/company.model.js';
 import { User } from '../users/user.model.js';
 import { IntentSnapshot } from './intent-snapshot.model.js';
+import { INTENT_HALF_LIFE_DAYS } from './intent.service.js';
 
 export async function getCompanyIntent(req, res, next) {
   try {
@@ -31,6 +32,8 @@ export async function getCompanyIntent(req, res, next) {
         score: company.intentScore || 0,
         band: company.intentBand || 'Low',
         breakdown: latest?.breakdown || {},
+        calculatedAt: latest?.updatedAt || latest?.createdAt || null,
+        halfLifeDays: INTENT_HALF_LIFE_DAYS,
         history
       }
     });

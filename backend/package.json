@@ -11,7 +11,8 @@
     "demo:seed": "node scripts/seed-demo-company.js",
     "test:integration": "node --test tests/integration/*.test.js",
     "admin:reset": "node scripts/reset-admin.js",
-    "auth:smoke": "node scripts/smoke-auth.js"
+    "auth:smoke": "node scripts/smoke-auth.js",
+    "organization:migration:report": "node scripts/organization-migration-report.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
