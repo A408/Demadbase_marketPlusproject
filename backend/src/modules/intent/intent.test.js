@@ -54,7 +54,7 @@ test('intent recalculation applies event-age decay and allows a score to decreas
     aggregate: Activity.aggregate,
     updateOne: Company.updateOne,
     findById: Company.findById,
-    snapshotCreate: IntentSnapshot.create
+    snapshotUpdate: IntentSnapshot.updateOne
   };
   const companyId = '507f1f77bcf86cd799439011';
   const now = new Date('2026-12-13T00:00:00.000Z');
@@ -80,7 +80,7 @@ test('intent recalculation applies event-age decay and allows a score to decreas
       return { modifiedCount: 1 };
     };
     Company.findById = () => ({ select: async () => ({ intentScore: 32.5, intentBand: 'Low' }) });
-    IntentSnapshot.create = async (value) => { snapshot = value; return value; };
+    IntentSnapshot.updateOne = async (filter, value, options) => { snapshot = { ...filter, ...value.$set, options }; return value; };
 
     const result = await recalculateCompanyIntent(companyId, now);
     assert.deepEqual(pipeline[0], { $match: { companyId, contactId: { $ne: null } } });
@@ -91,12 +91,13 @@ test('intent recalculation applies event-age decay and allows a score to decreas
     assert.equal(result.halfLifeDays, 30);
     assert.equal(result.calculatedAt, now);
     assert.deepEqual(snapshot.breakdown.homepage, { count: 2, points: 5 });
+    assert.equal(snapshot.options.upsert, true);
     assert.match(snapshot.fingerprint, /asOf:/);
   } finally {
     Activity.aggregate = originals.aggregate;
     Company.updateOne = originals.updateOne;
     Company.findById = originals.findById;
-    IntentSnapshot.create = originals.snapshotCreate;
+    IntentSnapshot.updateOne = originals.snapshotUpdate;
   }
 });
 
@@ -111,7 +112,7 @@ test('intent recalculation treats duplicate snapshot keys as already recorded', 
     Activity.aggregate = async () => [{ totalPoints: 5, homepageCount: 1, homepagePoints: 5 }];
     Company.updateOne = async () => ({ modifiedCount: 1 });
     Company.findById = () => ({ select: async () => ({ intentScore: 5, intentBand: 'Low' }) });
-    IntentSnapshot.create = async () => { const error = new Error('duplicate'); error.code = 11000; throw error; };
+    IntentSnapshot.updateOne = async () => { const error = new Error('duplicate'); error.code = 11000; throw error; };
     const result = await recalculateCompanyIntent('507f1f77bcf86cd799439011');
     assert.equal(result.intentScore, 5);
   } finally {
