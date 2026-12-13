@@ -23,11 +23,10 @@ Initial demonstration scenario: a jewellery ERP software provider. MarketPulse i
 
 - **backend/** — Express API, configuration, middleware, feature modules, realtime infrastructure, tests and scripts.
 - **client/** — React/Vite application, authentication, shared components, feature pages and API services.
-- **demo-site/** — separate public jewellery ERP demonstration website with consent-aware activity tracking.
 - **docs/** — architecture, requirements, data model, API and delivery documentation.
 - **.github/** — CI workflows and repository automation.
 
-The root npm workspaces are `backend`, `client`, and `demo-site`. These are the only application workspaces; the obsolete `server/` and `workspace/` trees were removed after the repository, CI, deployment and documentation audit. Their Git history is preserved.
+The root npm workspaces are `backend` and `client`. The separate sample jewellery website has been removed; MarketPulse's main landing page and in-app Product Tour remain the public-facing product experience.
 
 ## Modules and roles
 
@@ -45,7 +44,7 @@ Requirements: Node.js 22 and MongoDB 7+ (local, Docker, or Atlas).
 
 1. Copy `backend/.env.example` to `backend/.env` and configure values.
 2. Start MongoDB with `npm run db:up` (Docker Desktop), start your local MongoDB service, or configure Atlas. See [Local MongoDB setup](docs/LOCAL-MONGODB-SETUP.md).\n3. Install the exact dependency tree from the repository root: `npm ci`.
-4. Run all three applications: `npm run dev`.
+4. Run the API and main client: `npm run dev`.
 4. Create the first administrator with `npm --workspace backend run admin:create` after setting `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `MONGODB_URI`.
 5. To enable AI locally, set `AI_API_KEY` in `backend/.env`. The default endpoint is Groq; keep the key server-side and never use a `VITE_` prefix.
 
@@ -53,7 +52,6 @@ Useful root scripts:
 
 - `npm run dev:backend`
 - `npm run dev:client`
-- `npm run dev:demo`
 - `npm run db:up` / `npm run db:down`
 - `npm test`
 - `npm run build`
