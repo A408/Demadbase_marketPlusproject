@@ -146,7 +146,7 @@ export async function askCopilot(req, res, next) {
 
 export async function getAccountIntelligence(req, res, next) {
   try {
-    if (!/^[a-f\\d]{24}$/i.test(String(req.params.companyId || ''))) {
+    if (!/^[a-f\d]{24}$/i.test(String(req.params.companyId || ''))) {
       return res.status(400).json({ error: { code: 'INVALID_COMPANY_ID', message: 'A valid account ID is required.' } });
     }
     const periodDays = Number(req.query.periodDays || 30);
@@ -164,7 +164,7 @@ export async function getAccountIntelligence(req, res, next) {
       return res.status(503).json({ error: { code: 'AI_NOT_CONFIGURED', message: 'Configure AI_API_KEY on the backend to generate account intelligence.' } });
     }
 
-    const upstream = await fetch(baseUrl.replace(/\\/+$/, '') + '/chat/completions', {
+    const upstream = await fetch(baseUrl.replace(/\/+$/, '') + '/chat/completions', {
       method: 'POST',
       headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
       body: JSON.stringify({
