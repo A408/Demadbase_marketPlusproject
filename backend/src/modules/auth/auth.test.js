@@ -34,6 +34,11 @@ test('team access requests accept only a valid name, email and strong password',
   assert.equal(result.success, true);
   assert.equal(result.data.email, 'new@example.com');
   assert.equal(requestAccessSchema.safeParse({ ...valid, password: 'weak' }).success, false);
+  assert.equal(requestAccessSchema.safeParse({ ...valid, password: 'abcdefgh' }).success, false);
+  assert.equal(requestAccessSchema.safeParse({ ...valid, password: 'Abcdefgh' }).success, false);
+  assert.equal(requestAccessSchema.safeParse({ ...valid, password: 'abcdefgh1' }).success, false);
+  assert.equal(requestAccessSchema.safeParse({ ...valid, password: 'Abcdefgh1' }).success, true);
+  assert.equal(requestAccessSchema.safeParse({ ...valid, password: 'Abcdefgh!' }).success, true);
   assert.equal(requestAccessSchema.safeParse({ ...valid, email: 'not-an-email' }).success, false);
 });
 
