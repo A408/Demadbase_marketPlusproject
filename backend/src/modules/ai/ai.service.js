@@ -125,7 +125,7 @@ export async function buildAccountIntelligenceContext(user, companyId, periodDay
       { $sort: { count: -1 } }
     ]),
     Activity.find({ companyId: company._id, occurredAt: { $gte: since } })
-      .select('eventType pagePath points occurredAt')
+      .select('eventType points occurredAt')
       .sort({ occurredAt: -1 }).limit(8).lean(),
     Contact.countDocuments({ companyId: company._id }),
     user.role === 'Marketing Manager'
@@ -148,7 +148,7 @@ export async function buildAccountIntelligenceContext(user, companyId, periodDay
       totalEvents: activityCount,
       breakdown: activityBreakdown.map((row) => ({ event: row._id, count: row.count, points: row.points })),
       recent: recentActivity.map((row) => ({
-        event: row.eventType, page: row.pagePath, points: row.points, occurredAt: row.occurredAt
+        event: row.eventType, points: row.points, occurredAt: row.occurredAt
       }))
     },
     contacts: { total: contactCount },
