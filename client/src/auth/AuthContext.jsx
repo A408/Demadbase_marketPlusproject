@@ -22,15 +22,39 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(Boolean(token));
 
   useEffect(() => {
-    if (!token) { setLoading(false); return; }
-    fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
+    if (!token) {
+      setUser(null);
+      setLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    const controller = new AbortController();
+    setLoading(true);
+
+    fetch(`${API_BASE}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal
+    })
       .then(async (response) => {
         if (!response.ok) throw new Error('Session expired');
         const payload = await response.json();
-        setUser(payload.data.user);
+        if (active) setUser(payload.data.user);
       })
-      .catch(() => { clearStoredToken(); setToken(null); setUser(null); })
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!active) return;
+        clearStoredToken();
+        setToken(null);
+        setUser(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [token]);
 
   async function login(email, password, requiredRole, rememberMe = false) {
