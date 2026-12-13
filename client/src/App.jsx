@@ -44,7 +44,7 @@ function Dashboard(){
  const items=navigation.filter(item=>item.roles.includes(user.role));
  let content;
  if(activePage==='Admin Dashboard')content=<AdminDashboardPage token={token} onNavigate={setActivePage}/>;
- else if(activePage==='Overview')content=<OverviewPage token={token}/>;
+ else if(activePage==='Overview')content=<OverviewPage token={token} user={user} onNavigate={setActivePage}/>;
  else if(activePage==='Accounts')content=<AccountsPage token={token}/>;
  else if(activePage==='Contacts')content=<ContactsPage token={token}/>;
  else if(activePage==='Leads')content=<LeadsPage token={token}/>;
