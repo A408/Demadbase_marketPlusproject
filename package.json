@@ -4,16 +4,14 @@
   "private": true,
   "workspaces": [
     "backend",
-    "client",
-    "demo-site"
+    "client"
   ],
   "scripts": {
-    "dev": "concurrently \"npm:dev:backend\" \"npm:dev:client\" \"npm:dev:demo\"",
+    "dev": "concurrently \"npm:dev:backend\" \"npm:dev:client\"",
     "dev:backend": "npm --workspace backend run dev",
     "dev:client": "npm --workspace client run dev",
-    "dev:demo": "npm --workspace demo-site run dev",
     "test": "npm --workspace backend test && npm --workspace client test",
-    "build": "npm --workspace client run build && npm --workspace demo-site run build",
+    "build": "npm --workspace client run build",
     "test:integration": "npm --workspace backend run test:integration",
     "test:e2e": "node scripts/run-e2e.mjs",
     "db:up": "docker compose up -d mongodb",
