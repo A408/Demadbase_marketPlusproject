@@ -1,4 +1,6 @@
 import { Company } from '../companies/company.model.js';
+import { Contact } from '../contacts/contact.model.js';
+import { Activity } from '../activities/activity.model.js';
 import { Lead } from '../leads/lead.model.js';
 import { Task } from '../tasks/task.model.js';
 import { User } from '../users/user.model.js';
@@ -114,7 +116,6 @@ export async function buildAccountIntelligenceContext(user, companyId, periodDay
   const company = await Company.findOne(filter).select('name industry location lifecycle intentScore intentBand ownerId').lean();
   if (!company) return null;
 
-  const { Activity } = await import('../activities/activity.model.js');
   const since = new Date(Date.now() - periodDays * 24 * 60 * 60 * 1000);
   const [activityCount, activityBreakdown, recentActivity, contactCount, leadSummary] = await Promise.all([
     Activity.countDocuments({ companyId: company._id, occurredAt: { $gte: since } }),
