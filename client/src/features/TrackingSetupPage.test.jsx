@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
 import TrackingSetupPage from './TrackingSetupPage.jsx';
 
 describe('TrackingSetupPage', () => {
