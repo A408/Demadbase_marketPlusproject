@@ -8,7 +8,7 @@
 - **Authenticated client:** Deploy the `client/` Vite application as a Vercel static project. Set `VITE_API_URL` to the public API base URL, including `/api/v1`.
 - **Public demo site:** Deploy `demo-site/` separately as a static project. Set its `VITE_API_URL` to the same API base URL.
 - **Database:** Use MongoDB Atlas with backups, TLS, restricted network access and an application-specific database user.
-- **AI:** Use Vercel AI Gateway from the backend host. Store `AI_GATEWAY_API_KEY` as a backend secret; never expose it to the browser.
+- **AI:** The backend uses the OpenAI-compatible provider configured by `AI_BASE_URL` and `AI_MODEL`. `AI_API_KEY` is preferred; `AI_GATEWAY_API_KEY` is a legacy fallback. Store the selected key only as a backend secret.
 
 ## Build the backend image
 
@@ -32,7 +32,7 @@ Configure these values in the persistent hosting provider's secret/environment s
 | `JWT_ACCESS_SECRET` | Random secret with at least 32 characters; never the development fallback |
 | `CORS_ORIGINS` | Comma-separated exact HTTPS origins for the client and demo site |
 | `DEMO_COMPANY_ID` | Optional ObjectId for the demo company's activity attribution |
-| `AI_GATEWAY_API_KEY` | Required to enable the AI Copilot; keep secret on the backend |
+| `AI_API_KEY` | Preferred provider key; keep secret on the backend |\n| `AI_GATEWAY_API_KEY` | Optional legacy fallback; keep secret on the backend |
 | `AI_MODEL` | Optional Gateway model ID; defaults to `openai/gpt-6.1-terra` |
 
 The backend refuses production startup when the MongoDB URI, JWT secret or CORS origins are missing, when the development JWT fallback is used, or when CORS origins are not exact HTTPS origins.
@@ -55,7 +55,7 @@ The authenticated client is currently deployed on Railway. A separate deployment
 
 ## AI Copilot configuration
 
-The AI Copilot calls the OpenAI-compatible Vercel AI Gateway Chat Completions endpoint from the backend. Create a Gateway API key and add it as `AI_GATEWAY_API_KEY` in the persistent backend host's secret manager. Do not put it in `VITE_API_URL`, frontend variables, source code or logs. See [AI Copilot documentation](AI-COPILOT.md).
+The AI Copilot calls the OpenAI-compatible Chat Completions endpoint configured by `AI_BASE_URL` from the backend. Configure `AI_API_KEY` (preferred) or the legacy `AI_GATEWAY_API_KEY` in the persistent backend host's secret manager. Do not put either key in `VITE_API_URL`, frontend variables, source code or logs. See [AI Copilot documentation](AI-COPILOT.md).
 
 ## First-deployment checklist
 
