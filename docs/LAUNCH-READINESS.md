@@ -11,7 +11,7 @@
 | Railway frontend | `marketpulse-web` latest deployment SUCCESS | Existing production frontend is running |
 | Railway API | `marketpulse-api` latest deployment SUCCESS; `/api/v1/ready` configured | Existing API deployment is running; perform a fresh authenticated smoke test |
 | MongoDB | Railway MongoDB service with persistent `/data/db` volume | Confirm backup and restore, not just volume existence |
-| Public demo site | Separate `demo-site/` app exists in repository; no separate public deployment verified | Not launch-ready as a public tracking demo |
+| Public demo site | Separate `demo-site/` app exists in repository; Vercel project inventory shows `marketpulse-client` but no separate demo-site project | Not launch-ready as a public tracking demo |
 | AI provider | Backend configuration supports `AI_API_KEY` and `AI_GATEWAY_API_KEY`; secret values are not exposed here | Validate key/model with authenticated smoke tests |
 | Feature PRs | #112–#115 are draft/unmerged | None of these feature changes are in production |
 
