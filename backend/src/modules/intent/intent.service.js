@@ -72,7 +72,9 @@ export async function recalculateCompanyIntent(companyId, now = new Date()) {
   ]);
 
   const breakdown = calculateIntentBreakdown(totals || {});
-  const calculated = Math.min(100, Math.max(0, Number(totals?.totalPoints || 0)));
+  // Persist intent scores at the same two-decimal precision used by the breakdown.
+  // This avoids floating-point noise (for example 4.999999994 instead of 5).
+  const calculated = Number(Math.min(100, Math.max(0, Number(totals?.totalPoints || 0))).toFixed(2));
   const band = getIntentBand(calculated);
 
   // Recompute from source events each time: scores must be allowed to decrease as events age.
