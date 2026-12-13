@@ -24,7 +24,7 @@ describe('OverviewPage getting-started experience', () => {
 
     expect(await screen.findByRole('heading', { name: 'Your first steps with MarketPulse' })).toBeInTheDocument();
     expect(screen.getByText('0/4')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Start', exact: false }));
+    await user.click(screen.getAllByRole('button', { name: 'Start', exact: false })[0]);
     expect(onNavigate).toHaveBeenCalledWith('Accounts');
   });
 
