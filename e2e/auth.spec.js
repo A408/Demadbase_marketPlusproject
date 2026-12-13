@@ -7,6 +7,7 @@ const workerPassword = process.env.WORKER_PASSWORD || adminPassword;
 const updatedWorkerPassword = `${workerPassword}-updated`;
 const registrationEmail = `worker-registration-${Date.now()}@marketpulse.test`;
 const registrationPassword = workerPassword;
+const adminCreatedEmail = `created-from-admin-${Date.now()}@marketpulse.test`;
 
 test('Admin can sign in, access protected workspace navigation and sign out', async ({ page }) => {
   await page.goto('/admin');
@@ -54,7 +55,6 @@ test('Admin login through the team portal revokes the rejected server session', 
   expect(await page.evaluate(() => sessionStorage.getItem('mp_access_token'))).toBeNull();
 });
 
-
 test('Admin can create a team account from the admin workspace', async ({ page }) => {
   await page.goto('/admin');
   await page.getByLabel('Email address').fill(adminEmail);
@@ -64,12 +64,12 @@ test('Admin can create a team account from the admin workspace', async ({ page }
 
   await page.getByRole('button', { name: 'Add user' }).click();
   await page.getByLabel('Full name').fill('Created From Admin E2E');
-  await page.getByLabel('Work email').fill('created-from-admin@marketpulse.test');
+  await page.getByLabel('Work email').fill(adminCreatedEmail);
   await page.getByLabel('Temporary password').fill(workerPassword);
   await page.getByLabel('Role').first().selectOption('Sales Representative');
   await page.getByRole('button', { name: 'Create user' }).click();
 
-  await expect(page.getByText('created-from-admin@marketpulse.test')).toBeVisible();
+  await expect(page.getByText(adminCreatedEmail)).toBeVisible();
 });
 
 test('Worker can register, is activated and signed in, then can sign in again', async ({ page }) => {

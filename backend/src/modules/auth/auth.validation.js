@@ -2,6 +2,16 @@ import { z } from 'zod';
 import { USER_ROLES } from '../users/user.model.js';
 
 const normalizedEmail = z.string().trim().email().max(254).transform((value) => value.toLowerCase());
+const strongRegistrationPassword = z.string().min(8).max(128).refine((password) => {
+  const groups = [
+    /[A-Z]/.test(password) && /[a-z]/.test(password),
+    /\d/.test(password),
+    /[^A-Za-z0-9]/.test(password)
+  ];
+  return groups.filter(Boolean).length >= 2;
+}, {
+  message: 'Use at least 8 characters and include at least two of: mixed-case letters, a number, or a special character.'
+});
 
 export const loginSchema = z.object({
   email: normalizedEmail,
@@ -20,7 +30,7 @@ export const createUserSchema = z.object({
 export const requestAccessSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: normalizedEmail,
-  password: z.string().min(8).max(128)
+  password: strongRegistrationPassword
 });
 
 export const changePasswordSchema = z.object({
