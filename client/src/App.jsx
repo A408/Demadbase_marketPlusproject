@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, ShieldCheck, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog, Sparkles, Zap } from 'lucide-react';
+import { Activity, Building2, ChartNoAxesCombined, CircleHelp, LayoutDashboard, ShieldCheck, LogOut, Megaphone, Settings, UserRound, Target, CheckSquare, LoaderCircle, UserCog, Sparkles, Zap, Code2 } from 'lucide-react';
 import { useAuth } from './auth/AuthContext.jsx';
 import Login from './auth/Login.jsx';
 import AccountsPage from './features/AccountsPage.jsx';
@@ -11,6 +11,7 @@ import TasksPage from './features/TasksPage.jsx';
 import NotificationBell from './components/NotificationBell.jsx';
 import UsersPage from './features/UsersPage.jsx';
 import OverviewPage from './features/OverviewPage.jsx';
+import TrackingSetupPage from './features/TrackingSetupPage.jsx';
 import AnalyticsPage from './features/AnalyticsPage.jsx';
 import AICopilotPage from './features/AICopilotPage.jsx';
 import LandingPage from './features/LandingPage.jsx';
@@ -26,6 +27,7 @@ const navigation = [
   { label:'Overview', icon:LayoutDashboard, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Accounts', icon:Building2, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Contacts', icon:UserRound, roles:['Admin','Sales Manager','Sales Representative'] },
+  { label:'Tracking Installation', icon:Code2, roles:['Admin','Sales Manager','Sales Representative'] },
   { label:'Leads', icon:Target, roles:['Admin','Sales Manager','Sales Representative'] },
   { label:'Intent Signals', icon:Activity, roles:['Admin','Sales Manager','Sales Representative','Marketing Manager'] },
   { label:'Campaigns', icon:Megaphone, roles:['Admin','Marketing Manager'] },
@@ -47,6 +49,7 @@ function Dashboard(){
  else if(activePage==='Overview')content=<OverviewPage token={token} user={user} onNavigate={setActivePage}/>;
  else if(activePage==='Accounts')content=<AccountsPage token={token}/>;
  else if(activePage==='Contacts')content=<ContactsPage token={token}/>;
+ else if(activePage==='Tracking Installation')content=<TrackingSetupPage/>;
  else if(activePage==='Leads')content=<LeadsPage token={token}/>;
  else if(activePage==='Intent Signals')content=<IntentSignalsPage token={token}/>;
  else if(activePage==='Campaigns')content=<CampaignsPage token={token}/>;
