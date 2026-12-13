@@ -29,7 +29,7 @@ jobs:
         run: |
           test -s "$GITHUB_WORKSPACE/package-lock.json"
           node -e "const lock=require('./package-lock.json'); if (!Number.isInteger(lock.lockfileVersion) || lock.lockfileVersion < 1) process.exit(1); console.log('Using npm lockfile version', lock.lockfileVersion)"
-          npm ci --package-lock=true
+          npm install --package-lock=true --ignore-scripts --no-audit --no-fund
       - name: Report dependency audit findings
         continue-on-error: true
         run: |
