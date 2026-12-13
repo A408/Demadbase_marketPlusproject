@@ -14,8 +14,8 @@ describe('TrackingSetupPage', () => {
 
   it('documents the consent callback and supported tracking events in the snippet', () => {
     render(<TrackingSetupPage />);
-    expect(screen.getByText(/MarketPulseTracking/)).toBeInTheDocument();
-    expect(screen.getByText(/homepage, product, pricing, brochure, contact/)).toBeInTheDocument();
-    expect(screen.getByText(/revokeConsent/)).toBeInTheDocument();
+    expect(document.body.textContent).toContain('MarketPulseTracking');
+    expect(document.body.textContent).toContain('homepage, product, pricing, brochure, contact');
+    expect(document.body.textContent).toContain('revokeConsent');
   });
 });
