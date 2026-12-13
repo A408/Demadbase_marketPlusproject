@@ -230,6 +230,21 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
       </div>
     </section>
     <div className="public-proof-strip" aria-label="Platform principles"><div><strong>01 / Context</strong><span>Shared account history</span></div><div><strong>02 / Focus</strong><span>Prioritised next steps</span></div><div><strong>03 / Momentum</strong><span>Connected team activity</span></div></div>
+    <section className="public-video-showcase" id="product-video" aria-labelledby="product-video-title">
+      <div className="public-video-copy">
+        <span className="public-eyebrow"><span/> MARKETPULSE IN ACTION</span>
+        <h2 id="product-video-title">Better conversations.<br/><em>Clearer decisions.</em></h2>
+        <p>See how modern teams work with data, align around account context and turn insights into their next move.</p>
+        <a className="public-video-source" href="https://www.pexels.com/video/women-analyzing-data-on-laptop-in-office-38685311/" target="_blank" rel="noreferrer">Video by Media Hopper Studio on Pexels <ArrowRight size={14}/></a>
+      </div>
+      <div className="public-video-player">
+        <video controls playsInline preload="metadata" poster="https://images.pexels.com/videos/38685311/free-video-38685311.jpg?auto=compress&cs=tinysrgb&w=1280" aria-label="Business team discussing data visualisations on a laptop">
+          <source src="https://www.pexels.com/download/video/38685311/" type="video/mp4"/>
+          Your browser does not support embedded video. <a href="https://www.pexels.com/video/women-analyzing-data-on-laptop-in-office-38685311/">Watch the video on Pexels.</a>
+        </video>
+        <span className="public-video-caption">A team working with data — illustrative brand footage, not a recording of the MarketPulse application.</span>
+      </div>
+    </section>
     <ProductTour/>
     <section className="public-capabilities" id="platform">
       <div className="public-section-intro"><span className="public-eyebrow">THE PLATFORM / WHAT'S INSIDE</span><h2>Everything connected.<br/><em>Nothing buried.</em></h2><p>Manage B2B accounts and contacts, qualify leads, monitor buying-intent signals, coordinate campaigns and tasks, and review performance analytics from one connected workspace.</p></div>

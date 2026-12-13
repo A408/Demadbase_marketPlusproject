@@ -2245,3 +2245,31 @@
 @media(prefers-reduced-motion:reduce) {
   .public-site .related-platforms>a svg { transition:none; }
 }
+
+
+/* Embedded product-story video on the existing public landing page */
+.public-site .public-video-showcase {
+  max-width:1180px;margin:82px auto 96px;padding:42px;
+  display:grid;grid-template-columns:.78fr 1.22fr;align-items:center;gap:42px;
+  border:1px solid #dfe9df;border-radius:18px;
+  background:radial-gradient(circle at 8% 5%,rgba(199,243,107,.16),transparent 35%),linear-gradient(135deg,#f4f8f2,#edf4ed);
+  box-shadow:0 22px 55px rgba(24,61,42,.08);
+}
+.public-site .public-video-copy h2 { margin:18px 0 15px;color:#173b29;font-family:'Space Grotesk',sans-serif;font-size:clamp(34px,4vw,49px);line-height:1.08;letter-spacing:-2px; }
+.public-site .public-video-copy h2 em { color:#28734b;font-family:'DM Serif Display',serif;font-weight:400; }
+.public-site .public-video-copy>p { max-width:390px;color:#687b6d;font-size:13px;line-height:1.9; }
+.public-site .public-video-source { display:inline-flex;align-items:center;gap:8px;margin-top:12px;color:#246342;font-size:11px;font-weight:800; }
+.public-site .public-video-player { min-width:0;overflow:hidden;border:1px solid rgba(20,57,39,.15);border-radius:13px;background:#102a1e;box-shadow:0 20px 45px rgba(12,43,29,.18); }
+.public-site .public-video-player video { display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#102a1e; }
+.public-site .public-video-caption { display:block;padding:11px 15px;color:#d5e6d8;font-size:10px;line-height:1.6; }
+@media(max-width:900px) {
+  .public-site .public-video-showcase { margin:65px 5%;padding:28px;grid-template-columns:1fr;gap:24px; }
+  .public-site .public-video-copy>p { max-width:620px; }
+}
+@media(max-width:560px) {
+  .public-site .public-video-showcase { margin:48px 5% 62px;padding:19px;border-radius:13px; }
+  .public-site .public-video-copy h2 { font-size:36px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .public-site .public-video-player video { scroll-behavior:auto; }
+}
