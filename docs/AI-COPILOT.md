@@ -8,7 +8,7 @@ The production default is the official Groq OpenAI-compatible Chat Completions e
 
 `https://api.groq.com/openai/v1/chat/completions`
 
-The backend uses Node's built-in `fetch`; no provider SDK or additional runtime dependency is required. The default model is `llama-3.3-70b-versatile`. You can override the endpoint and model to use another OpenAI-compatible provider.
+The backend uses Node's built-in `fetch`; no provider SDK or additional runtime dependency is required. The configured default model is `openai/gpt-oss-120b` (see `backend/src/config/env.js`). You can override the endpoint and model to use another OpenAI-compatible provider.
 
 ## Configuration
 
