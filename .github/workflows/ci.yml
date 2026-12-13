@@ -25,11 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install locked workspace dependencies
-        run: |
-          test -s "$GITHUB_WORKSPACE/package-lock.json"
-          node -e "const lock=require('./package-lock.json'); if (!Number.isInteger(lock.lockfileVersion) || lock.lockfileVersion < 1) process.exit(1); console.log('Using npm lockfile version', lock.lockfileVersion)"
-          npm install --package-lock=true --ignore-scripts --no-audit --no-fund
+      - run: npm ci
       - name: Report dependency audit findings
         continue-on-error: true
         run: |
