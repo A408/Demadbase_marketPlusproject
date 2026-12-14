@@ -2263,9 +2263,10 @@
 .public-site .public-video-meta i { width:6px;height:6px;border-radius:50%;background:#4b9563;box-shadow:0 0 0 4px #4b95631c;animation:mpVideoLive 1.8s ease-in-out infinite; }
 @keyframes mpVideoLive { 50% { opacity:.45;box-shadow:0 0 0 7px #4b95630d; } }
 .public-site .public-video-player { min-width:0;position:relative;overflow:hidden;isolation:isolate;border:1px solid rgba(20,57,39,.15);border-radius:13px;background:#102a1e;box-shadow:0 20px 45px rgba(12,43,29,.18); }
-.public-site .public-video-player:after { content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(8,34,22,.18),transparent 45%,rgba(8,34,22,.1)); }
+.public-site .public-video-player:before { content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(20,91,55,.22),rgba(199,243,107,.08) 48%,rgba(13,58,37,.18));mix-blend-mode:soft-light; }
+.public-site .public-video-player:after { content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(8,34,22,.16),transparent 48%,rgba(8,34,22,.12)); }
 .public-site .public-video-player video { display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#102a1e; }
-.public-site .public-video-overlay { position:absolute;z-index:1;left:18px;bottom:16px;display:flex;align-items:center;gap:10px;color:#f2f8f1;text-shadow:0 1px 8px #102a1e;font-size:8px;font-weight:800;letter-spacing:1.5px;pointer-events:none; }
+.public-site .public-video-overlay { position:absolute;z-index:2;left:18px;bottom:16px;display:flex;align-items:center;gap:10px;color:#f2f8f1;text-shadow:0 1px 8px #102a1e;font-size:8px;font-weight:800;letter-spacing:1.5px;pointer-events:none; }
 .public-site .public-video-brand { width:29px;height:29px;display:grid;place-items:center;background:#eff5e9;color:#294b37;font-family:'DM Serif Display',serif;font-size:19px;text-shadow:none;border-radius:3px; }
 .public-site .public-video-overlay>span:last-child { display:flex;align-items:center;gap:8px; }
 .public-site .public-video-overlay i { width:4px;height:4px;border-radius:50%;background:#c7f36b; }
