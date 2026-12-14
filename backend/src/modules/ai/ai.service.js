@@ -157,5 +157,5 @@ export function buildAssistantSystemPrompt(context) {
     'Reporting period: ' + context.data.reportingPeriodDays + ' days',
     'Business context JSON:',
     JSON.stringify(context.data)
-  ].join('\\n');
+  ].join('\n');
 }
