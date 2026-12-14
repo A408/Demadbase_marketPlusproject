@@ -235,14 +235,14 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
         <span className="public-eyebrow"><span/> MARKETPULSE IN ACTION</span>
         <h2 id="product-video-title">Better conversations.<br/><em>Clearer decisions.</em></h2>
         <p>See how modern teams work with data, align around account context and turn insights into their next move.</p>
-        <a className="public-video-source" href="https://www.pexels.com/video/women-analyzing-data-on-laptop-in-office-38685311/" target="_blank" rel="noreferrer">Video by Media Hopper Studio on Pexels <ArrowRight size={14}/></a>
+        <a className="public-video-source" href="https://www.pexels.com/video/abstract-network-connectivity-animation-29718189/" target="_blank" rel="noreferrer">Animation by Chandresh Uike on Pexels <ArrowRight size={14}/></a>
       </div>
       <div className="public-video-player">
-        <video controls playsInline preload="metadata" poster="https://images.pexels.com/videos/38685311/free-video-38685311.jpg?auto=compress&cs=tinysrgb&w=1280" aria-label="Business team discussing data visualisations on a laptop">
-          <source src="https://www.pexels.com/download/video/38685311/" type="video/mp4"/>
-          Your browser does not support embedded video. <a href="https://www.pexels.com/video/women-analyzing-data-on-laptop-in-office-38685311/">Watch the video on Pexels.</a>
+        <video controls playsInline muted loop preload="metadata" poster="https://images.pexels.com/videos/29718189/abstract-background-chemical-concept-29718189.jpeg?auto=compress&dpr=1&h=750&w=1260" aria-label="Abstract digital network connectivity animation">
+          <source src="https://www.pexels.com/download/video/29718189/" type="video/mp4"/>
+          Your browser does not support embedded video. <a href="https://www.pexels.com/video/abstract-network-connectivity-animation-29718189/">Watch the video on Pexels.</a>
         </video>
-        <span className="public-video-caption">A team working with data — illustrative brand footage, not a recording of the MarketPulse application.</span>
+        <span className="public-video-caption">Abstract network animation by Chandresh Uike · Pexels · 4K source, muted and looped. Illustrative brand visual, not a recording of the MarketPulse application.</span>
       </div>
     </section>
     <ProductTour/>
