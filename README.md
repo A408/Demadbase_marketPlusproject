@@ -18,6 +18,7 @@ Initial demonstration scenario: a jewellery ERP software provider. MarketPulse i
 - [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md)
 - [Production deployment runbook](docs/PRODUCTION-DEPLOYMENT.md)
 - [Audited implementation status](docs/IMPLEMENTATION-STATUS.md)
+- [Version 1 release checklist and blockers](docs/RELEASE-V1-CHECKLIST.md)
 
 ## Repository structure
 
