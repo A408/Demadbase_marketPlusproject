@@ -96,5 +96,5 @@ export default function App(){
  if(pathname.replace(/\/$/,'')==='/forgot-password')return <ForgotPasswordPage onBack={()=>navigate('/login')} initialEmail={new URLSearchParams(window.location.search).get('email')||''}/>;
  if(pathname.replace(/\/$/,'')==='/reset-password')return <ResetPasswordPage onBack={()=>navigate('/login')} token={new URLSearchParams(window.location.search).get('token')||''}/>;
  if(['/login','/worker'].includes(pathname.replace(/\/$/,'')))return <Login requiredRole="non-admin" onLoginSuccess={()=>navigate('/worker')} onBack={()=>navigate('/')} onRequestAccess={()=>navigate('/register')} onForgotPassword={openForgot}/>;
- return <LandingPage onSignIn={()=>navigate('/login')} onAdminSignIn={()=>navigate('/admin')}/>;
+ return <LandingPage onSignIn={()=>navigate('/worker')} onAdminSignIn={()=>navigate('/admin')}/>;
 }
