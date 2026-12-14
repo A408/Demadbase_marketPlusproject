@@ -232,19 +232,19 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
     <div className="public-proof-strip" aria-label="Platform principles"><div><strong>01 / Context</strong><span>Shared account history</span></div><div><strong>02 / Focus</strong><span>Prioritised next steps</span></div><div><strong>03 / Momentum</strong><span>Connected team activity</span></div></div>
     <section className="public-video-showcase" id="product-video" aria-labelledby="product-video-title">
       <div className="public-video-copy">
-        <span className="public-eyebrow"><span/> MARKETPULSE / ALWAYS IN MOTION</span>
-        <h2 id="product-video-title">See the signals.<br/><em>Move with clarity.</em></h2>
-        <p>A calm, continuous motion visual in MarketPulse green — designed to sit naturally beside our revenue-intelligence story, typography and workspace preview.</p>
-        <div className="public-video-meta"><span><i/> AUTOPLAYING</span><span>SEAMLESS LOOP</span><span>MUTED BY DEFAULT</span></div>
+        <span className="public-eyebrow"><span/> MARKETPULSE / REVENUE INTELLIGENCE</span>
+        <h2 id="product-video-title">See the full picture.<br/><em>Move revenue forward.</em></h2>
+        <p>Bring account activity, pipeline signals and performance trends into one clear view — then turn insight into your next move.</p>
+        <div className="public-video-meta"><span><i/> LIVE-STYLE VISUAL</span><span>CONTINUOUS LOOP</span><span>MUTED AUTOPLAY</span></div>
       </div>
       <div className="public-video-player">
-        <video autoPlay muted loop playsInline preload="auto" controls={false} aria-label="Continuously looping green abstract motion graphic for MarketPulse">
-          <source src="https://www.pexels.com/download/video/36487954/" type="video/mp4"/>
+        <video autoPlay muted loop playsInline preload="metadata" controls={false} poster="https://images.pexels.com/videos/36410838/analysis-analytics-bar-bar-chart-36410838.jpeg?auto=compress&dpr=1&h=750&w=1260" aria-label="Business analytics chart being explored on a tablet, continuously looping">
+          <source src="https://www.pexels.com/download/video/36410838/" type="video/mp4"/>
           Your browser does not support embedded video.
         </video>
         <div className="public-video-overlay" aria-hidden="true"><span className="public-video-brand">M</span><span>MARKETPULSE <i/> REVENUE INTELLIGENCE</span></div>
       </div>
-      <span className="public-video-credit">Abstract green loop by Colin Jones · Pexels · Free to use. This is a branded motion visual, not a recording of the MarketPulse application.</span>
+      <span className="public-video-credit">Business analytics footage by Jakub Zerdzicki · Pexels · Free to use. Illustrative stock footage, not a recording of the MarketPulse application.</span>
     </section>
     <ProductTour/>
     <section className="public-capabilities" id="platform">
