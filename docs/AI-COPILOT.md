@@ -8,7 +8,7 @@ The production default is the official Groq OpenAI-compatible Chat Completions e
 
 `https://api.groq.com/openai/v1/chat/completions`
 
-The backend uses Node's built-in `fetch`; no provider SDK or additional runtime dependency is required. The default model is `llama-3.3-70b-versatile`. You can override the endpoint and model to use another OpenAI-compatible provider.
+The backend uses Node's built-in `fetch`; no provider SDK or additional runtime dependency is required. The default model is `openai/gpt-oss-120b`. You can override the endpoint and model to use another OpenAI-compatible provider.
 
 ## Configuration
 
@@ -16,7 +16,7 @@ Set the following only in the backend runtime's secret/environment settings:
 
 - `AI_API_KEY`: Groq API key (required for the recommended production setup).
 - `AI_BASE_URL`: defaults to `https://api.groq.com/openai/v1`.
-- `AI_MODEL`: defaults to `llama-3.3-70b-versatile`.
+- `AI_MODEL`: defaults to `openai/gpt-oss-120b`.
 - `AI_GATEWAY_API_KEY`: optional legacy fallback; used only when `AI_API_KEY` is absent.
 
 Never expose the key in frontend environment variables, browser code, logs, source control, or a public demo site. On Vercel-hosted backend runtimes, follow the current Gateway OIDC guidance if using project OIDC instead of a static key; the current backend deployment target is a persistent container host, so configure a Gateway API key there.
@@ -43,7 +43,7 @@ Content-Type: application/json
 - Sales Representative: their own account, lead and task data.
 - Marketing Manager: account and intent data plus their own task data; lead records are excluded.
 
-The context is built from MongoDB on the server for every request. It contains aggregates and a small list of high-intent account names; it does not send contact details, email addresses, credentials, notes or session tokens to the model. The model cannot call tools or mutate CRM records. The prompt instructs it to use only supplied data and to disclose when a metric is unavailable.
+The role-specific context is assembled from MongoDB on the server for every request. This is role/team scoping within the current deployment; it is not proof of organization-level multi-tenant isolation. It contains aggregates and a small list of high-intent account names; it does not send contact details, email addresses, credentials, notes or session tokens to the model. The model cannot call tools or mutate CRM records. The prompt instructs it to use only supplied data and to disclose when a metric is unavailable.
 
 ## Error responses
 
