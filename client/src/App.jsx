@@ -73,18 +73,28 @@ export default function App(){
   return ()=>window.removeEventListener('popstate',handlePopState);
  },[]);
  const navigate=(path)=>{window.history.pushState({},'',path);setPathname(window.location.pathname);window.scrollTo?.(0,0);};
+ useEffect(()=>{
+  if(!user)return;
+  const canonicalPath=user.role==='Admin'?'/admin':'/worker';
+  if(pathname==='/' || (pathname==='/login' && user.role!=='Admin')){
+   window.history.replaceState({},'',canonicalPath);
+   setPathname(canonicalPath);
+  }
+ },[user,pathname]);
  const openForgot=(email='')=>navigate(`/forgot-password${email?`?email=${encodeURIComponent(email)}`:''}`);
  if(loading)return <div className="auth-loading"><LoaderCircle className="spin" size={25}/>Checking your session…</div>;
  const adminPath=pathname.replace(/\/$/,'')==='/admin';
+ if(user && (pathname==='/' || (pathname==='/login' && user.role!=='Admin')))return <div className="auth-loading"><LoaderCircle className="spin" size={25}/>Opening your workspace…</div>;
  if(user){
   const isAdmin=user.role==='Admin';
-  if(adminPath!==isAdmin)return <PortalAccessNotice onBack={()=>navigate(isAdmin?'/admin':'/login')} onSignOut={async()=>{await logout();navigate('/');}}/>;
+  const workerPath=pathname.replace(/\/$/,'')==='/worker';
+  if(adminPath!==isAdmin || (workerPath && isAdmin))return <PortalAccessNotice onBack={()=>navigate(isAdmin?'/admin':'/worker')} onSignOut={async()=>{await logout();navigate('/');}}/>;
   return <Dashboard/>;
  }
- if(adminPath)return <Login requiredRole="Admin" onBack={()=>navigate('/')} onForgotPassword={openForgot}/>;
+ if(adminPath)return <Login requiredRole="Admin" onLoginSuccess={signedInUser=>navigate(signedInUser.role==='Admin'?'/admin':'/worker')} onBack={()=>navigate('/')} onForgotPassword={openForgot}/>;
  if(pathname.replace(/\/$/,'')==='/register')return <RequestAccessPage onBack={()=>navigate('/')} onSignIn={()=>navigate('/login')}/>;
  if(pathname.replace(/\/$/,'')==='/forgot-password')return <ForgotPasswordPage onBack={()=>navigate('/login')} initialEmail={new URLSearchParams(window.location.search).get('email')||''}/>;
  if(pathname.replace(/\/$/,'')==='/reset-password')return <ResetPasswordPage onBack={()=>navigate('/login')} token={new URLSearchParams(window.location.search).get('token')||''}/>;
- if(pathname.replace(/\/$/,'')==='/login')return <Login requiredRole="non-admin" onBack={()=>navigate('/')} onRequestAccess={()=>navigate('/register')} onForgotPassword={openForgot}/>;
+ if(['/login','/worker'].includes(pathname.replace(/\/$/,'')))return <Login requiredRole="non-admin" onLoginSuccess={()=>navigate('/worker')} onBack={()=>navigate('/')} onRequestAccess={()=>navigate('/register')} onForgotPassword={openForgot}/>;
  return <LandingPage onSignIn={()=>navigate('/login')} onAdminSignIn={()=>navigate('/admin')}/>;
 }

@@ -5,7 +5,7 @@ import { useAuth } from './AuthContext.jsx';
 const PRIVACY_URL = 'https://www.geeksforgeeks.org/privacy-policy/';
 const COOKIE_URL = 'https://www.geeksforgeeks.org/legal/privacy-policy/#:~:text=the%20appropriate%20measures.-,COOKIE%20POLICY,-A%20cookie%20is';
 
-export default function Login({ onBack, onRequestAccess, onForgotPassword, requiredRole = 'non-admin' }) {
+export default function Login({ onBack, onRequestAccess, onForgotPassword, onLoginSuccess, requiredRole = 'non-admin' }) {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,7 +18,10 @@ export default function Login({ onBack, onRequestAccess, onForgotPassword, requi
     event.preventDefault();
     setError('');
     setBusy(true);
-    try { await login(email.trim(), password, requiredRole, rememberMe); }
+    try {
+      const signedInUser = await login(email.trim(), password, requiredRole, rememberMe);
+      onLoginSuccess?.(signedInUser);
+    }
     catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }

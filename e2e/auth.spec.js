@@ -18,6 +18,7 @@ test('Admin can sign in, access protected workspace navigation and sign out', as
   await page.getByRole('button', { name: 'Sign In' }).click();
 
   await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin$/);
   const sidebar = page.locator('.sidebar nav');
   await expect(sidebar.getByRole('button', { name: 'Accounts', exact: true })).toBeVisible();
   await expect(sidebar.getByRole('button', { name: 'Users', exact: true })).toBeVisible();
@@ -101,6 +102,7 @@ test('Worker can register, is activated and signed in, then can sign in again', 
   await page.getByLabel('Password', { exact: true }).fill(registrationPassword);
   await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page.getByRole('heading', { name: /Good morning/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/worker$/);
   await expect(page.locator('.user-chip')).toContainText('Sales Representative');
 });
 
