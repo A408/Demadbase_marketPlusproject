@@ -232,18 +232,19 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
     <div className="public-proof-strip" aria-label="Platform principles"><div><strong>01 / Context</strong><span>Shared account history</span></div><div><strong>02 / Focus</strong><span>Prioritised next steps</span></div><div><strong>03 / Momentum</strong><span>Connected team activity</span></div></div>
     <section className="public-video-showcase" id="product-video" aria-labelledby="product-video-title">
       <div className="public-video-copy">
-        <span className="public-eyebrow"><span/> MARKETPULSE IN ACTION</span>
-        <h2 id="product-video-title">Better conversations.<br/><em>Clearer decisions.</em></h2>
-        <p>See how modern teams work with data, align around account context and turn insights into their next move.</p>
-        <a className="public-video-source" href="https://www.pexels.com/video/abstract-network-connectivity-animation-29718189/" target="_blank" rel="noreferrer">Animation by Chandresh Uike on Pexels <ArrowRight size={14}/></a>
+        <span className="public-eyebrow"><span/> MARKETPULSE / ALWAYS IN MOTION</span>
+        <h2 id="product-video-title">See the signals.<br/><em>Move with clarity.</em></h2>
+        <p>A calm, continuous motion visual in MarketPulse green — designed to sit naturally beside our revenue-intelligence story, typography and workspace preview.</p>
+        <div className="public-video-meta"><span><i/> AUTOPLAYING</span><span>SEAMLESS LOOP</span><span>MUTED BY DEFAULT</span></div>
       </div>
       <div className="public-video-player">
-        <video controls playsInline muted loop preload="metadata" poster="https://images.pexels.com/videos/29718189/abstract-background-chemical-concept-29718189.jpeg?auto=compress&dpr=1&h=750&w=1260" aria-label="Abstract digital network connectivity animation">
-          <source src="https://www.pexels.com/download/video/29718189/" type="video/mp4"/>
-          Your browser does not support embedded video. <a href="https://www.pexels.com/video/abstract-network-connectivity-animation-29718189/">Watch the video on Pexels.</a>
+        <video autoPlay muted loop playsInline preload="auto" controls={false} aria-label="Continuously looping green abstract motion graphic for MarketPulse">
+          <source src="https://www.pexels.com/download/video/36487954/" type="video/mp4"/>
+          Your browser does not support embedded video.
         </video>
-        <span className="public-video-caption">Abstract network animation by Chandresh Uike · Pexels · 4K source, muted and looped. Illustrative brand visual, not a recording of the MarketPulse application.</span>
+        <div className="public-video-overlay" aria-hidden="true"><span className="public-video-brand">M</span><span>MARKETPULSE <i/> REVENUE INTELLIGENCE</span></div>
       </div>
+      <span className="public-video-credit">Abstract green loop by Colin Jones · Pexels · Free to use. This is a branded motion visual, not a recording of the MarketPulse application.</span>
     </section>
     <ProductTour/>
     <section className="public-capabilities" id="platform">
