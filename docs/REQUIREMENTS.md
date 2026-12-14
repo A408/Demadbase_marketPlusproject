@@ -1,7 +1,7 @@
 # MarketPulse — Software Requirements Specification
 
 **Version:** 1.0  
-**Status:** Proposed  
+**Status:** Implementation baseline; verify each acceptance item against the current implementation and test suite before release  
 **Product:** MarketPulse — B2B Sales & Marketing Intelligence Platform  
 **Architecture:** MERN modular monolith
 
@@ -21,7 +21,7 @@ MarketPulse helps a jewellery ERP software provider identify potential B2B custo
 - Sales Manager
 - Sales Representative
 - Marketing Manager
-- Anonymous visitor of the separate demo ERP website
+- Anonymous visitor to a configured customer website, subject to consent
 
 ### 1.4 Definitions
 
@@ -43,7 +43,7 @@ MarketPulse helps a jewellery ERP software provider identify potential B2B custo
 2. Company and contact management.
 3. Lead assignment and lifecycle tracking.
 4. Tasks and follow-up management.
-5. Demo ERP website activity tracking.
+5. Consent-aware activity tracking from configured customer websites.
 6. Explainable buying-intent scoring.
 7. Marketing campaign management.
 8. Role-aware dashboards and analytics.
@@ -131,7 +131,7 @@ MarketPulse helps a jewellery ERP software provider identify potential B2B custo
 
 ### FR-07 — Visitor activity tracking
 
-- The separate demo ERP website shall send supported activity events to a public tracking endpoint.
+- A configured customer website may send supported, consent-authorized activity events to the public tracking endpoint.
 - Events shall contain a unique event ID, visitor/session ID, event type, page, timestamp, and bounded metadata.
 - The API shall validate event types and payload size.
 - Duplicate event IDs shall not be counted twice.
@@ -220,7 +220,7 @@ Use references for relationships, timestamps for operational records, unique nor
 ## 7. External interfaces
 
 - React workspace to Express REST API over HTTPS/JSON.
-- Demo ERP tracker to a restricted activity ingestion endpoint.
+- Consent-aware website tracker to a restricted activity ingestion endpoint.
 - React clients to authenticated Socket.IO namespace/connection.
 - Express API to MongoDB through Mongoose.
 - Optional future AI provider integration must be server-side and secret-managed.
@@ -242,7 +242,7 @@ The first release is acceptable when:
 - All four roles can authenticate and see role-appropriate navigation.
 - Backend tests prove role and ownership restrictions.
 - Company, contact, lead, task, and campaign CRUD workflows function.
-- Demo website events are accepted, validated, and deduplicated.
+- Consent-authorized website events are accepted, validated, and deduplicated.
 - Intent scores and levels match the documented rules.
 - Dashboard metrics match seeded/test database records.
 - Notifications persist and are delivered in real time to authenticated recipients.
@@ -251,7 +251,7 @@ The first release is acceptable when:
 
 ## 10. Assumptions and open decisions
 
-- The first deployment serves one jewellery ERP business; full tenant isolation is deferred.
+- The current data model does not yet provide organizationId-based tenant isolation. Treat the deployment as a single-organization workspace until tenant scoping, migration, and cross-tenant authorization tests are implemented and verified.
 - Currency, timezone, and data-retention policy must be confirmed before production.
 - Visitor identification must use a privacy-reviewed approach; anonymous session tracking is the default assumption.
 - Email/SMS notification providers are not required for the first release.
