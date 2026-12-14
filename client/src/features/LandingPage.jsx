@@ -35,9 +35,9 @@ function ProductTour() {
 
   return <section className="public-tour" id="tour" aria-label="Interactive product tour">
     <div className="tour-copy">
-      <span className="public-eyebrow"><span/> A LOOK INSIDE MARKETPULSE</span>
+      <span className="public-eyebrow"><span/> INTERACTIVE MARKETPULSE PRODUCT WALKTHROUGH</span>
       <h2>See the work.<br/><em>Not just the promise.</em></h2>
-      <p>Move through a short product tour to see how account context, lead activity and performance fit together.</p>
+      <p>Explore an interactive, chapter-by-chapter walkthrough of the MarketPulse workspace. This is a product-focused preview, not unrelated stock footage.</p>
       <div className="tour-controls">
         <button className="tour-play" onClick={() => setPlaying(value => !value)} aria-pressed={playing}>
           {playing ? <Pause size={15}/> : <Play size={15}/>} {playing ? 'Pause tour' : 'Play product tour'}
@@ -230,21 +230,6 @@ export default function LandingPage({ onSignIn, onAdminSignIn = () => { window.l
       </div>
     </section>
     <div className="public-proof-strip" aria-label="Platform principles"><div><strong>01 / Context</strong><span>Shared account history</span></div><div><strong>02 / Focus</strong><span>Prioritised next steps</span></div><div><strong>03 / Momentum</strong><span>Connected team activity</span></div></div>
-    <section className="public-video-showcase" id="product-video" aria-labelledby="product-video-title">
-      <div className="public-video-copy">
-        <span className="public-eyebrow"><span/> MARKETPULSE IN ACTION</span>
-        <h2 id="product-video-title">Better conversations.<br/><em>Clearer decisions.</em></h2>
-        <p>See how modern teams work with data, align around account context and turn insights into their next move.</p>
-        <a className="public-video-source" href="https://www.pexels.com/video/women-analyzing-data-on-laptop-in-office-38685311/" target="_blank" rel="noreferrer">Video by Media Hopper Studio on Pexels <ArrowRight size={14}/></a>
-      </div>
-      <div className="public-video-player">
-        <video controls playsInline preload="metadata" poster="https://images.pexels.com/videos/38685311/free-video-38685311.jpg?auto=compress&cs=tinysrgb&w=1280" aria-label="Business team discussing data visualisations on a laptop">
-          <source src="https://www.pexels.com/download/video/38685311/" type="video/mp4"/>
-          Your browser does not support embedded video. <a href="https://www.pexels.com/video/women-analyzing-data-on-laptop-in-office-38685311/">Watch the video on Pexels.</a>
-        </video>
-        <span className="public-video-caption">A team working with data — illustrative brand footage, not a recording of the MarketPulse application.</span>
-      </div>
-    </section>
     <ProductTour/>
     <section className="public-capabilities" id="platform">
       <div className="public-section-intro"><span className="public-eyebrow">THE PLATFORM / WHAT'S INSIDE</span><h2>Everything connected.<br/><em>Nothing buried.</em></h2><p>Manage B2B accounts and contacts, qualify leads, monitor buying-intent signals, coordinate campaigns and tasks, and review performance analytics from one connected workspace.</p></div>
