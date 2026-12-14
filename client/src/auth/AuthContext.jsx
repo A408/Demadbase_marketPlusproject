@@ -86,6 +86,7 @@ export function AuthProvider({ children }) {
     storeToken(accessToken, rememberMe);
     setToken(accessToken);
     setUser(signedInUser);
+    return signedInUser;
   }
 
   async function logout() {
