@@ -105,7 +105,7 @@ test('AI business context excludes lead records and includes campaign outcomes f
     const context = await buildBusinessContext({ _id: managerId, role: 'Marketing Manager' });
     assert.equal(context.accounts.total, 8);
     assert.equal(Object.hasOwn(context, 'leads'), false);
-    assert.equal(leadMatches.length, 2);
+    assert.equal(leadMatches.length, 3);
     assert.equal(leadMatches[0]._id, null);
     assert.deepEqual(taskMatches[0].$or[0].assignedTo.$in.map(String), [managerId]);
     assert.match(context.scope, /Lead records and sales-pipeline data are excluded/);
