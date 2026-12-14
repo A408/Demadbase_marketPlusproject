@@ -1,80 +1,98 @@
 # MarketPulse — Production Deployment Runbook
 
-**Status:** Backend container and production environment validation are implemented and CI-verified. A Vercel project named `marketpulse-client` has been created and linked to `A408/Demadbase_marketPlusproject` with root directory `client`; no deployment has been created yet. The persistent backend host and production MongoDB database still need to be connected and configured.
+**Last reconciled:** 14 December 2026  
+**Repository:** [A408/Demadbase_marketPlusproject](https://github.com/A408/Demadbase_marketPlusproject)
 
-## Recommended topology
+## Current deployment topology
 
-- **Backend API and realtime gateway:** Run the Docker image on a persistent Node.js container host such as Render. Do not deploy the Socket.IO server as a short-lived serverless function; the application uses authenticated WebSocket connections and scheduled reminder work.
-- **Authenticated client:** Deploy the `client/` Vite application as a Vercel static project. Set `VITE_API_URL` to the public API base URL, including `/api/v1`.
-- **Public demo site:** Deploy `demo-site/` separately as a static project. Set its `VITE_API_URL` to the same API base URL.
-- **Database:** Use MongoDB Atlas with backups, TLS, restricted network access and an application-specific database user.
-- **AI:** Use Vercel AI Gateway from the backend host. Store `AI_GATEWAY_API_KEY` as a backend secret; never expose it to the browser.
+The currently documented production endpoints are:
 
-## Build the backend image
+- **Frontend:** https://marketpulse-client.vercel.app
+- **Backend API:** https://marketpulse-api-production-cb01fa2b.up.railway.app
+- **Readiness check:** https://marketpulse-api-production-cb01fa2b.up.railway.app/api/v1/ready
+- **API base path:** `/api/v1`
 
-From the repository root:
+The separate sample/demo website was removed. The MarketPulse landing page and in-app Product Tour are part of the main client.
+
+The deployment history recorded the Vercel frontend as READY and the Railway API as online. A successful deployment or readiness response is not a substitute for a complete authenticated production acceptance test. Recheck both providers before every release.
+
+## Architecture
+
+- **Frontend:** React/Vite static client deployed on Vercel from `client/`.
+- **Backend:** Express + Socket.IO service deployed on Railway. Keep this on a persistent service because realtime sockets and scheduled jobs require a long-running process.
+- **Database:** MongoDB managed deployment. Confirm backups, restore access, network restrictions and database user permissions in the provider console.
+- **AI Copilot:** Groq-compatible Chat Completions API called only from the backend.
+
+## Build and validate locally
+
+Requirements: Node.js 22 and a reachable MongoDB test database.
 
 ```bash
-docker build -f backend/Dockerfile -t marketpulse-backend:latest .
+npm ci
+npm test
+npm run build
+npm run test:integration
+npm run test:e2e
 ```
 
-The image installs only production dependencies for the backend workspace and exposes port 5000. The container health check calls `/api/v1/ready`, which requires a live MongoDB connection.
+The integration and browser suites require their documented isolated test environment. Never point them at production data.
+
+Build the backend container when validating container deployment:
+
+```bash
+docker build -f backend/Dockerfile -t marketpulse-backend:release .
+```
 
 ## Required backend environment
 
-Configure these values in the persistent hosting provider's secret/environment settings. Never commit production values.
+Set secrets in Railway's backend service variables, never in Git:
 
 | Variable | Requirement |
 |---|---|
 | `NODE_ENV` | `production` |
-| `PORT` | The port provided by the host (defaults to 5000) |
-| `MONGODB_URI` | Managed MongoDB connection string; not localhost |
-| `JWT_ACCESS_SECRET` | Random secret with at least 32 characters; never the development fallback |
-| `CORS_ORIGINS` | Comma-separated exact HTTPS origins for the client and demo site |
-| `DEMO_COMPANY_ID` | Optional ObjectId for the demo company's activity attribution |
-| `AI_GATEWAY_API_KEY` | Required to enable the AI Copilot; keep secret on the backend |
-| `AI_MODEL` | Optional Gateway model ID; defaults to `openai/gpt-6.1-terra` |
+| `PORT` | Railway-provided port |
+| `MONGODB_URI` | Managed MongoDB connection string |
+| `JWT_ACCESS_SECRET` | Unique random secret, at least 32 characters |
+| `CORS_ORIGINS` | Exact HTTPS frontend origins |
+| `AI_API_KEY` | Groq API key; optional if Copilot is intentionally disabled |
+| `AI_BASE_URL` | `https://api.groq.com/openai/v1` |
+| `AI_MODEL` | `openai/gpt-oss-120b` |
+| `RESEND_API_KEY` | Optional; required for password-reset email delivery |
+| `EMAIL_FROM` | Verified sender when email delivery is enabled |
+| `APP_URL` | `https://marketpulse-client.vercel.app` |
 
-The backend refuses production startup when the MongoDB URI, JWT secret or CORS origins are missing, when the development JWT fallback is used, or when CORS origins are not exact HTTPS origins.
+Never add any real secret to `.env.example`, frontend variables, source control, logs or issue comments. The browser must not receive a `VITE_`-prefixed AI credential.
 
 ## Frontend environment
 
-For both static projects, configure:
+Configure the Vercel client project with:
 
 ```text
-VITE_API_URL=https://api.example.com/api/v1
+VITE_API_URL=https://marketpulse-api-production-cb01fa2b.up.railway.app/api/v1
 ```
 
-Use the actual deployed API hostname. Add the exact frontend origins to the backend's `CORS_ORIGINS` value.
+Configure the backend CORS allowlist with the exact production client origin. Preview origins should be added only when intentionally required.
 
-Suggested Vercel project settings:
-- Client project: `marketpulse-client`; root directory `client`; build command `npm run build`; output directory `dist`.
-- Demo site project root directory: `demo-site`; build command `npm run build`; output directory `dist`.
+## Release smoke-test checklist
 
-The client project is linked but has not been deployed. The demo-site project has not yet been created.
+1. Confirm the intended commit is on `main` and CI is green.
+2. Confirm the Vercel production deployment uses that commit and is READY.
+3. Confirm the Railway API deployment uses the intended backend commit.
+4. Verify `/api/v1/health` and `/api/v1/ready` as supported by the current API.
+5. Sign in with approved test accounts for Admin, Sales Manager, Sales Representative and Marketing Manager.
+6. Verify role and record access at the API boundary, not only by checking visible navigation.
+7. Verify account/contact/lead/task/campaign workflows and analytics against known test records.
+8. Verify consent rejection produces no tracking event and consent acceptance sends only permitted fields.
+9. Verify the AI Copilot with each role using the configured model; confirm provider/model in its status response and test an authenticated streamed response.
+10. Verify password-reset email only if Resend is configured.
+11. Verify notification delivery, reconnect behavior, reminder scheduling and graceful shutdown.
+12. Confirm backups, restore procedure, monitoring, alerting and rollback instructions.
 
-## AI Copilot configuration
+## Known release limitations
 
-The AI Copilot calls the OpenAI-compatible Vercel AI Gateway Chat Completions endpoint from the backend. Create a Gateway API key and add it as `AI_GATEWAY_API_KEY` in the persistent backend host's secret manager. Do not put it in `VITE_API_URL`, frontend variables, source code or logs. See [AI Copilot documentation](AI-COPILOT.md).
+- The current schemas do not provide organizationId-based tenant isolation. The current role-based Copilot context and record scoping must not be represented as multi-tenant security.
+- Process-local rate limiting and reminder/workflow scheduling require a shared store or a single-instance operational constraint before horizontally scaling the API.
+- Production signup and full role-by-role CRUD acceptance must be explicitly tested with approved disposable accounts; CI against a test database does not prove those production journeys.
+- Centralized observability, backup/restore drills, and rollback procedures require operational verification.
 
-## First-deployment checklist
-
-1. Create a dedicated production MongoDB database and restricted application user.
-2. Connect the persistent backend host and configure backend secrets, including exact HTTPS CORS origins.
-3. Deploy the backend container and wait for `/api/v1/ready` to return 200.
-4. Configure the Vercel client project with `VITE_API_URL` and deploy a preview.
-5. Create/link the demo-site static project and configure `VITE_API_URL`.
-6. Create the initial Admin using the backend `admin:create` script; never expose the bootstrap password in logs or source control.
-7. Verify login, role-based navigation, logout/revocation, authenticated Socket.IO connection, notification delivery and reconnect.
-8. Verify consent rejection sends no website tracking events and consent acceptance sends only the allowed event fields.
-9. Test the AI Copilot with each role and confirm role-scoped context, missing-key behavior, timeout and provider errors.
-10. Confirm MongoDB backups, restore procedure, retention indexes and monitoring.
-11. Test SIGTERM shutdown and verify the reminder scheduler, Socket.IO and database connection close cleanly.
-12. Perform a production smoke test and document rollback steps.
-
-## Operational limitations to address before launch
-
-- Login rate limiting currently uses the process-local memory store. For multiple backend replicas, use a shared rate-limit store or ensure requests are consistently routed.
-- The task reminder and workflow automation schedulers are process-local. Run a single API scheduler instance or introduce a distributed lease/queue before horizontally scaling the backend.
-- Configure centralized logs, error reporting, uptime monitoring, alerting and a tested backup/restore process.
-- Do not mark the system production-ready until a real deployment and smoke test have succeeded.
+Do not describe the system as multi-tenant or fully production-hardened until the relevant code, migration, automated authorization tests and operational checks are complete.
