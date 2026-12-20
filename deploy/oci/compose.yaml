@@ -1,0 +1,16 @@
+services:
+  marketpulse-api:
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+    image: marketpulse-api:oci
+    container_name: marketpulse-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+    ports:
+      - "127.0.0.1:5000:5000"
+    init: true
