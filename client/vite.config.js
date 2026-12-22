@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 
 const allowedPreviewHosts = [
   'marketpulse-web-production-5f59e6e5.up.railway.app',
+  'marketpulse-client-production.up.railway.app',
   'marketpulse-client.vercel.app',
 ];
 
