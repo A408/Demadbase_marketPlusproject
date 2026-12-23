@@ -1,7 +1,15 @@
 # MarketPulse — Complete Module-wise High-Level Design
 
+> **Implementation alignment — 14 December 2026**
+>
+> This document was originally written as a proposed design. The standalone sample jewellery ERP/demo website described in the historical sections has since been removed; the public landing page and Product Tour are part of the main MarketPulse client. References below to a separate demo site are historical design context, not a currently deployed application.
+>
+> Website activity is collected through the current consent-aware tracking integration for configured websites. The current schemas do **not** provide organizationId-based tenant isolation. The application must be treated as a single-organization workspace until tenant-scoped schema migration, query enforcement, and cross-tenant authorization tests are completed.
+>
+> This note takes precedence over conflicting historical statements in this design. See [RELEASE-V1-CHECKLIST.md](RELEASE-V1-CHECKLIST.md) and [IMPLEMENTATION-STATUS.md](IMPLEMENTATION-STATUS.md) for release gates.
+
 **Document version:** 2.0  
-**Status:** Proposed — aligned with the MarketPulse project requirements  
+**Status:** Historical proposed architecture baseline. Read the implementation-alignment note below before using this document for release decisions.  
 **Technology:** MERN (MongoDB, Express.js, React.js, Node.js)  
 **Architecture style:** Modular monolith with REST APIs and Socket.IO
 

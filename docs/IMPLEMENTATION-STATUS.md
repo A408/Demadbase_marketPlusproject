@@ -1,7 +1,7 @@
 # MarketPulse — Implementation Status
 
-**Audit date:** 9 December 2026  
-**Audited main base:** `0ed6e3c64211a4885be55c063c5d3efc687c32b9`  
+**Historical audit date:** 9 December 2026  
+**Historical audited main base:** `0ed6e3c64211a4885be55c063c5d3efc687c32b9`  
 **Purpose:** Record implemented modules, automated validation, security state and remaining production work.
 
 ## Executive summary
@@ -10,9 +10,9 @@ MarketPulse's core business modules are implemented: authentication and users, c
 
 The dependency remediation series is merged. The latest audited lockfile reports zero critical, high, moderate or low vulnerabilities. The repository also has MongoDB-backed backend integration tests, React component tests and Playwright browser tests in CI.
 
-Repository layout is consolidated to `backend/`, `client/` and `demo-site/`; the duplicate legacy `server/` and `workspace/` trees were removed after checking root scripts, CI, documentation and deployment configuration. Graceful shutdown now closes the reminder scheduler, Socket.IO/HTTP and MongoDB.
+Repository layout for the current application is `backend/` and `client/`; the duplicate legacy `server/` and `workspace/` trees were removed after checking root scripts, CI, documentation and deployment configuration. Graceful shutdown now closes the reminder scheduler, Socket.IO/HTTP and MongoDB.
 
-This deployment-hardening change adds a backend production Dockerfile, CI image-build verification and strict production environment validation. **No production deployment has been created or smoke-tested.** The inspected Vercel account has no project linked to this repository, and no deployment was created.
+This deployment-hardening change adds a backend production Dockerfile, CI image-build verification and strict production environment validation. **Historical note:** the preceding statement described an earlier audit and is no longer current. The frontend is deployed at `https://marketpulse-client.vercel.app` and the API at `https://marketpulse-api-production-cb01fa2b.up.railway.app`. Production readiness still requires the release smoke tests listed below.
 
 ## Module status
 
@@ -40,7 +40,7 @@ The latest main CI run [48364211980](https://github.com/A408/Demadbase_marketPlu
 - Backend unit and MongoDB-backed integration tests: **133 passed, 0 failed**.
 - React component tests: **16 passed**.
 - Playwright Chromium browser tests: **2 passed**.
-- Client and demo-site production builds: passed.
+- Client production build: passed in the cited historical CI run.
 - npm audit: **0 vulnerabilities**.
 - Production backend Docker image build: passed.
 
@@ -61,7 +61,7 @@ Production startup requires:
 - Explicit `CORS_ORIGINS` containing exact HTTPS origins only.
 - `NODE_ENV=production` and the host-provided `PORT`.
 
-The backend container exposes port 5000 and uses `/api/v1/ready` for readiness checks. The API and Socket.IO gateway must run on a persistent Node/container host. The React client and public demo site can be deployed as separate static projects with `VITE_API_URL` set to the deployed API base URL.
+The backend container exposes port 5000 and uses `/api/v1/ready` for readiness checks. The API and Socket.IO gateway must run on a persistent Node/container host. The React client is deployed separately from the persistent API service; the standalone sample demo site has been removed.
 
 See [Production Deployment Runbook](PRODUCTION-DEPLOYMENT.md).
 
@@ -70,9 +70,35 @@ See [Production Deployment Runbook](PRODUCTION-DEPLOYMENT.md).
 - Login rate limiting currently uses a process-local memory store. Multi-replica deployment needs a shared store or consistent routing.
 - The reminder scheduler is process-local. Run one scheduler instance or add a distributed lease/queue before horizontal scaling.
 - Configure centralized logs, error reporting, uptime monitoring, alerting and a tested backup/restore process.
-- Link the repository to the chosen hosting providers, configure secrets, deploy and perform a production smoke test.
+- Re-run authenticated production smoke tests after each release; deployment health alone does not prove all user workflows.
 - Verify MongoDB backup/restore, retention indexes, performance, accessibility and rollback procedures.
 
 ## Completion rule
 
 A module is production-ready only when its API, data model, validation, authorization, frontend workflow, automated tests, documentation and operational behavior have been verified. A merged PR, passing CI or built Docker image alone does not prove a live production deployment is healthy.
+
+
+## Release-readiness audit — 14 December 2026
+
+This section supersedes conflicting historical deployment statements above.
+
+### Current release facts
+
+- Frontend: Vercel production URL `https://marketpulse-client.vercel.app`.
+- Backend: Railway API `https://marketpulse-api-production-cb01fa2b.up.railway.app`.
+- AI provider configuration in `backend/src/config/env.js` defaults to Groq's OpenAI-compatible endpoint and model `openai/gpt-oss-120b`.
+- The role-specific AI Copilot implementation is read-only and scopes its supplied context by application role.
+
+### Blocking security limitation
+
+The current model schemas do not establish organization-level isolation with an `organizationId` field and tenant-scoped database queries. Role/team scoping is not tenant isolation. A public multi-tenant SaaS release must wait for the data-model migration, backfill/rollback plan, tenant-scoped query enforcement, and cross-tenant denial tests.
+
+### Other checks still required
+
+- Confirm CI on the exact release commit.
+- Run authenticated production smoke tests for all four roles.
+- Verify AI provider authentication and a real streamed response in production.
+- Verify backup/restore, monitoring, rollback, and single-instance scheduler/rate-limit constraints.
+- Complete pending contact-level visitor attribution and review the consent/data-retention behavior.
+
+This audit does not claim that these outstanding items have passed.
